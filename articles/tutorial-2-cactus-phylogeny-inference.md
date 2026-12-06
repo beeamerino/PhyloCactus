@@ -245,8 +245,8 @@ the three tribes of Opuntioideae, where the constraint follows
 transcriptome trees and plastome trees place Opuntieae sister to the
 other two tribes (Majure *et al*., 2019, 2023), and the internal
 arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae
-plus BCT), which conflicts with Amaral *et al*. (2022) and is weakly
-supported in Zuntini *et al*. (2024).
+plus BCT), which conflicts with Amaral *et al*. (2022) and with Zuntini
+*et al*. (2024).
 
 In the reference run, the constrained tree differs slightly from the
 reference trees in Stage 4 at shared terminals. Of the eleven
@@ -266,14 +266,16 @@ placement of Rhipsalideae as sister to Notocacteae + BCT (core
 Cactoideae II, following Guerrero *et al*., 2019) conflicts with Amaral
 *et al*. (2022) (ultrafast bootstrap 87, below the threshold of 95
 recommended for `IQ-TREE`; Minh *et al*., 2013; Hoang *et al*., 2018)
-and receives weak support from Zuntini *et al*. (2024) (local posterior
-probability 0.58–0.93). Amaral *et al*. (2022) also differs in supported
-tribe relationships within Opuntioideae and in the placement of
-*Copiapoa* and *Calymmanthium*. Core Cactoideae II was then checked on
-this matrix by repeating the maximum-likelihood search with that
-bipartition removed from the constraint and everything else unchanged:
-the relaxed search recovered core Cactoideae II, with Rhipsalideae (56
-terminals) sister to BCT (250) plus Notocacteae (64).
+and with Zuntini *et al*. (2024), whose tree has no node joining
+Rhipsalideae with Notocacteae + BCT and places Rhipsalideae with
+*Frailea* (local posterior probability 0.58) and that clade with
+*Calymmanthium* and core Cactoideae I (0.93). Amaral *et al*. (2022)
+also differs in supported tribe relationships within Opuntioideae and in
+the placement of *Copiapoa* and *Calymmanthium*. Core Cactoideae II was
+then checked on this matrix by repeating the maximum-likelihood search
+with that bipartition removed from the constraint and everything else
+unchanged: the relaxed search recovered core Cactoideae II, with
+Rhipsalideae (56 terminals) sister to BCT (250) plus Notocacteae (64).
 
 The
 [`calculate_ml_tree()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_ml_tree.md)
