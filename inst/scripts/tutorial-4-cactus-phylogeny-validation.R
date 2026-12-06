@@ -1,5 +1,5 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 4 - Stage 4, Module 13: Phylogenetic Validation and Comparative Analyses
+# PhyloCactus: Tutorial 4 - Stage 4, Module 13: Phylogenetic validation and comparative analyses
 # -------------------------------------------------------------
 # Module 13: comparison of the focal tree with published phylogenies of Cactaceae.
 # -------------------------------------------------------------
@@ -10,7 +10,7 @@ library(readr)
 library(dplyr)
 
 # -------------------------------------------------------------
-# Setup: Creating a Clean Workspace
+# Setup: creating a clean workspace
 # -------------------------------------------------------------
 tutorial_dir <- "~/Desktop/PhyloCactus_Tutorial"
 dir.create(tutorial_dir, showWarnings = FALSE)
@@ -51,7 +51,7 @@ dir.create("10_Validation/logs", recursive = TRUE, showWarnings = FALSE)
 # - Set DEVOS_GENETREES_PATH and DEVOS_METADATA_PATH for the raw de Vos inputs
 
 cat("\n=======================================================\n")
-cat("Module 13: Comparison with published phylogenies\n")
+cat("Module 13: comparison with published phylogenies\n")
 cat("=======================================================\n")
 
 # Set these paths in ~/.Renviron so that the script contains no local paths

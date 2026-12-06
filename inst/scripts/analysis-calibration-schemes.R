@@ -13,9 +13,8 @@
 # "_calibration_scheme_<n>" of its `reference`:
 #   1  53.22 Ma  Zuntini et al. (2024), Supplementary Table 3, the stem of Cactaceae on the young tree
 #                (maximum of 154 Ma at the angiosperm crown), dated with treePL. The main scheme.
-#   2  41.82 Ma  Ramirez-Barahona et al. (2020), RC_complete, the median height of the stem node of
-#                Portulacaceae on the maximum clade credibility tree of the BEAST analysis
-#                (Data4_Ages.xlsx, column Stem_BEAST).
+#   2  41.82 Ma  Ramirez-Barahona et al. (2020), RC_complete, the BEAST stem age of Portulacaceae
+#                on the maximum clade credibility tree (Data4_Ages.xlsx, column Stem_BEAST).
 #   3  37.0 Ma   Arakaki et al. (2011), Table S4, applied as a fixed age and not as the interval of
 #                31.90 to 42.10 Ma.
 # Each age is that of the ACP crown in the source's own tree: on the topology of this tree, where
@@ -31,7 +30,11 @@
 # report_smoothing_sensitivity() over eleven values, reading the root and the crowns of Cactaceae,
 # Cactoideae without Blossfeldia (Cacteae plus core Cactoideae), Cacteae and Opuntioideae. Each scheme is written to the folder Tutorial 2 uses for it,
 # 8_Dating/<scheme folder>; a scheme whose folder already holds BestTree_treePL.tree is not dated
-# again. The seed is that of the reference run, so scheme 1 reproduces the distributed chronogram.
+# again. The seed is that of the reference run. The distributed chronogram was dated with 0.5.3, whose
+# ten priming repeats all ran with that one seed; from 0.5.5 the repeats run with ten consecutive seeds
+# and the lowest parameters are kept, which can differ. Scheme 1 reproduces the priming of the
+# distributed chronogram with n_prime = 1 in the call to automate_treePL() below; with the default of
+# 10, whether its ages change has not been measured.
 # The re-dating of the reference run took 3.1 h on the Mac for four schemes, three at a time.
 # -------------------------------------------------------------
 library(PhyloCactus)

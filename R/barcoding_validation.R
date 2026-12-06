@@ -84,7 +84,9 @@
 #' Check the hard rule of the validation on a set of folds
 #'
 #' Reports, and does not repair: every fold whose training set shares an accession with its
-#' evaluation set, and, in scheme G, every fold whose training set holds the species left out.
+#' evaluation set, and, in scheme G, every fold whose training set holds the species left out. This is
+#' the check that excludes leakage of accessions; the label permutation of run_barcoding_controls()
+#' cannot see it.
 #'
 #' @return Data frame of violations, with zero rows when there is none.
 #' @noRd

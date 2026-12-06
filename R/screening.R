@@ -80,16 +80,20 @@
   empty <- dplyr::tibble(marker_key = character(0), species = character(0),
                          fasta_name = character(0), source_file = character(0),
                          n_non_gap = integer(0), retained = logical(0))
-  dup_names <- unique(names(aln)[duplicated(names(aln))])
+  # Records are compared on the species field of the header, the part before "|": from 0.5.6 the
+  # header also carries the accession, which differs between the records of one species.
+  key <- sub("\\|.*$", "", names(aln))
+  dup_names <- unique(key[duplicated(key)])
   if (length(dup_names) == 0L) return(list(aln = aln, collisions = empty))
 
   n_non_gap <- as.integer(Biostrings::width(aln) -
                             Biostrings::letterFrequency(aln, letters = "-"))
-  ord <- order(names(aln), -n_non_gap, source_file)
+  ord <- order(key, -n_non_gap, source_file)
   aln <- aln[ord]
   source_file <- source_file[ord]
   n_non_gap <- n_non_gap[ord]
-  is_dropped <- duplicated(names(aln))
+  key <- key[ord]
+  is_dropped <- duplicated(key)
 
   collisions <- dplyr::filter(
     dplyr::tibble(
@@ -100,11 +104,11 @@
       n_non_gap   = n_non_gap,
       retained    = !is_dropped
     ),
-    fasta_name %in% dup_names
+    key %in% dup_names
   )
 
   warning(sprintf(
-    "Marker '%s': %d duplicated FASTA header(s) contributed by aliased source files (%s). The record with the most non-gap sites was retained for each; see tables/TABLE_alias_collisions_resolved.csv.",
+    "Marker '%s': %d species with more than one record, contributed by aliased source files (%s). The record with the most non-gap sites was retained for each; see tables/TABLE_alias_collisions_resolved.csv.",
     marker_key, length(dup_names), paste(dup_names, collapse = ", ")), call. = FALSE)
 
   list(aln = aln[!is_dropped], collisions = collisions)
@@ -503,16 +507,30 @@ run_marker_screening <- function(
 #' @param homology_check Logical. For every marker present on both sides, measure the fraction of outgroup k-mers that occur in the ingroup sequences of the same name, write `tables/TABLE_marker_homology_check.csv`, and warn about the markers that share almost none. The measure is alignment-free, so it distinguishes sequences that are hard to align from sequences that are not the same region. Reported, never blocking. Defaults to `TRUE`.
 #' @param homology_k20_min,homology_k10_min Numeric. A marker is flagged `no_detectable_homology` when it falls below **both**, at `k = 20` and `k = 10` respectively. In the reference dataset the markers that pass (`rpL16`, `trnL_trnF`, `matK` and `rbcL`) return 0.26 to 0.58 at `k = 20`; the lowest, `trnS_trnG`, returns 0.013 at `k = 20` and 0.22 at `k = 10`, so it is not flagged. Default to `0.05` and `0.15`.
 #' @return A data frame with the marker summary, with separate ingroup and joint metrics.
+#' @section Accessions:
+#' Module 1 writes each record as `Genus_species|accession` (from 0.5.6), and each record is joined to
+#' its own row of `metadata_in_file` or `metadata_out_file` on that accession and the marker. The
+#' accession reported in `TABLE_species_marker_sid_matrix.csv`, `TABLE_duplicate_resolution_species_marker.csv`
+#' (`sid_selected`) and, through the column `exported` of `TABLE_sequence_registry_with_acceptance.csv`,
+#' in the tables of [run_concatenation_pipeline()] is the accession of the record written to the cleaned
+#' FASTA files. Those files keep the species alone as header, as before 0.5.6, so that the later stages
+#' and the terminal labels do not change. `TABLE_duplicate_resolution_species_marker.csv` lists the
+#' species and markers with more than one GenBank accession in the metadata (`n_accessions`, of which
+#' Module 1 kept one; `sid_candidates`) or more than one FASTA record at this stage (`n_fasta_records`).
+#' A header without an accession (FASTA files written before 0.5.6) is joined on species and marker, as
+#' up to 0.5.5, and a warning says that the accession reported for such a record is not tied to its
+#' sequence when the species has more than one accession of the marker.
 #' @section Alias collisions:
 #' `marker_aliases` can point two source files at the same `marker_key`. When both carry a record for
-#' the same species, that species appears twice under one FASTA header in the exported marker, and the
+#' the same species, that species appears twice in the exported marker (up to 0.5.5 under one FASTA header), and the
 #' downstream matrix assembly resolves the duplication by file order, silently and in favor of
 #' whichever record sorts first, which is not necessarily the more informative one. The duplicates are
 #' therefore resolved here by an explicit rule: the record with the
 #' greatest number of non-gap sites is retained, ties are broken on the source file name so that the
 #' outcome does not depend on the order in which the directory was listed, every competing record is
 #' written to `tables/TABLE_alias_collisions_resolved.csv` with its source file, its length and
-#' whether it was retained, and a warning names the affected headers.
+#' whether it was retained, and a warning names the affected species. The records are compared on
+#' the species part of the header, before `|`.
 #' @references
 #' Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A., Gómez-Hinostrosa, C., Guerrero, P. C.,
 #' Hernández, H. M., Kohlbecker, A., Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D.,
@@ -604,6 +622,20 @@ integrate_and_clean_markers <- function(
     if (!nzchar(first_field)) return(NA_character_)
     normalize_species(first_field)
   }
+
+  # Accession of a header written as "Genus_species|accession" (Module 1, from 0.5.6); NA when the
+  # header has no "|" field.
+  header_sid <- function(x) {
+    x <- as.character(x)
+    out <- ifelse(grepl("|", x, fixed = TRUE), trimws(sub("^[^|]*\\|([^|]*).*$", "\\1", x)), NA_character_)
+    out[!is.na(out) & !nzchar(out)] <- NA_character_
+    out
+  }
+
+  # The species part of a header, as written: the whole header before 0.5.6, the part before "|" from
+  # then on. It is the key on which records of one species are compared and the name written to the
+  # cleaned FASTA files, which keep the headers of 0.5.5 so that Modules 5 and 6 are unchanged.
+  header_species_field <- function(x) sub("\\|.*$", "", as.character(x))
 
   read_fasta_safe <- function(paths) {
     if (length(paths) == 0) return(Biostrings::DNAStringSet())
@@ -914,7 +946,45 @@ integrate_and_clean_markers <- function(
   tab_raw <- dplyr::bind_rows(tab_raw_list)
   if (nrow(tab_raw) == 0) stop("No sequences were recovered from ingroup/outgroup FASTA files.", call. = FALSE)
 
-  tab_raw <- dplyr::left_join(tab_raw, metadata_all, by = c("species", "marker_key"))
+  # From 0.5.6 each FASTA header carries the accession of its record (`Genus_species|accession`,
+  # written by Module 1), and the record is joined to its own metadata row on it. Up to 0.5.5 the
+  # header carried the species only, the join was on species and marker, every record was paired
+  # with every accession of its species and marker, and the accession reported was the
+  # alphabetically first, not necessarily the record in the FASTA (P1-01; 74 cells of the reference
+  # run). A header without an accession (a run made before 0.5.6, or FASTA files from elsewhere)
+  # falls back to that join, with a warning.
+  tab_raw$sid_header <- header_sid(tab_raw$fasta_name)
+  by_header <- !is.na(tab_raw$sid_header)
+  if (any(!by_header)) {
+    warning(sprintf(paste0(
+      "%d of %d FASTA records carry no accession in their header (written as Genus_species|accession ",
+      "by Module 1 from 0.5.6). They are joined to the metadata on species and marker, which cannot ",
+      "tell the records of one species apart: for a species with more than one accession of a marker, ",
+      "the accession reported for them is not tied to the sequence. Rerun Module 1 with 0.5.6 or later ",
+      "to report the accession of each sequence."), sum(!by_header), length(by_header)), call. = FALSE)
+  }
+  meta_by_sid <- metadata_all |>
+    dplyr::rename(species_metadata = species) |>
+    dplyr::mutate(.in_metadata = TRUE)
+  tab_by_sid <- dplyr::left_join(tab_raw[by_header, , drop = FALSE], meta_by_sid,
+                                 by = c("sid_header" = "sid", "marker_key")) |>
+    dplyr::mutate(sid = dplyr::if_else(.in_metadata %in% TRUE, sid_header, NA_character_),
+                  sid_source = "header")
+  species_mismatch <- dplyr::filter(tab_by_sid, .in_metadata %in% TRUE, species != species_metadata)
+  if (nrow(species_mismatch) > 0L) {
+    warning(sprintf(paste0("%d FASTA records name a species other than the one their accession has in ",
+                           "the metadata; the FASTA name is kept. See ",
+                           "tables/TABLE_header_metadata_species_mismatch.csv."), nrow(species_mismatch)),
+            call. = FALSE)
+    write_clean_table(dplyr::select(species_mismatch, marker_key, source_branch, fasta_name, species,
+                                    species_metadata, sid),
+                      "TABLE_header_metadata_species_mismatch.csv")
+  }
+  tab_by_species <- dplyr::left_join(tab_raw[!by_header, , drop = FALSE], metadata_all,
+                                     by = c("species", "marker_key")) |>
+    dplyr::mutate(sid_source = "species_marker_join")
+  tab_raw <- dplyr::bind_rows(dplyr::select(tab_by_sid, -species_metadata, -.in_metadata), tab_by_species) |>
+    dplyr::select(-sid_header)
   unmatched_metadata <- dplyr::distinct(dplyr::filter(tab_raw, is.na(sid)), marker_key, source_branch, species, fasta_name)
 
   message("Exporting TABLE_raw_species_metadata.csv ...")
@@ -975,47 +1045,64 @@ integrate_and_clean_markers <- function(
     )
 
   message("Performing duplicate audit and master registry...")
+  # Two counts, kept apart (P1-19): the GenBank accessions of a species and marker in the metadata of
+  # Module 1, of which Module 1 keeps one per species in the FASTA, and the FASTA records that reach
+  # this stage (more than one only when an alias or the two branches bring the species twice). Up to
+  # 0.5.5 a single count multiplied the two.
+  accession_counts <- metadata_all |>
+    dplyr::filter(!is.na(species), !is.na(marker_key), !is.na(sid)) |>
+    dplyr::group_by(marker_key, species) |>
+    dplyr::summarise(
+      n_accessions          = dplyr::n_distinct(sid),
+      n_accessions_ingroup  = dplyr::n_distinct(sid[!is_outgroup]),
+      n_accessions_outgroup = dplyr::n_distinct(sid[is_outgroup]),
+      sid_candidates        = collapse_unique(sid),
+      .groups = "drop"
+    )
   duplicate_groups <- tab_raw |>
     dplyr::filter(!is.na(species), !is.na(marker_key)) |>
     dplyr::group_by(marker_key, species) |>
     dplyr::summarise(
-      n_records_total    = dplyr::n(),
-      n_records_ingroup  = sum(source_branch == "ingroup", na.rm = TRUE),
-      n_records_outgroup = sum(source_branch == "outgroup", na.rm = TRUE),
+      n_fasta_records    = dplyr::n_distinct(paste(source_branch, fasta_name)),
+      n_fasta_ingroup    = dplyr::n_distinct(fasta_name[source_branch == "ingroup"]),
+      n_fasta_outgroup   = dplyr::n_distinct(fasta_name[source_branch == "outgroup"]),
       n_records_accepted = sum(accepted_or_outgroup %in% TRUE, na.rm = TRUE),
       n_records_rejected = sum(source_branch == "ingroup" & accepted_or_outgroup %in% FALSE, na.rm = TRUE),
       n_classes          = dplyr::n_distinct(accepted_or_outgroup),
       classification_conflict = n_classes > 1,
-      duplicate_class = dplyr::case_when(
-        dplyr::n() <= 1                            ~ "unique",
-        n_records_ingroup > 0 & n_records_outgroup > 0 ~ "duplicate_mixed",
-        n_records_ingroup > 1                      ~ "duplicate_ingroup",
-        n_records_outgroup > 1                     ~ "duplicate_outgroup",
-        TRUE                                       ~ "duplicate_other"
-      ),
-      is_duplicate_species_marker = dplyr::n() > 1,
       .groups = "drop"
-    )
+    ) |>
+    dplyr::left_join(accession_counts, by = c("marker_key", "species")) |>
+    dplyr::mutate(
+      dplyr::across(c(n_accessions, n_accessions_ingroup, n_accessions_outgroup), ~ dplyr::coalesce(.x, 0L)),
+      n_ingroup  = pmax(n_accessions_ingroup, n_fasta_ingroup),
+      n_outgroup = pmax(n_accessions_outgroup, n_fasta_outgroup),
+      is_duplicate_species_marker = n_accessions > 1 | n_fasta_records > 1,
+      duplicate_class = dplyr::case_when(
+        !is_duplicate_species_marker               ~ "unique",
+        n_ingroup > 0 & n_outgroup > 0             ~ "duplicate_mixed",
+        n_ingroup > 1                              ~ "duplicate_ingroup",
+        n_outgroup > 1                             ~ "duplicate_outgroup",
+        TRUE                                       ~ "duplicate_other"
+      )
+    ) |>
+    dplyr::select(-n_ingroup, -n_outgroup)
 
   tab_raw <- tab_raw |>
     dplyr::left_join(
-      duplicate_groups |> dplyr::select(marker_key, species, n_records_total, n_records_ingroup, n_records_outgroup, classification_conflict, duplicate_class, is_duplicate_species_marker),
+      duplicate_groups |> dplyr::select(marker_key, species, n_accessions, n_accessions_ingroup, n_accessions_outgroup, n_fasta_records, classification_conflict, duplicate_class, is_duplicate_species_marker),
       by = c("marker_key", "species")
     )
 
   message("Exporting TABLE_raw_with_acceptance.csv ...")
   write_clean_table(tab_raw, "TABLE_raw_with_acceptance.csv")
 
-  sequence_registry <- tab_raw |>
-    dplyr::select(marker_key, source_branch, species, fasta_name, sid, is_outgroup, matched_to_metadata, accepted_in_checklist, is_outgroup_species, accepted_or_outgroup, matched_to_checklist, record_status, is_duplicate_species_marker, n_records_total, n_records_ingroup, n_records_outgroup, duplicate_class, classification_conflict) |>
-    dplyr::arrange(marker_key, species, source_branch, fasta_name)
+  duplicates <- dplyr::arrange(dplyr::filter(duplicate_groups, is_duplicate_species_marker), dplyr::desc(n_accessions), marker_key, species)
+  message(sprintf("Species \U00d7 marker combinations with more than one accession or record: %d", nrow(duplicates)))
 
-  message("Exporting TABLE_sequence_registry_with_acceptance.csv ...")
-  write_clean_table(sequence_registry, "TABLE_sequence_registry_with_acceptance.csv")
-
-  duplicates <- dplyr::arrange(dplyr::filter(duplicate_groups, is_duplicate_species_marker), dplyr::desc(n_records_total), marker_key, species)
-  message(sprintf("Duplicate species \U00d7 marker combinations: %d", nrow(duplicates)))
-
+  # The species of each marker that enter the joint dataset, and their class. Among the records of a
+  # species (one per branch from Module 1, more only through an alias), the one exported is decided
+  # in the export loop below, and the accession reported is that record's.
   message("Selecting one record per species X marker...")
   tab_selected <- tab_raw |>
     dplyr::filter(!is.na(species), !is.na(marker_key), !is.na(sid)) |>
@@ -1025,67 +1112,7 @@ integrate_and_clean_markers <- function(
     dplyr::select(species, marker_key, sid, fasta_name, source_branch, accepted_in_checklist, is_outgroup_species, accepted_or_outgroup)
 
   tab_selected_final <- dplyr::filter(tab_selected, accepted_or_outgroup)
-
-  tab_wide <- tab_selected_final |>
-    dplyr::mutate(species_class = dplyr::if_else(is_outgroup_species, "outgroup", "ingroup")) |>
-    dplyr::select(species, species_class, accepted_or_outgroup, marker_key, sid) |>
-    dplyr::distinct(species, marker_key, .keep_all = TRUE) |>
-    tidyr::pivot_wider(names_from = marker_key, values_from = sid) |>
-    dplyr::arrange(species_class, species)
-
-  message("Exporting TABLE_species_marker_sid_matrix.csv ...")
-  write_clean_table(tab_wide, "TABLE_species_marker_sid_matrix.csv")
-
-  duplicate_resolution <- tab_raw |>
-    dplyr::filter(!is.na(species), !is.na(marker_key)) |>
-    dplyr::group_by(marker_key, species) |>
-    dplyr::summarise(
-      n_records_total    = dplyr::n(),
-      n_records_ingroup  = sum(source_branch == "ingroup", na.rm = TRUE),
-      n_records_outgroup = sum(source_branch == "outgroup", na.rm = TRUE),
-      n_records_accepted = sum(accepted_or_outgroup %in% TRUE, na.rm = TRUE),
-      n_records_rejected = sum(source_branch == "ingroup" & accepted_or_outgroup %in% FALSE, na.rm = TRUE),
-      sid_candidates              = collapse_unique(sid),
-      fasta_candidates            = collapse_unique(fasta_name),
-      source_candidates           = collapse_unique(source_branch),
-      accepted_status_candidates  = collapse_unique(ifelse(accepted_or_outgroup, "accepted_or_outgroup", "rejected")),
-      classification_conflict     = dplyr::n_distinct(accepted_or_outgroup) > 1,
-      duplicate_class = dplyr::case_when(
-        dplyr::n() <= 1                            ~ "unique",
-        n_records_ingroup > 0 & n_records_outgroup > 0 ~ "mixed_ingroup_outgroup",
-        n_records_ingroup > 1                      ~ "ingroup_only",
-        n_records_outgroup > 1                     ~ "outgroup_only",
-        TRUE                                       ~ "other"
-      ),
-      .groups = "drop"
-    ) |>
-    dplyr::filter(n_records_total > 1) |>
-    dplyr::left_join(
-      dplyr::transmute(tab_selected, marker_key, species, sid_selected = sid, fasta_selected = fasta_name, source_selected = source_branch, selected_accepted_or_outgroup = accepted_or_outgroup),
-      by = c("marker_key", "species")
-    ) |>
-    dplyr::arrange(dplyr::desc(n_records_total), marker_key, species)
-
-  message("Exporting TABLE_duplicate_resolution_species_marker.csv ...")
-  write_clean_table(duplicate_resolution, "TABLE_duplicate_resolution_species_marker.csv")
-
-  message("Mapping selected sequences back to FASTA headers...")
-  tab_fasta_map <- tab_raw |>
-    dplyr::select(marker_key, sid, fasta_name, species, source_branch) |>
-    dplyr::filter(!is.na(sid), !is.na(fasta_name), !is.na(species)) |>
-    dplyr::mutate(sid = as.character(sid)) |> dplyr::distinct()
-
-  selected_fasta <- tab_selected_final |>
-    dplyr::select(species, marker_key, sid, source_branch) |>
-    dplyr::left_join(tab_fasta_map, by = c("species", "marker_key", "sid", "source_branch")) |>
-    dplyr::group_by(species, marker_key, sid, source_branch) |>
-    dplyr::summarise(fasta_name = dplyr::first(stats::na.omit(fasta_name)), .groups = "drop")
-
-  missing_map <- dplyr::filter(selected_fasta, is.na(fasta_name))
-  if (nrow(missing_map) > 0) {
-    warning(sprintf("Some selected SIDs have no matching FASTA header (%d rows).", nrow(missing_map)), call. = FALSE)
-    write_clean_table(missing_map, "TABLE_missing_sid_header_map.csv")
-  }
+  selected_fasta <- dplyr::select(tab_selected_final, species, marker_key, sid, source_branch, fasta_name)
 
   # read_fasta_safe() concatenates a marker's files and loses which file each record came from, so a
   # collision could be reported by header but not by source. This variant keeps the provenance, which
@@ -1132,10 +1159,12 @@ integrate_and_clean_markers <- function(
       next
     }
     
-    keep_fasta_names <- unique(dplyr::pull(dplyr::filter(selected_fasta, marker_key == mk, !is.na(fasta_name)), fasta_name))
-    if (length(keep_fasta_names) == 0) { message(sprintf("No accepted sequences for %s", mk)); next }
-    
-    keep_idx <- which(names(combined) %in% keep_fasta_names)
+    # Every record that carries the species field of a selected record is kept here, as up to 0.5.5,
+    # when such records shared one header; .resolve_alias_collisions() then keeps one per species.
+    keep_species_fields <- unique(header_species_field(dplyr::pull(dplyr::filter(selected_fasta, marker_key == mk, !is.na(fasta_name)), fasta_name)))
+    if (length(keep_species_fields) == 0) { message(sprintf("No accepted sequences for %s", mk)); next }
+
+    keep_idx <- which(header_species_field(names(combined)) %in% keep_species_fields)
     if (length(keep_idx) == 0) { warning(sprintf("No matching FASTA headers found for marker %s", mk), call. = FALSE); next }
     
     aln_out <- combined[keep_idx]
@@ -1146,7 +1175,12 @@ integrate_and_clean_markers <- function(
     resolved <- .resolve_alias_collisions(aln_out, aln_source, mk, species_fn = extract_species)
     aln_out <- resolved$aln
     if (nrow(resolved$collisions) > 0L) collision_rows_list[[i]] <- resolved$collisions
-    
+
+    # The record exported for each species, with its accession, before the header is cut back to the
+    # species field; the cleaned FASTA files keep the headers of 0.5.5.
+    header_full <- names(aln_out)
+    names(aln_out) <- header_species_field(header_full)
+
     sp_order <- vapply(names(aln_out), extract_species, character(1))
     aln_out <- aln_out[order(sp_order, names(aln_out))]
     
@@ -1185,11 +1219,82 @@ integrate_and_clean_markers <- function(
       marker_key = mk,
       fasta_name = names(aln_out),
       species = vapply(names(aln_out), extract_species, character(1)),
-      source_branch = dplyr::if_else(names(aln_out) %in% names(aln_outgroup), "outgroup", "ingroup")
+      source_branch = dplyr::if_else(names(aln_out) %in% names(aln_outgroup), "outgroup", "ingroup"),
+      fasta_name_input = unname(header_full[match(names(aln_out), header_species_field(header_full))])
     )
   }
 
   exported_registry <- dplyr::bind_rows(exported_registry_list)
+  if (nrow(exported_registry) == 0L) {
+    exported_registry <- dplyr::tibble(marker_key = character(0), fasta_name = character(0), species = character(0),
+                                       source_branch = character(0), fasta_name_input = character(0))
+  }
+  # The accession of the exported record: from its header, or, for a header without one (before
+  # 0.5.6), the accession of the selected row, which is not tied to the sequence.
+  exported_registry <- exported_registry |>
+    dplyr::mutate(sid = header_sid(fasta_name_input)) |>
+    dplyr::left_join(dplyr::select(tab_selected, marker_key, species, sid_fallback = sid), by = c("marker_key", "species")) |>
+    dplyr::mutate(sid = dplyr::coalesce(sid, sid_fallback)) |>
+    dplyr::select(-sid_fallback)
+
+  sequence_registry <- tab_raw |>
+    dplyr::mutate(exported = paste(marker_key, species, sid) %in% paste(exported_registry$marker_key, exported_registry$species, exported_registry$sid)) |>
+    dplyr::select(marker_key, source_branch, species, fasta_name, sid, sid_source, is_outgroup, matched_to_metadata, accepted_in_checklist, is_outgroup_species, accepted_or_outgroup, matched_to_checklist, record_status, exported, is_duplicate_species_marker, n_accessions, n_accessions_ingroup, n_accessions_outgroup, n_fasta_records, duplicate_class, classification_conflict) |>
+    dplyr::arrange(marker_key, species, source_branch, fasta_name)
+
+  message("Exporting TABLE_sequence_registry_with_acceptance.csv ...")
+  write_clean_table(sequence_registry, "TABLE_sequence_registry_with_acceptance.csv")
+
+  # The accession of each species and marker is the accession of the record in the cleaned FASTA.
+  tab_reported <- tab_selected_final |>
+    dplyr::select(-sid) |>
+    dplyr::inner_join(dplyr::select(exported_registry, marker_key, species, sid, fasta_exported = fasta_name_input),
+                      by = c("marker_key", "species"))
+  not_exported <- dplyr::anti_join(tab_selected_final, exported_registry, by = c("marker_key", "species"))
+  if (nrow(not_exported) > 0L) {
+    warning(sprintf("Some selected species have no record in the exported FASTA files (%d rows).", nrow(not_exported)), call. = FALSE)
+    write_clean_table(not_exported, "TABLE_missing_sid_header_map.csv")
+  }
+
+  tab_wide <- tab_reported |>
+    dplyr::mutate(species_class = dplyr::if_else(is_outgroup_species, "outgroup", "ingroup")) |>
+    dplyr::select(species, species_class, accepted_or_outgroup, marker_key, sid) |>
+    dplyr::distinct(species, marker_key, .keep_all = TRUE) |>
+    dplyr::arrange(marker_key) |>
+    tidyr::pivot_wider(names_from = marker_key, values_from = sid) |>
+    dplyr::arrange(species_class, species)
+
+  message("Exporting TABLE_species_marker_sid_matrix.csv ...")
+  write_clean_table(tab_wide, "TABLE_species_marker_sid_matrix.csv")
+
+  duplicate_resolution <- tab_raw |>
+    dplyr::filter(!is.na(species), !is.na(marker_key)) |>
+    dplyr::group_by(marker_key, species) |>
+    dplyr::summarise(
+      fasta_candidates            = collapse_unique(fasta_name),
+      source_candidates           = collapse_unique(source_branch),
+      accepted_status_candidates  = collapse_unique(ifelse(accepted_or_outgroup, "accepted_or_outgroup", "rejected")),
+      .groups = "drop"
+    ) |>
+    dplyr::inner_join(dplyr::filter(duplicate_groups, is_duplicate_species_marker) |>
+                        dplyr::select(marker_key, species, n_accessions, n_accessions_ingroup, n_accessions_outgroup,
+                                      n_fasta_records, n_records_accepted, n_records_rejected, sid_candidates,
+                                      classification_conflict, duplicate_class),
+                      by = c("marker_key", "species")) |>
+    dplyr::left_join(
+      dplyr::transmute(tab_selected, marker_key, species, source_selected = source_branch, selected_accepted_or_outgroup = accepted_or_outgroup),
+      by = c("marker_key", "species")
+    ) |>
+    dplyr::left_join(
+      dplyr::transmute(exported_registry, marker_key, species, sid_selected = sid, fasta_selected = fasta_name_input),
+      by = c("marker_key", "species")
+    ) |>
+    dplyr::relocate(n_accessions, n_accessions_ingroup, n_accessions_outgroup, n_fasta_records, n_records_accepted,
+                    n_records_rejected, sid_candidates, .after = species) |>
+    dplyr::arrange(dplyr::desc(n_accessions), marker_key, species)
+
+  message("Exporting TABLE_duplicate_resolution_species_marker.csv ...")
+  write_clean_table(duplicate_resolution, "TABLE_duplicate_resolution_species_marker.csv")
   
   # Written on every run, including the runs with nothing to report: an empty table is the positive
   # statement that the aliases produced no collision, which a missing file does not make.
@@ -1224,7 +1329,7 @@ integrate_and_clean_markers <- function(
 
   message("Exporting enriched marker summary table...")
   raw_summary <- tab_raw |> dplyr::group_by(marker_key) |> dplyr::summarise(n_records_raw_total = dplyr::n_distinct(fasta_name[!is.na(fasta_name)]), n_records_raw_ingroup = dplyr::n_distinct(fasta_name[source_branch == "ingroup" & !is.na(fasta_name)]), n_records_raw_outgroup = dplyr::n_distinct(fasta_name[source_branch == "outgroup" & !is.na(fasta_name)]), n_species_raw_total = dplyr::n_distinct(species[!is.na(species)]), n_species_raw_ingroup = dplyr::n_distinct(species[source_branch == "ingroup" & !is.na(species)]), n_species_raw_outgroup = dplyr::n_distinct(species[source_branch == "outgroup" & !is.na(species)]), n_species_raw_accepted_ingroup = dplyr::n_distinct(species[source_branch == "ingroup" & accepted_in_checklist & !is.na(species)]), n_species_raw_rejected_ingroup = dplyr::n_distinct(species[source_branch == "ingroup" & !accepted_in_checklist & !is.na(species)]), .groups = "drop")
-  duplicate_summary <- duplicate_groups |> dplyr::group_by(marker_key) |> dplyr::summarise(n_species_marker_duplicated = sum(n_records_total > 1, na.rm = TRUE), n_duplicate_records_excess_total = sum(pmax(n_records_total - 1L, 0L), na.rm = TRUE), n_duplicate_records_excess_ingroup = sum(pmax(n_records_ingroup - 1L, 0L), na.rm = TRUE), n_duplicate_records_excess_outgroup = sum(pmax(n_records_outgroup - 1L, 0L), na.rm = TRUE), n_duplicate_records_excess_mixed = sum(dplyr::if_else(n_records_ingroup > 0 & n_records_outgroup > 0, n_records_total - 1L, 0L), na.rm = TRUE), n_classification_conflicts = sum(classification_conflict, na.rm = TRUE), .groups = "drop")
+  duplicate_summary <- duplicate_groups |> dplyr::group_by(marker_key) |> dplyr::summarise(n_species_marker_duplicated = sum(n_accessions > 1, na.rm = TRUE), n_duplicate_records_excess_total = sum(pmax(n_accessions - 1L, 0L), na.rm = TRUE), n_duplicate_records_excess_ingroup = sum(pmax(n_accessions_ingroup - 1L, 0L), na.rm = TRUE), n_duplicate_records_excess_outgroup = sum(pmax(n_accessions_outgroup - 1L, 0L), na.rm = TRUE), n_duplicate_records_excess_mixed = sum(dplyr::if_else(n_accessions_ingroup > 0 & n_accessions_outgroup > 0, n_accessions - 1L, 0L), na.rm = TRUE), n_classification_conflicts = sum(classification_conflict, na.rm = TRUE), .groups = "drop")
   selected_summary <- tab_selected_final |> dplyr::group_by(marker_key) |> dplyr::summarise(n_species_selected_total = dplyr::n_distinct(species[!is.na(species)]), n_species_selected_ingroup = dplyr::n_distinct(species[!is.na(species) & !is_outgroup_species]), n_species_selected_outgroup = dplyr::n_distinct(species[!is.na(species) & is_outgroup_species]), n_records_selected_total = dplyr::n_distinct(sid[!is.na(sid)]), .groups = "drop")
   exported_summary <- exported_registry |> dplyr::group_by(marker_key) |> dplyr::summarise(n_sequences_exported = dplyr::n_distinct(fasta_name[!is.na(fasta_name)]), n_species_exported_total = dplyr::n_distinct(species[!is.na(species)]), n_species_exported_ingroup = dplyr::n_distinct(species[!is.na(species) & source_branch == "ingroup"]), n_species_exported_outgroup = dplyr::n_distinct(species[!is.na(species) & source_branch == "outgroup"]), .groups = "drop")
 
@@ -1483,9 +1588,10 @@ integrate_and_clean_markers <- function(
     sprintf("Total unique species in final joint dataset: %d", n_final_joint_species),
     sprintf("Rows in raw integration table: %d", nrow(tab_raw)),
     sprintf("Unmatched metadata rows: %d", nrow(unmatched_metadata)),
-    sprintf("Duplicate species \U00d7 marker combinations: %d", nrow(duplicates)),
+    sprintf("Species \U00d7 marker combinations with more than one accession or record: %d", nrow(duplicates)),
     sprintf("Selected unique species \U00d7 marker rows (accepted final): %d", nrow(tab_selected_final)),
-    sprintf("Missing SID-to-header mappings: %d", nrow(missing_map)),
+    sprintf("Selected species \U00d7 marker rows with no exported record: %d", nrow(not_exported)),
+    sprintf("FASTA records joined to the metadata on their header accession: %d of %d", sum(tab_raw$sid_source == "header"), nrow(tab_raw)),
     sprintf("Exported FASTA markers: %d", length(exported_markers)),
     sprintf("Decoupled directories populated: cleaned_markers_ingroup, cleaned_markers_outgroup, cleaned_markers_joint"),
     sprintf("Markers with zero combined sequences: %d", length(markers_without_sequences))

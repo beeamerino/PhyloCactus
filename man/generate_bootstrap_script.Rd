@@ -36,7 +36,7 @@ generate_bootstrap_script(
 
 \item{constraint_file}{Character. Path to constraint scaffold tree file.}
 
-\item{outgroup}{Character vector of terminals passed to \code{RAxML-NG --outgroup}, or \code{NULL} (default); multiple terminals are joined with commas. \code{RAxML-NG} writes an unrooted topology with these terminals placed first, so this argument orders the output and does not root the tree: the root is imposed downstream by \code{automate_treePL()} via \code{ape::root(..., resolve.root = TRUE)}. Declaring the same set at every stage keeps the output ordering consistent across the maximum-likelihood search, the bootstrap replicates and the temporal bootstraps. Derive it with \code{resolve_rooting_outgroup()}; do not name a terminal by hand.}
+\item{outgroup}{Character vector of terminals passed to \code{RAxML-NG --outgroup}, or \code{NULL} (default); multiple terminals are joined with commas. With \code{--outgroup}, \code{RAxML-NG} writes its trees rooted on the stem of these terminals, with the root at the midpoint of that stem: the best tree, the bootstrap replicates and the 500 temporal replicates of the reference run were written so (\code{RAxML-NG} 1.2.2, eight Talinaceae terminals against 1200). The root is a choice and not an estimate, since under time-reversible substitution models every rooting of a topology has the same likelihood. \code{automate_treePL()} dates a rooted tree with its own root and applies its own \code{outgroup} only to trees that arrive unrooted. Declaring the same set at every stage roots the maximum-likelihood search, the bootstrap replicates and the temporal bootstraps on the same edge. Derive it with \code{resolve_rooting_outgroup()}; do not name a terminal by hand.}
 
 \item{bs_per_rep}{Integer. Number of bootstrap trees generated per chunk replicate. Defaults to \code{500}.}
 
@@ -90,7 +90,7 @@ Uses coarse-grained parallelization via Slurm Job Arrays (\verb{#SBATCH --array=
 to optimize disk I/O, dynamic per-task seed multiplication for statistical independence, and a configurable thread-to-worker ratio.
 }
 \details{
-The default \code{threads_per_worker = 4L} is configured to optimize throughput on multi-core compute nodes. In a production run on the reference dataset,
+The default \code{threads_per_worker = 4L} was the setting of the reference run. In that run,
 using \verb{--threads 40 --workers 10} (4 threads per worker) on an AMD EPYC node provided efficient per-worker
 memory and CPU allocation. This ratio is dataset- and hardware-dependent (it trades per-worker single-tree search speed against the number of trees searched in
 parallel); if you migrate to different node hardware or a markedly different supermatrix size, re-validate it

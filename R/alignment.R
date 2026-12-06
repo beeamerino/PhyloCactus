@@ -650,7 +650,7 @@ process_marker_file <- function(
 #' stage**: they are relative to a masked column set that does not exist in that branch. Occupancy
 #' filtering then happens once, on the joint ingroup plus outgroup alignment, in
 #' `run_joint_realignment()`. This is the recommended setting for a sparsely sampled outgroup:
-#' masking two to seven highly divergent accessions on their own defines a column set the ingroup
+#' masking a few divergent accessions (1 to 66 per locus in the reference run) on their own defines a column set the ingroup
 #' does not share and can erode an outgroup alignment to a few base pairs, which then fails the
 #' occupancy filter of the joint realignment and removes the outgroup precisely from the loci
 #' needed to root the tree. Both the chosen policy and the parameter values are written to

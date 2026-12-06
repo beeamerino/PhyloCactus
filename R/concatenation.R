@@ -88,7 +88,9 @@
 #'   (`TABLE_sequence_registry_with_acceptance.csv`), read for the acceptance status and accession of
 #'   each terminal in the species-marker summary. `NULL` (default) looks for it where the tutorials
 #'   write it, `4_Cleaned/tables/` or `4_Cleaned/` two levels above `input_dir`; without it the
-#'   summary has no status or accession columns.
+#'   summary has no status or accession columns. The accession of a species and marker is that of the
+#'   record the registry marks `exported` (0.5.6); a registry written before 0.5.6 has no such column,
+#'   and its accession is then the alphabetically first of the species and marker, with a warning.
 #'
 #'   Terminal labels are the species names with every character other than a letter or a digit
 #'   turned into an underscore, so a hyphenated epithet is written with an underscore
@@ -282,19 +284,36 @@ run_concatenation_pipeline <- function(input_dir, output_dir, outgroup_pattern =
       dplyr::mutate(species_clean = clean_name(species)) |>
       dplyr::distinct(species_clean, .keep_all = TRUE)
       
-    sid_map <- registry_df |>
-      dplyr::filter(!is.na(species), !is.na(marker_key), !is.na(sid)) |>
-      dplyr::mutate(
-        sid = as.character(sid), 
-        fasta_name = as.character(fasta_name), 
-        accepted_rank = dplyr::if_else(accepted_or_outgroup, 1L, 0L), 
-        outgroup_rank = dplyr::if_else(is_outgroup_species, 1L, 0L)
-      ) |>
-      dplyr::arrange(marker_key, species, dplyr::desc(accepted_rank), dplyr::desc(outgroup_rank), sid, fasta_name) |>
-      dplyr::distinct(species, marker_key, .keep_all = TRUE) |>
-      dplyr::filter(accepted_or_outgroup) |>
-      dplyr::mutate(species_clean = clean_name(species)) |>
-      dplyr::select(species_clean, marker_key, sid)
+    # From 0.5.6 the registry marks the record exported to the cleaned FASTA (`exported`), and its
+    # accession is the one reported. A registry written before 0.5.6 has no such column; the
+    # accession is then the alphabetically first of the species and marker, which is not
+    # necessarily the record in the matrix (P1-01), and a warning says so.
+    if ("exported" %in% names(registry_df)) {
+      sid_map <- registry_df |>
+        dplyr::filter(!is.na(species), !is.na(marker_key), !is.na(sid), exported %in% TRUE) |>
+        dplyr::mutate(sid = as.character(sid)) |>
+        dplyr::distinct(species, marker_key, .keep_all = TRUE) |>
+        dplyr::mutate(species_clean = clean_name(species)) |>
+        dplyr::select(species_clean, marker_key, sid)
+    } else {
+      warning("The sequence registry has no `exported` column (written before 0.5.6): the accession ",
+              "reported for a species with more than one accession of a marker is the alphabetically ",
+              "first, not necessarily the record in the matrix. Rerun integrate_and_clean_markers() ",
+              "with 0.5.6 or later.", call. = FALSE)
+      sid_map <- registry_df |>
+        dplyr::filter(!is.na(species), !is.na(marker_key), !is.na(sid)) |>
+        dplyr::mutate(
+          sid = as.character(sid),
+          fasta_name = as.character(fasta_name),
+          accepted_rank = dplyr::if_else(accepted_or_outgroup, 1L, 0L),
+          outgroup_rank = dplyr::if_else(is_outgroup_species, 1L, 0L)
+        ) |>
+        dplyr::arrange(marker_key, species, dplyr::desc(accepted_rank), dplyr::desc(outgroup_rank), sid, fasta_name) |>
+        dplyr::distinct(species, marker_key, .keep_all = TRUE) |>
+        dplyr::filter(accepted_or_outgroup) |>
+        dplyr::mutate(species_clean = clean_name(species)) |>
+        dplyr::select(species_clean, marker_key, sid)
+    }
       
     matrix_long <- crosswalk_df |>
       dplyr::left_join(sid_map, by = c("cleaned_name" = "species_clean", "marker" = "marker_key")) |>

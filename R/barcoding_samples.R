@@ -15,17 +15,20 @@
 }
 
 #' The answer of a sample against the species declared for it
+#'
+#' `conflict` when the loci name more than one species or more than one genus, by the rule of
+#' `.bc_answer_over_loci()` (0.5.6, P2-11: up to 0.5.5 a sample whose loci named two species, one of
+#' them the declared one, was reported as agreeing).
 #' @noRd
 .bc_declared_comparison <- function(t, declared) {
   if (is.na(declared) || !nzchar(declared)) return("not declared")
   declared <- gsub("[[:space:]]+", "_", trimws(declared))
-  sp <- unique(t$predicted_species[t$state %in% 1L & !is.na(t$predicted_species)])
-  ge <- unique(t$predicted_genus[t$state %in% 1:2 & !is.na(t$predicted_genus)])
-  if (declared %in% sp) return("species agrees")
-  if (length(sp)) return("disagrees")
-  if (sub("_.*$", "", declared) %in% ge) return("genus agrees")
-  if (length(ge)) return("disagrees")
-  "not assigned"
+  a <- .bc_answer_over_loci(t)
+  switch(a$kind,
+         conflict = "conflict",
+         species = if (identical(a$species, declared)) "species agrees" else "disagrees",
+         genus = if (identical(a$genus, sub("_.*$", "", declared))) "genus agrees" else "disagrees",
+         "not assigned")
 }
 
 #' Identify the samples of a sample sheet
@@ -45,10 +48,18 @@
 #' Writes one folder per identified sample in `output_dir` and `TABLE_barcoding_samples_index.csv`:
 #' status (`identified`, `not_run`, `error`), message, loci found, answers per state over the loci found, species and
 #' genera named, the answer against the declared species (`species agrees`, `genus agrees`,
-#' `disagrees`, `not assigned`, `not declared`), whether the voucher is missing, and the report.
+#' `disagrees`, `conflict` when the loci name more than one species or more than one genus,
+#' `not assigned`, `not declared`), whether the voucher is missing, and the report.
 #'
 #' @param sheet Character or data frame. The sample sheet, a CSV path or a data frame.
 #' @param library_dir,metrics_dir As in [identify_barcoding_query()].
+#' @param threshold_dir Character or `NULL`. Directory of step 9 with the species threshold of each
+#'   locus, passed to the identification function of every sample, as in [identify_barcoding_query()].
+#'   Defaults to `9_threshold` beside `library_dir`, which in the layout of the tutorials is
+#'   `11_barcoding/9_threshold`. Up to 0.5.5 it was not an argument, and every sample read
+#'   `11_barcoding/9_threshold` from the working directory whatever `library_dir` was.
+#' @param genus_only_loci Character. Loci that answer at genus rank only, passed to the identification
+#'   function of every sample, as in [identify_barcoding_query()]. Defaults to `"rbcL"`.
 #' @param output_dir Character. Where the samples and the index are written.
 #' @param threads Integer. Threads of the external tools (assemblies and reads).
 #' @return Invisibly, the index table.
@@ -62,7 +73,9 @@ identify_barcoding_samples <- function(sheet,
                                        library_dir = file.path("11_barcoding", "4_library"),
                                        metrics_dir = file.path("11_barcoding", "11_metrics"),
                                        output_dir = file.path("11_barcoding", "10_identify", "samples"),
-                                       threads = 4L) {
+                                       threads = 4L,
+                                       threshold_dir = file.path(dirname(library_dir), "9_threshold"),
+                                       genus_only_loci = "rbcL") {
   s <- if (is.data.frame(sheet)) sheet else utils::read.csv(sheet, stringsAsFactors = FALSE, colClasses = "character")
   need <- c("sample_id", "input_type", "file_1")
   miss <- setdiff(need, names(s))
@@ -100,12 +113,15 @@ identify_barcoding_samples <- function(sheet,
       invisible(utils::capture.output(tab <- switch(row$function_name,
         identify_barcoding_query = identify_barcoding_query(r$file_1, library_dir = library_dir, metrics_dir = metrics_dir,
                                                             output_dir = sdir, run_name = r$sample_id, sample = r$sample_id,
+                                                            threshold_dir = threshold_dir, genus_only_loci = genus_only_loci,
                                                             report = FALSE),
         identify_barcoding_assembly = identify_barcoding_assembly(r$file_1, library_dir = library_dir, metrics_dir = metrics_dir,
                                                                   output_dir = sdir, run_name = r$sample_id, threads = threads,
+                                                                  threshold_dir = threshold_dir, genus_only_loci = genus_only_loci,
                                                                   report = FALSE),
         identify_barcoding_reads = identify_barcoding_reads(r$file_1, r$file_2, library_dir = library_dir, metrics_dir = metrics_dir,
                                                             output_dir = output_dir, run_name = r$sample_id, threads = threads,
+                                                            threshold_dir = threshold_dir, genus_only_loci = genus_only_loci,
                                                             report = FALSE))))
       f_rec <- file.path(sdir, paste0("RUN_", r$sample_id, ".csv"))
       rec <- utils::read.csv(f_rec, stringsAsFactors = FALSE, colClasses = "character")

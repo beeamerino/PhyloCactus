@@ -288,7 +288,7 @@ summarise_iucn_registry <- function(species_table, redlist_version, access_date,
 
 #' Standardized IUCN Category Color Scale for ggplot2
 #' 
-#' Applies a standardized, publication-grade hex color palette representing official IUCN Red List threat categories
+#' Applies the conventional colours of the IUCN Red List categories
 #' (EX, EW, CR, EN, VU, NT, LC, DD, NE) onto `ggplot2` comparative phylogenetic graphics.
 #'
 #' @param ... Additional arguments passed directly to `ggplot2::scale_fill_manual`.

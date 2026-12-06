@@ -90,15 +90,32 @@ plot_barcoding_identification <- function(answer, sampling = NULL, threshold = 6
   rbind(keep[, names(g)], g)
 }
 
+#' The answer of one identification over its loci: one species, one genus, a conflict or none
+#'
+#' A conflict when the loci name more than one species, or more than one genus counting the genus of a
+#' species named; one species only when it is the only species named and its genus the only genus named;
+#' one genus when no species is named and one genus is. Shared by the summary plot and the sample sheet
+#' (0.5.6, P2-03 and P2-11: both returned the species as soon as one was named, before looking at the
+#' genera, or at the other species).
+#' @return A list with `kind` (`"species"`, `"genus"`, `"conflict"` or `"none"`), `species` and `genus`.
+#' @noRd
+.bc_answer_over_loci <- function(f) {
+  sp <- unique(stats::na.omit(f$predicted_species[f$state %in% 1L]))
+  ge <- unique(c(stats::na.omit(f$predicted_genus[f$state %in% 1:2]), if (length(sp)) .bc_genus(sp)))
+  kind <- if (length(sp) > 1L || length(ge) > 1L) "conflict" else
+    if (length(sp) == 1L) "species" else if (length(ge) == 1L) "genus" else "none"
+  list(kind = kind, species = sp, genus = ge)
+}
+
 #' The answer of one identification in words: one species, one genus, a conflict or no answer
 #' @noRd
 .bc_plot_answer_words <- function(f) {
-  sp <- unique(stats::na.omit(f$predicted_species[f$state %in% 1L]))
-  ge <- unique(stats::na.omit(f$predicted_genus[f$state %in% 1:2]))
-  if (length(sp) == 1L) return(paste0(gsub("_", " ", sp), " (species)"))
-  if (length(sp) > 1L || length(ge) > 1L) return("conflict")
-  if (length(ge) == 1L) return(paste0(ge, " (genus)"))
-  "no answer"
+  a <- .bc_answer_over_loci(f)
+  switch(a$kind,
+         species = paste0(gsub("_", " ", a$species), " (species)"),
+         genus = paste0(a$genus, " (genus)"),
+         conflict = "conflict",
+         "no answer")
 }
 
 #' Draw the answers of several identifications side by side

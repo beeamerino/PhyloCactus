@@ -195,3 +195,28 @@ test_that("root_on_clade() uses only the terminals present in the tree", {
 
   expect_error(root_on_clade(tr, "Nothing_here"), "None of the rooting terminals")
 })
+
+test_that("root_on_clade() splits the outgroup stem at its midpoint (P1-02, 0.5.6)", {
+  skip_if_not_installed("ape")
+
+  # Unrooted, as RAxML-NG writes it: the outgroup stem is the edge of length 0.4 between the
+  # Portulaca clade and the rest. Up to 0.5.5 ape::root(resolve.root = TRUE) left 0 on the outgroup
+  # side and 0.4 on the ingroup side, and treePL then dated the outgroup crown at the root.
+  tr <- ape::read.tree(text = "((A:0.1,B:0.1):0.2,C:0.3,(Portulaca_a:0.05,Portulaca_b:0.05):0.4);")
+  og <- c("Portulaca_a", "Portulaca_b")
+  rooted <- root_on_clade(tr, og)
+  root <- ape::Ntip(rooted) + 1L
+  k <- which(rooted$edge[, 1] == root)
+  expect_length(k, 2L)
+  og_node <- ape::getMRCA(rooted, og)
+  e_out <- rooted$edge.length[k[rooted$edge[k, 2] == og_node]]
+  e_in <- rooted$edge.length[k[rooted$edge[k, 2] != og_node]]
+  expect_equal(c(e_out, e_in), c(0.2, 0.2))
+  # The stem is split, not lost: the path between any outgroup and ingroup terminal is unchanged.
+  expect_equal(ape::cophenetic.phylo(rooted)["Portulaca_a", "A"], ape::cophenetic.phylo(tr)["Portulaca_a", "A"])
+
+  # A single rooting terminal: its own edge is the stem, split the same way
+  one <- root_on_clade(tr, "C")
+  k1 <- which(one$edge[, 1] == ape::Ntip(one) + 1L)
+  expect_equal(unname(one$edge.length[k1]), c(0.15, 0.15))
+})

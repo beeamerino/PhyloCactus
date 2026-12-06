@@ -320,6 +320,24 @@
   tab
 }
 
+#' The candidates of a row moved to genus rank by a rule
+#'
+#' A row that IdTaxa named at species rank and that the species threshold or `genus_only_loci` moved to
+#' state 2 kept the candidates of state 1, the one species IdTaxa reached. Its candidates become the
+#' species of the named genus among the species of the locus in the library, sorted as
+#' `.bc_idtaxa_row()` sorts them for a row that IdTaxa itself named at genus rank (0.5.6, P2-02).
+#' @noRd
+.bc_genus_candidates <- function(tab, lib) {
+  moved <- which(tab$state %in% 2L & tab$reason %in% c("below_species_threshold", "genus_only_locus") &
+                   !is.na(tab$predicted_genus))
+  for (i in moved) {
+    labels <- unique(lib$species[lib$locus == tab$locus[i]])
+    cands <- sort(labels[.bc_genus(labels) == tab$predicted_genus[i]], method = "radix")
+    tab$candidates[i] <- paste(cands, collapse = "|")
+  }
+  tab
+}
+
 #' Aligned reads are not accepted
 #' @noRd
 .bc_stop_aligned_reads <- function(path) {
@@ -589,6 +607,7 @@ identify_barcoding_query <- function(query,
   tab$threshold <- threshold
   tab <- .bc_apply_species_threshold(tab, .bc_species_thresholds(threshold_dir, loci, threshold))
   tab <- .bc_apply_genus_only(tab, genus_only_loci)
+  tab <- .bc_genus_candidates(tab, lib)
   ctx <- .bc_identify_context(metrics_dir, loci, threshold)
   tab <- cbind(tab, ctx[match(tab$locus, ctx$locus), c("validation_ws_rate_species_present",
                                                         "validation_ws_rate_species_absent")])

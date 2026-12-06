@@ -74,3 +74,68 @@ test_that("a node of `nodes` with fewer than two terminals in the chronogram get
   expect_true(all(is.na(out$age_ma[out$node == "AZ"])))
   expect_identical(unique(out$age_ma[out$node == "ABC"]), 3)
 })
+
+# 0.5.6, P1-05 (audit of 2026-12-04): the help said that a run whose smoothing cannot be confirmed is
+# not tabulated as a result, and the code tabulated it. A smoothing other than the one requested only
+# warned, a log without a smoothing line passed silently, a non-ultrametric chronogram counted as
+# converged, and an error or timeout of treePL was dropped.
+.fake_treepl_variant <- function(dir, smoothing_line, tree = "(((A:1,B:1):2,C:3):4,(D:5,E:5):2);", exit = 0L) {
+  bin <- file.path(dir, "fake_variant")
+  writeLines(c(
+    "#!/bin/sh",
+    "out=$(grep '^outfile' \"$1\" | sed 's/.*= *//')",
+    if (nzchar(tree)) sprintf("echo '%s' > \"$out\"", tree),
+    if (nzchar(smoothing_line)) sprintf("echo '%s'", smoothing_line),
+    sprintf("exit %d", exit)
+  ), bin)
+  Sys.chmod(bin, "0755")
+  bin
+}
+
+.run_variant <- function(tmp, bin) {
+  suppressMessages(suppressWarnings(report_smoothing_sensitivity(
+    .sens_cfg(tmp), smoothing_values = c(1e-5, 1e-2), treepl_bin = bin,
+    work_dir = file.path(tmp, "wd"), out_csv = file.path(tmp, "s.csv"))))
+}
+
+test_that("a run at a smoothing other than the one requested is not tabulated (P1-05)", {
+  skip_if(.Platform$OS.type != "unix", "needs a shell script as treePL")
+  tmp <- withr::local_tempdir()
+  bin <- .fake_treepl_variant(tmp, "smoothing : 10")
+  expect_warning(suppressMessages(report_smoothing_sensitivity(
+    .sens_cfg(tmp), smoothing_values = c(1e-5, 1e-2), treepl_bin = bin,
+    work_dir = file.path(tmp, "wd"), out_csv = file.path(tmp, "s.csv"))), "not verified")
+  out <- utils::read.csv(file.path(tmp, "s.csv"), stringsAsFactors = FALSE)
+  expect_true(all(out$converged))
+  expect_false(any(out$verified))
+  expect_true(all(is.na(out$age_ma)))
+  expect_true(all(grepl("ran at smoothing 10", out$note)))
+})
+
+test_that("a log with no smoothing line leaves the run unverified (P1-05)", {
+  skip_if(.Platform$OS.type != "unix", "needs a shell script as treePL")
+  tmp <- withr::local_tempdir()
+  out <- .run_variant(tmp, .fake_treepl_variant(tmp, ""))
+  expect_false(any(out$verified))
+  expect_true(all(is.na(out$age_ma)))
+  expect_true(all(grepl("no smoothing line", out$note)))
+})
+
+test_that("a chronogram that is not ultrametric does not count as converged (P1-05)", {
+  skip_if(.Platform$OS.type != "unix", "needs a shell script as treePL")
+  tmp <- withr::local_tempdir()
+  bin <- .fake_treepl_variant(tmp, "smoothing : $(grep '^smooth' \"$1\" | sed 's/.*= *//')",
+                              tree = "(((A:1,B:2):2,C:3):4,(D:5,E:5):2);")
+  out <- .run_variant(tmp, bin)
+  expect_false(any(out$converged))
+  expect_true(all(is.na(out$age_ma)))
+  expect_true(all(grepl("not ultrametric", out$note)))
+})
+
+test_that("a treePL that fails without a chronogram is recorded with its exit status (P1-05)", {
+  skip_if(.Platform$OS.type != "unix", "needs a shell script as treePL")
+  tmp <- withr::local_tempdir()
+  out <- .run_variant(tmp, .fake_treepl_variant(tmp, "", tree = "", exit = 3L))
+  expect_false(any(out$converged))
+  expect_true(all(grepl("exit status 3", out$note)))
+})

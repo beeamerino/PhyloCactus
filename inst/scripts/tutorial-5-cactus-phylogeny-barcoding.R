@@ -25,7 +25,8 @@ setwd(tutorial_dir)
 # -------------------------------------------------------------
 # Email when steps 1 and 7 end, whether they finished or failed. FALSE sends nothing and needs no
 # configuration. TRUE needs MY_EMAIL in your .Renviron and a blastula credentials file created once
-# with blastula::create_smtp_creds_file(). The package reads neither: it hands the path to blastula.
+# with blastula::create_smtp_creds_file(). The package reads MY_EMAIL as the default recipient and
+# passes the path of the credentials file to blastula without reading it.
 # A notification that cannot be sent is reported and ignored, so it never fails a run.
 notify_email <- FALSE
 
@@ -181,7 +182,8 @@ if (!is.null(idtaxa_tables)) {
 
 # -------------------------------------------------------------
 # Step 8: Negative controls, before any real accuracy is read. The label permutation (controls =
-# "CN1") asks whether the folds leak; the outgroup control ("CN2") asks the library about sequences
+# "CN1") checks that the classifier reaches a label only through the training labels (it is not a test
+# of leakage: build_barcoding_folds() excludes shared accessions); the outgroup control ("CN2") asks the library about sequences
 # that are not cacti; the resubstitution control ("CN3") measures the bias of classifying the same
 # queries as step 7 with their own sequences in the library.
 # -------------------------------------------------------------
@@ -304,7 +306,8 @@ print(utils::read.csv("11_barcoding/4_library/TABLE_barcoding_funnel.csv"))
 print(utils::read.csv("11_barcoding/5_folds/TABLE_barcoding_folds_summary.csv"))
 # Barcode gap per locus and model, with the candidate threshold and its decision
 print(utils::read.csv("11_barcoding/6_gap/TABLE_barcoding_gap_summary.csv"))
-# Negative controls: leakage verdict per locus and scheme, and the outgroup queries per locus
+# Negative controls: the label permutation per locus and scheme (column leakage: mean permuted accuracy
+# above the base rate plus three standard deviations), and the outgroup queries per locus
 print(utils::read.csv("11_barcoding/8_controls/TABLE_barcoding_cn1_verdict.csv"))
 print(utils::read.csv("11_barcoding/8_controls/TABLE_barcoding_cn2_outgroup.csv"))
 

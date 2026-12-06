@@ -1,5 +1,5 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 6 - Stage 5, Module 14: Identifying a Sample (11_barcoding/10_identify/)
+# PhyloCactus: Tutorial 6 - Stage 5, Module 14: Identifying a sample (11_barcoding/10_identify/)
 # -------------------------------------------------------------
 # Worked examples of the identification of Module 14, one for each kind of input the package
 # accepts, all of them public records that are not in the library: a Sanger record, a specimen of
@@ -95,7 +95,7 @@ utils::write.csv(sheet, "examples/samples.csv", row.names = FALSE)
 identify_barcoding_samples("examples/samples.csv")
 
 # -------------------------------------------------------------
-# Example 8. A genome assembly: GCA_024363205.1, Cereus fernambucensis (NCBI Assembly, about 0.9 Gb,
+# Example 8. A genome assembly: GCA_024363205.1, Cereus fernambucensis (NCBI Assembly, about 0.9 Gbp of sequence,
 # a compressed FASTA of a few hundred MB). The FTP folder of an assembly is read from its NCBI summary:
 # https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/024/363/205/<accession>_<assembly name>/
 # -------------------------------------------------------------
@@ -111,7 +111,7 @@ identify_barcoding_assembly(asm_file, run_name = "GCA_024363205.1")
 
 # -------------------------------------------------------------
 # Example 9. Paired Illumina reads: SRR26398994, a genome skim of Opuntia comonduensis (ENA, two
-# FASTQ files, about 0.56 GB). The links and the md5 of the two files are read from the file report
+# FASTQ files, about 0.56 GB of compressed reads). The links and the md5 of the two files are read from the file report
 # of ENA; a file that does not match its md5 is downloaded again.
 # -------------------------------------------------------------
 ena <- utils::read.delim(paste0("https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR26398994",

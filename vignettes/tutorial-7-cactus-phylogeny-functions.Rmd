@@ -1,10 +1,10 @@
 ---
-title: "Tutorial 7: Core Pipeline Functions and Methodological Dictionary"
+title: "Tutorial 7: Core pipeline functions and methodological dictionary"
 author: "Beatriz M. Meriño"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Tutorial 7: Core Pipeline Functions and Methodological Dictionary}
+  %\VignetteIndexEntry{Tutorial 7: Core pipeline functions and methodological dictionary}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -54,7 +54,7 @@ The functions below are grouped by the stage of the workflow in which they run.
 |:---|:---|:---|
 | `preprocess_partitions()` | Checks the supermatrix and partition map with `RAxML-NG` before model selection. | Kozlov et al. (2019) |
 | `run_modeltest_ng()` | Selects a substitution model for each partition with `ModelTest-NG` under the AICc. | Darriba et al. (2020) |
-| `build_constraint_scaffold()` | Builds the multifurcating constraint tree of the maximum-likelihood search: the monophyly of 21 groups, the backbone of Cactaceae, the arrangement within Opuntioideae and Cactoideae and the outgroup families, taken from published phylogenies; its help page lists each imposed relationship and those left to the data. | Guerrero et al. (2019) |
+| `build_constraint_scaffold()` | Builds the multifurcating constraint tree of the maximum-likelihood search: the monophyly of 21 groups, the backbone of Cactaceae, the arrangement within Opuntioideae and Cactoideae and the outgroup families, taken from published phylogenies; its help page lists each imposed relationship and those left to the data. | Hernández-Hernández et al. (2014); Guerrero et al. (2019); Zuntini et al. (2024); de Vos et al. (2025) |
 | `calculate_ml_tree()` | Estimates the maximum-likelihood tree with `RAxML-NG` under the partition models and the constraint tree, from 25 random and 25 parsimony starting trees by default. | Kozlov et al. (2019) |
 | `map_branch_supports()` | Maps Felsenstein bootstrap proportions (FBP) or transfer bootstrap expectation (TBE) from the bootstrap replicates onto the maximum-likelihood tree. | Felsenstein (1985); Lemoine et al. (2018) |
 
@@ -73,7 +73,7 @@ The functions below are grouped by the stage of the workflow in which they run.
 | Function | Description | Reference |
 |:---|:---|:---|
 | `validate_phylogenies()` | Compares the focal tree with published trees using the Robinson-Foulds and Different Phylogenetic Information distances, and projects the distances into tree space by multidimensional scaling. | Robinson & Foulds (1981); Smith (2020) |
-| `integrate_publication_tree()` | Maps support values onto the chronogram and the maximum-likelihood tree and collapses nodes with FBP below 0.70 into polytomies for the publication figures. | Hillis & Bull (1993) |
+| `integrate_publication_tree()` | Maps support values onto the chronogram and the maximum-likelihood tree and collapses nodes with FBP below 70 (`collapse_cutoff = 0.70`) into polytomies for the publication figures. | Hillis & Bull (1993) |
 | `get_iucn_data()` | Retrieves the IUCN Red List assessment of a species through `rredlist`: category, criteria, population trend, countries of occurrence, endemism, habitats and threats. | IUCN (2026) |
 | `scale_fill_iucn()` | `ggplot2` fill scale with the standard IUCN Red List category colors. | IUCN (2026) |
 
@@ -97,7 +97,7 @@ The functions below are grouped by the stage of the workflow in which they run.
 | `classify_barcoding_folds()` | Classifies the folds by nearest neighbour (each query added to the training alignment with `MAFFT --add`) or by `IdTaxa`, in three states, in parallel processes of one machine. | Katoh & Frith (2012); Murali et al. (2018) |
 | `generate_barcoding_job_scripts()` | Writes the SLURM job array and the R script that classify the folds in chunks on a computing cluster. | |
 | `merge_barcoding_chunks()` | Merges the chunks of a cluster run into the tables one process would write, and checks that every query appears once. | |
-| `run_barcoding_controls()` | Negative controls: label permutation for leakage (`"CN1"`), outgroup queries from the sister lineages (`"CN2"`) and resubstitution bias (`"CN3"`). | |
+| `run_barcoding_controls()` | Negative controls: label permutation (`"CN1"`, a check that the classifier reaches a label only through its training labels), outgroup queries from the sister lineages (`"CN2"`) and resubstitution bias (`"CN3"`). | |
 | `sweep_barcoding_threshold()` | Sweeps the threshold of remoteness of the nearest neighbour, or the confidence of `IdTaxa`, and writes the species threshold of each locus used by the identification. | |
 | `summarise_barcoding_metrics()` | Per locus and scheme: species correct, genus correct, wrong species, wrong genus and unassigned, and precision and recall per class. | |
 | `summarise_barcoding_genus_discrimination()` | How well each locus tells apart the species of each genus in the folds, shown in the identification report beside the answer. | |
@@ -130,29 +130,32 @@ The functions used for checks within the tutorials, such as `check_calibration_c
 
 ## References
 
-- Bennett, D. J., Hettling, H., Silvestro, D., Zizka, A., Bacon, C. D., Faurby, S., ... & Antonelli, A. 2018. phylotaR: An automated pipeline for retrieving orthologous DNA sequences from GenBank in R. *Life*, 8(2), 20. <https://doi.org/10.3390/life8020020>
-- Chen, S., Zhou, Y., Chen, Y., & Gu, J. 2018. fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*, 34(17), i884-i890. <https://doi.org/10.1093/bioinformatics/bty560>
-- Danecek, P., Bonfield, J. K., Liddle, J., Marshall, J., Ohan, V., Pollard, M. O., Whitwham, A., Keane, T., McCarthy, S. A., Davies, R. M., & Li, H. 2021. Twelve years of SAMtools and BCFtools. *GigaScience*, 10(2), giab008. <https://doi.org/10.1093/gigascience/giab008>
-- Darriba, D., Posada, D., Kozlov, A. M., Stamatakis, A., Morel, B., & Flouri, T. 2020. ModelTest-NG: a new and scalable tool for the selection of DNA and protein evolutionary models. *Molecular Biology and Evolution*, 37(1), 291-294. <https://doi.org/10.1093/molbev/msz189>
-- Felsenstein, J. 1985. Confidence limits on phylogenies: an approach using the bootstrap. *Evolution*, 39(4), 783-791. <https://doi.org/10.1111/j.1558-5646.1985.tb00420.x>
-- Guerrero, P. C., Majure, L. C., Cornejo-Romero, A., & Hernández-Hernández, T. 2019. Phylogenetic Relationships and Evolutionary Trends in the Cactus Family. *Journal of Heredity*, 110(1), 4-21. <https://doi.org/10.1093/jhered/esy064>
-- Hillis, D. M., & Bull, J. J. 1993. An empirical test of bootstrapping as a method for assessing confidence in phylogenetic analysis. *Systematic Biology*, 42(2), 182-192. <https://doi.org/10.1093/sysbio/42.2.182>
-- IUCN. 2026. *The IUCN Red List of Threatened Species*. Version 2026-1. Accessed 2026-10-15. <https://www.iucnredlist.org>
-- Jin, L., & Nei, M. 1990. Limitations of the evolutionary parsimony method of phylogenetic analysis. *Molecular Biology and Evolution*, 7(1), 82-102. <https://doi.org/10.1093/oxfordjournals.molbev.a040588>
-- Jin, J.-J., Yu, W.-B., Yang, J.-B., Song, Y., dePamphilis, C. W., Yi, T.-S., & Li, D.-Z. 2020. GetOrganelle: a fast and versatile toolkit for accurate de novo assembly of organelle genomes. *Genome Biology*, 21, 241. <https://doi.org/10.1186/s13059-020-02154-5>
-- Katoh, K., & Frith, M. C. 2012. Adding unaligned sequences into an existing alignment using MAFFT and LAST. *Bioinformatics*, 28(23), 3144-3146. <https://doi.org/10.1093/bioinformatics/bts578>
-- Katoh, K., & Standley, D. M. 2013. MAFFT multiple sequence alignment software version 7: Improvements in performance and usability. *Molecular Biology and Evolution*, 30(4), 772-780. <https://doi.org/10.1093/molbev/mst010>
-- Kimura, M. 1980. A simple method for estimating evolutionary rates of base substitutions through comparative studies of nucleotide sequences. *Journal of Molecular Evolution*, 16(2), 111-120. <https://doi.org/10.1007/BF01731581>
-- Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A., Gómez-Hinostrosa, C., Guerrero, P. C., Hernández, H. M., Kohlbecker, A., Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D., Nyffeler, R., Sánchez, D., Schlumpberger, B. O., & Berendsohn, W. G. 2021. Cactaceae at Caryophyllales.org – a dynamic online species-level taxonomic backbone for the family. *Willdenowia*, 51(2), 251-270. <https://doi.org/10.3372/wi.51.51208>
-- Kozlov, A. M., Darriba, D., Flouri, T., Morel, B., & Stamatakis, A. 2019. RAxML-NG: a fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference. *Bioinformatics*, 35(21), 4453-4455. <https://doi.org/10.1093/bioinformatics/btz305>
-- Lemoine, F., Domelevo Entfellner, J. B., Wilkinson, E., Correia, D., Dávila Felipe, M., De Oliveira, T., & Gascuel, O. 2018. Renewing Felsenstein's phylogenetic bootstrap in the era of big data. *Nature*, 556(7702), 452-456. <https://doi.org/10.1038/s41586-018-0043-0>
-- Li, H. 2018. Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics*, 34(18), 3094-3100. <https://doi.org/10.1093/bioinformatics/bty191>
-- Maurin, K. J. L. 2020. An empirical guide for producing a dated phylogeny with treePL in a maximum likelihood framework. *arXiv*:2008.07054. <https://doi.org/10.48550/arXiv.2008.07054>
-- Meyer, C. P., & Paulay, G. 2005. DNA barcoding: error rates based on comprehensive sampling. *PLoS Biology*, 3(12), e422. <https://doi.org/10.1371/journal.pbio.0030422>
-- Murali, A., Bhargava, A., & Wright, E. S. 2018. IDTAXA: a novel approach for accurate taxonomic classification of microbiome sequences. *Microbiome*, 6. <https://doi.org/10.1186/s40168-018-0521-5>
-- Paradis, E., & Schliep, K. 2019. ape 5.0: an environment for modern phylogenetics and evolutionary analyses in R. *Bioinformatics*, 35(3), 526-528. <https://doi.org/10.1093/bioinformatics/bty633>
-- Robinson, D. F., & Foulds, L. R. 1981. Comparison of phylogenetic trees. *Mathematical Biosciences*, 53(1-2), 131-147. <https://doi.org/10.1016/0025-5564(81)90043-2>
-- Sanderson, M. J. 2002. Estimating absolute rates of molecular evolution and divergence times: a penalized likelihood approach. *Molecular Biology and Evolution*, 19(1), 101-109. <https://doi.org/10.1093/oxfordjournals.molbev.a003974>
-- Smith, M. R. 2020. Information theoretic generalized Robinson–Foulds metrics for comparing phylogenetic trees. *Bioinformatics*, 36(20), 5007-5013. <https://doi.org/10.1093/bioinformatics/btaa614>
-- Smith, S. A., & O'Meara, B. C. 2012. treePL: divergence time estimation using penalized likelihood for large phylogenies. *Bioinformatics*, 28(20), 2689-2690. <https://doi.org/10.1093/bioinformatics/bts492>
-- Wright, E. S. 2024. Fast and Flexible Search for Homologous Biological Sequences with DECIPHER v3. *The R Journal*, 16(2), 191-200. <https://doi.org/10.32614/RJ-2024-022>
+- Bennett *et al*., 2018. phylotaR: an automated pipeline for retrieving orthologous DNA sequences from GenBank in R. *Life*, 8(2), 20. <https://doi.org/10.3390/life8020020>
+- Chen *et al*., 2018. fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*, 34(17), i884–i890. <https://doi.org/10.1093/bioinformatics/bty560>
+- Danecek *et al*., 2021. Twelve years of SAMtools and BCFtools. *GigaScience*, 10(2), giab008. <https://doi.org/10.1093/gigascience/giab008>
+- Darriba *et al*., 2020. ModelTest-NG: a new and scalable tool for the selection of DNA and protein evolutionary models. *Molecular Biology and Evolution*, 37(1), 291–294. <https://doi.org/10.1093/molbev/msz189>
+- de Vos *et al*., 2025. Phylogenomics and classification of Cactaceae based on hundreds of nuclear genes. *Plant Systematics and Evolution*, 311(5), 28. <https://doi.org/10.1007/s00606-025-01948-z>
+- Felsenstein, 1985. Confidence limits on phylogenies: an approach using the bootstrap. *Evolution*, 39(4), 783–791. <https://doi.org/10.1111/j.1558-5646.1985.tb00420.x>
+- Guerrero *et al*., 2019. Phylogenetic relationships and evolutionary trends in the cactus family. *Journal of Heredity*, 110(1), 4–21. <https://doi.org/10.1093/jhered/esy064>
+- Hernández-Hernández *et al*., 2014. Beyond aridification: Multiple explanations for the elevated diversification of cacti in the New World Succulent Biome. *New Phytologist*, 202(4), 1382–1397. <https://doi.org/10.1111/nph.12752>
+- Hillis & Bull, 1993. An empirical test of bootstrapping as a method for assessing confidence in phylogenetic analysis. *Systematic Biology*, 42(2), 182–192. <https://doi.org/10.1093/sysbio/42.2.182>
+- IUCN, 2026. *The IUCN Red List of Threatened Species*. Version 2026-1. Accessed 2026-10-15. <https://www.iucnredlist.org>
+- Jin & Nei, 1990. Limitations of the evolutionary parsimony method of phylogenetic analysis. *Molecular Biology and Evolution*, 7(1), 82–102. <https://doi.org/10.1093/oxfordjournals.molbev.a040588>
+- Jin *et al*., 2020. GetOrganelle: a fast and versatile toolkit for accurate de novo assembly of organelle genomes. *Genome Biology*, 21, 241. <https://doi.org/10.1186/s13059-020-02154-5>
+- Katoh & Frith, 2012. Adding unaligned sequences into an existing alignment using MAFFT and LAST. *Bioinformatics*, 28(23), 3144–3146. <https://doi.org/10.1093/bioinformatics/bts578>
+- Katoh & Standley, 2013. MAFFT multiple sequence alignment software version 7: improvements in performance and usability. *Molecular Biology and Evolution*, 30(4), 772–780. <https://doi.org/10.1093/molbev/mst010>
+- Kimura, 1980. A simple method for estimating evolutionary rates of base substitutions through comparative studies of nucleotide sequences. *Journal of Molecular Evolution*, 16(2), 111–120. <https://doi.org/10.1007/BF01731581>
+- Korotkova *et al*., 2021. Cactaceae at Caryophyllales.org – a dynamic online species-level taxonomic backbone for the family. *Willdenowia*, 51(2), 251–270. <https://doi.org/10.3372/wi.51.51208>
+- Kozlov *et al*., 2019. RAxML-NG: A fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference. *Bioinformatics*, 35(21), 4453–4455. <https://doi.org/10.1093/bioinformatics/btz305>
+- Lemoine *et al*., 2018. Renewing Felsenstein’s phylogenetic bootstrap in the era of big data. *Nature*, 556(7702), 452–456. <https://doi.org/10.1038/s41586-018-0043-0>
+- Li, 2018. Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics*, 34(18), 3094–3100. <https://doi.org/10.1093/bioinformatics/bty191>
+- Maurin, 2020. An empirical guide for producing a dated phylogeny with treePL in a maximum likelihood framework. *arXiv preprint arXiv:2008.07054*. <https://doi.org/10.48550/arXiv.2008.07054>
+- Meyer & Paulay, 2005. DNA barcoding: error rates based on comprehensive sampling. *PLoS Biology*, 3(12), e422. <https://doi.org/10.1371/journal.pbio.0030422>
+- Murali *et al*., 2018. IDTAXA: a novel approach for accurate taxonomic classification of microbiome sequences. *Microbiome*, 6, 140. <https://doi.org/10.1186/s40168-018-0521-5>
+- Paradis & Schliep, 2019. ape 5.0: an environment for modern phylogenetics and evolutionary analyses in R. *Bioinformatics*, 35(3), 526–528. <https://doi.org/10.1093/bioinformatics/bty633>
+- Robinson & Foulds, 1981. Comparison of phylogenetic trees. *Mathematical Biosciences*, 53(1-2), 131–147. <https://doi.org/10.1016/0025-5564(81)90043-2>
+- Sanderson, 2002. Estimating Absolute Rates of Molecular Evolution and Divergence Times: A Penalized Likelihood Approach. *Molecular Biology and Evolution*, 19(1), 101–109. <https://doi.org/10.1093/oxfordjournals.molbev.a003974>
+- Smith, 2020. Information theoretic generalized Robinson–Foulds metrics for comparing phylogenetic trees. *Bioinformatics*, 36(20), 5007–5013. <https://doi.org/10.1093/bioinformatics/btaa614>
+- Smith & O'Meara, 2012. treePL: divergence time estimation using penalized likelihood for large phylogenies. *Bioinformatics*, 28(20), 2689–2690. <https://doi.org/10.1093/bioinformatics/bts492>
+- Wright, 2024. Fast and flexible search for homologous biological sequences with DECIPHER v3. *The R Journal*, 16(2), 191–200. <https://doi.org/10.32614/RJ-2024-022>
+- Zuntini *et al*., 2024. Phylogenomics and the rise of the angiosperms. *Nature*, 629(8013), 843–850. <https://doi.org/10.1038/s41586-024-07324-0>

@@ -1,5 +1,5 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 1 - Stage 1, Modules 1 to 6: Data Assembly and Preparation
+# PhyloCactus: Tutorial 1 - Stage 1, Modules 1 to 6: Data assembly and preparation
 # -------------------------------------------------------------
 # This script covers Modules 1 to 6: sequence mining, alignment, screening and
 # concatenation.
@@ -11,7 +11,7 @@
 library(PhyloCactus)
 
 # -------------------------------------------------------------
-# Setup: Creating a Clean Workspace
+# Setup: creating a clean workspace
 # -------------------------------------------------------------
 tutorial_dir <- "~/Desktop/PhyloCactus_Tutorial"
 dir.create(tutorial_dir, showWarnings = FALSE)
@@ -21,7 +21,7 @@ dir.create("0_phylotaR_raw_Ingroup", showWarnings = FALSE)
 dir.create("0_phylotaR_raw_Outgroup", showWarnings = FALSE)
 
 # -------------------------------------------------------------
-# Module 1: Mine Orthologous Sequence Clusters and Retrieve Metadata
+# Module 1: mine orthologous sequence clusters and retrieve metadata
 # -------------------------------------------------------------
 # Mine ingroup taxonomic database
 ingroup_assembly <- assemble_ingroup_phylotar(
@@ -79,12 +79,12 @@ outgroup_assembly <- assemble_outgroup_phylotar(
 )
 
 # -------------------------------------------------------------
-# Module 2: Align Sequences and Mask Low Confidence Regions
+# Module 2: align sequences and mask low confidence regions
 # -------------------------------------------------------------
 # Masking policy. DECIPHER::MaskAlignment defines its column set from the sequences
 # it is given. The ingroup has dozens to hundreds of accessions per locus, so masking
-# behaves reliably. The outgroup has only two to seven highly divergent accessions per
-# locus, and masking it on its own produces a column set the ingroup does not share:
+# behaves reliably. The outgroup has one to a few dozen highly divergent accessions per
+# locus (1 to 66 in the reference run), and masking it on its own produces a column set the ingroup does not share:
 # rbcL collapses from 1629 to 67 bp, psbA-trnH from 377 to 1 bp. Those fragments then
 # fail the occupancy filter of Module 5 and disappear, stripping the outgroup from
 # precisely the loci needed to root the tree. Masking of the outgroup is therefore
@@ -156,7 +156,7 @@ print(outgroup_alignment_manifest[, c("marker", "masking_applied", "status")])
 stopifnot(all(!outgroup_alignment_manifest$masking_applied))
 
 # -------------------------------------------------------------
-# Module 3: Evaluate Phylogenetic Signal and Screen Ingroup Markers
+# Module 3: evaluate phylogenetic signal and screen ingroup markers
 # -------------------------------------------------------------
 screening_summary <- run_marker_screening(
   fasta_folder = "2_MAFFT_Cactaceae/alignments",
@@ -174,7 +174,7 @@ screening_summary <- run_marker_screening(
 )
 
 # -------------------------------------------------------------
-# Module 4: Integrate and Decouple Ingroup and Outgroup Markers
+# Module 4: integrate and decouple ingroup and outgroup markers
 # -------------------------------------------------------------
 integrate_and_clean_markers(
   ingroup_dir = "3_Saturation/filtered_markers",
@@ -194,9 +194,10 @@ integrate_and_clean_markers(
   #
   # trnT-psbD is not readmitted. Its outgroup sample is large (53 sequences, of 52 Portulaca
   # species and one Talinopsis, against 57 ingroup sequences), but the two sets are not the same
-  # region: 0.062 of the outgroup 20-mers occur in the ingroup sequences, all of them on the
+  # region: 0.062 of the outgroup 20-mers occur in the unmasked ingroup sequences, all of them on the
   # opposite strand and none on the same one, against 0.27 to 0.58 for trnL_trnF, matK and rbcL.
-  # homology_check below measures this for every marker.
+  # homology_check below measures this for every marker it keeps; trnT-psbD fails Module 3, and its
+  # value is the same measure on the alignments of Module 2 (Tutorial 1 gives the call).
   readmit_markers = NULL,
   readmit_dir = NULL,
   # Alignment-free homology check, ingroup against outgroup, per marker. Writes
@@ -205,7 +206,7 @@ integrate_and_clean_markers(
 )
 
 # -------------------------------------------------------------
-# Module 5: Joint Realignment of Curated Markers
+# Module 5: joint realignment of curated markers
 # -------------------------------------------------------------
 # This is the single point at which the outgroup is masked, and the step that can drop
 # individual terminals from a locus without dropping the locus itself. Removed terminals
@@ -226,7 +227,7 @@ run_joint_realignment(
 )
 
 # -------------------------------------------------------------
-# Module 6: Construct the Multilocus Supermatrix
+# Module 6: construct the multilocus supermatrix
 # -------------------------------------------------------------
 # exclude_markers names the loci left out of THIS supermatrix. The alignments are neither
 # modified nor removed, so an excluded locus stays available to every other analysis; the

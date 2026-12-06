@@ -28,6 +28,15 @@
 #' A long record that does not overlap that extent is left out, and a marker with no record of 2000
 #' bases or fewer gets no FASTA file. Every long record, with what was done to it, is written to
 #' `TABLE_LONG_RECORDS_CUT_INGROUP.csv` in `out_dir`, and the log gives the counts.
+#'
+#' Each record of the cluster and marker FASTA files is named `Genus_species|accession`, so that the
+#' accession of the sequence travels with it to [integrate_and_clean_markers()], which reports it
+#' (from 0.5.6; up to 0.5.5 the header carried the species only and the accession reported for a
+#' species with more than one record of a marker was not necessarily the one in the FASTA). When a
+#' species has more than one record of a marker, the record kept is the first in this order: the
+#' cluster files of the marker sorted by name as text (`CLUSTER_10` before `CLUSTER_2`), and within
+#' a cluster the order of its records in the `phylotaR` object. The rule takes no account of length
+#' or quality; it is stated so that the choice can be reproduced.
 #' @references
 #' Bennett, D. J., Hettling, H., Silvestro, D., Zizka, A., Bacon, C. D., Faurby, S., ... & Antonelli, A. (2018).
 #' phylotaR: An automated pipeline for retrieving orthologous DNA sequences from GenBank in R.
@@ -395,6 +404,9 @@ assemble_ingroup_phylotar <- function(wd_path, target_genes_file = NULL, genes_m
 #' A long record that does not overlap that extent is left out, and a marker with no record of 2000
 #' bases or fewer gets no FASTA file. Every long record, with what was done to it, is written to
 #' `TABLE_LONG_RECORDS_CUT_OUTGROUP.csv` in `out_dir`, and the log gives the counts.
+#'
+#' Records are named `Genus_species|accession`, and one record per species and marker is kept by
+#' the rule given in [assemble_ingroup_phylotar()].
 #' @references
 #' Bennett, D. J., Hettling, H., Silvestro, D., Zizka, A., Bacon, C. D., Faurby, S., ... & Antonelli, A. (2018).
 #' phylotaR: An automated pipeline for retrieving orthologous DNA sequences from GenBank in R.
@@ -894,10 +906,16 @@ cp_write_cluster_fastas <- function(phylota_obj, outdir) {
     sids <- phylota_obj@clstrs[[as.character(cid)]]@sids
     txids <- sapply(sids, function(sid) phylota_obj@sqs[[sid]]@txid)
     scientific_names <- cp_clean_species_name(phylotaR::get_tx_slot(phylota_obj, txid = txids, slt_nm = "scnm"))
+    # get_tx_slot() returns one name per taxon id; a different length would pair names with the
+    # wrong sequences, so it stops instead of trimming (P1-18).
     if (length(scientific_names) != length(sids)) {
-      scientific_names <- scientific_names[seq_along(sids)]
+      stop(sprintf("Cluster %s: %d species names for %d records.", cid, length(scientific_names),
+                   length(sids)), call. = FALSE)
     }
-    phylotaR::write_sqs(phylota_obj, sid = sids, sq_nm = scientific_names, outfile = file.path(outdir, paste0("CLUSTER_", cid, ".fasta")))
+    # The accession goes into the header so that integrate_and_clean_markers() reports the record
+    # actually used (P1-01, 0.5.6).
+    phylotaR::write_sqs(phylota_obj, sid = sids, sq_nm = paste0(scientific_names, "|", sids),
+                        outfile = file.path(outdir, paste0("CLUSTER_", cid, ".fasta")))
   }
 }
 
@@ -906,7 +924,9 @@ cp_write_cluster_fastas <- function(phylota_obj, outdir) {
 #' Reads the cluster files of a marker in the order given, cuts every record over `max_length`
 #' bases to the extent of the shorter records of the marker with the rule of step 1 of the barcoding
 #' branch (`.bc_cut_long_records()`), leaves out a long record that shares
-#' nothing with them, keeps the first record of each species and writes `out_file`. A marker whose
+#' nothing with them, keeps the first record of each species and writes `out_file`. The species is
+#' the part of the header before `|` (`Genus_species|accession`); "first" is the order of `files`
+#' (the cluster files sorted by name as text) and, within a file, the order of its records. A marker whose
 #' records are all over `max_length` has no extent to cut to: no file is written and its records are
 #' listed with the action `no_shorter_records` (M2a). Folder 0 is not touched.
 #' @return The table of the long records: header, file, length, region_start, region_end,
@@ -932,7 +952,9 @@ cp_write_cluster_fastas <- function(phylota_obj, outdir) {
   kept <- ids[ids %in% names(cut$sequences)]
   out <- Biostrings::DNAStringSet(unname(cut$sequences[kept]))
   names(out) <- headers[match(kept, ids)]
-  sp_names <- sub("^([^ ]+_[^ ]+).*", "\\1", names(out))
+  # The species is the header before "|"; the accession after it differs between records of a
+  # species. Headers without "|" (before 0.5.6) are the species whole, as the old pattern took them.
+  sp_names <- sub("\\|.*$", "", names(out))
   Biostrings::writeXStringSet(out[!duplicated(sp_names)], out_file)
   tab <- cut$table
   idx <- match(tab$sid, ids)

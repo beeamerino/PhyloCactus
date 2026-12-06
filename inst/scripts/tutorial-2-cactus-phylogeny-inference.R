@@ -40,7 +40,8 @@ treepl_path    <- Sys.getenv("PATH_TREEPL", "treePL")
 # FALSE sends nothing and needs no configuration. TRUE needs two things, both outside this
 # repository: MY_EMAIL in your .Renviron, and a blastula credentials file created once with
 # blastula::create_smtp_creds_file() (use an application password if the account is Gmail). The
-# package reads neither: it hands the path to blastula. A notification that cannot be sent is
+# package reads MY_EMAIL as the default recipient and passes the path of the credentials file to
+# blastula without reading it. A notification that cannot be sent is
 # reported and ignored, so it never fails a run. See ?send_run_notification.
 notify_email <- FALSE
 
@@ -90,7 +91,7 @@ cat("Rooting on", length(rooting_outgroup), "terminals:",
     paste(rooting_outgroup, collapse = ", "), "\n")
 
 # -------------------------------------------------------------
-# Module 7: Preprocess and Substitution Models
+# Module 7: preprocess and substitution models
 # -------------------------------------------------------------
 # Preprocess partitions before substitution checks.
 # model_handling = "force_dna" writes the datatype token DNA into the model field. RAxML-NG expands
@@ -142,7 +143,7 @@ run_modeltest_ng(
 setwd(tutorial_dir) # return to original working directory
 
 # -------------------------------------------------------------
-# Module 8: Constraint Trees and Maximum Likelihood Search
+# Module 8: constraint trees and maximum likelihood search
 # -------------------------------------------------------------
 # Module 8 needs the outputs of Module 7. Asking for them by name turns a missing input into an
 # error that says which module has not run yet.
@@ -229,7 +230,7 @@ rf_dist <- calculate_rf_distances(
 )
 
 # -------------------------------------------------------------
-# Module 9: Bootstrap Support
+# Module 9: bootstrap support
 # -------------------------------------------------------------
 # Resuming here after a restart: run the SETUP block above, then continue from this line.
 paths <- resolve_run_paths(output_dir, run_prefix, supermatrix_file,
@@ -324,7 +325,7 @@ converge_log <- check_bs_convergence(
 print(converge_log)
 
 # -------------------------------------------------------------------------
-# Map Bootstrap Supports onto Best Tree (FBP Primary, TBE Secondary)
+# Map Bootstrap supports onto Best Tree (FBP Primary, TBE Secondary)
 # -------------------------------------------------------------------------
 # EDITORIAL & METHODOLOGICAL NOTE:
 # 1. Primary metric: Felsenstein's Bootstrap Proportions (FBP). This is the canonical metric
@@ -406,10 +407,10 @@ if (run_local_temporal_bs) {
 }
 
 # -------------------------------------------------------------
-# Module 10: Estimating Divergence Times via Penalized Likelihood
+# Module 10: estimating divergence times via penalized likelihood
 # -------------------------------------------------------------
 cat("\n=======================================================\n")
-cat("Module 10: Estimating Divergence Times via Penalized Likelihood\n")
+cat("Module 10: estimating divergence times via penalized likelihood\n")
 cat("=======================================================\n")
 
 # Resuming here after a restart: run the SETUP block above, then continue from this line.
@@ -538,7 +539,11 @@ cat("\nRunning automated `treePL` wrapper script over maximum-likelihood tree an
 # that a plateau can be distinguished from a search that stopped at the edge of the grid.
 #
 # The seed fixes every stochastic step of the dating. 79992967 is the seed of the reference run:
-# keep it to reproduce the published chronogram, or change it for an independent run.
+# keep it to reproduce the published chronogram, or change it for an independent run. The published
+# chronogram was dated with 0.5.3, whose ten priming repeats all ran with that one seed; the same
+# priming is n_prime = 1, which runs the first repeat at the seed of the run. With the default
+# n_prime = 10 the lowest of ten seeds is kept, which can select other priming parameters, and
+# whether the ages then change has not been measured.
 #
 # num_bs = 100 dates 100 of the 500 temporal bootstrap replicates, drawn at random with the seed;
 # num_bs = NULL dates all of them.

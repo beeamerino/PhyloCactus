@@ -60,6 +60,9 @@ before one record per species is kept, so that the records of a partition span t
 A long record that does not overlap that extent is left out, and a marker with no record of 2000
 bases or fewer gets no FASTA file. Every long record, with what was done to it, is written to
 \code{TABLE_LONG_RECORDS_CUT_OUTGROUP.csv} in \code{out_dir}, and the log gives the counts.
+
+Records are named \code{Genus_species|accession}, and one record per species and marker is kept by
+the rule given in \code{\link[=assemble_ingroup_phylotar]{assemble_ingroup_phylotar()}}.
 }
 \examples{
 \dontrun{

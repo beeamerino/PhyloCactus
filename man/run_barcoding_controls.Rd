@@ -75,8 +75,16 @@ the method to be interpretable.
 }
 \details{
 \strong{Label permutation ("CN1").} The whole procedure is repeated with the species labels permuted inside
-the training set. The accuracy must fall to the base rate; if it does not, there is leakage.
-Written as one row per permutation plus its verdict.
+the training set, and the accuracy must fall to the base rate (the share of the most frequent class).
+It checks that the classifier reaches the label of a query only through the labels of its training
+set. It is not a test of leakage: a query whose own record were in its training set would meet that
+record under a permuted label too, and the permuted accuracy would stay at chance. Leakage of
+accessions between training and evaluation is excluded by the check that \code{\link[=build_barcoding_folds]{build_barcoding_folds()}}
+applies to every fold, which stops when a training set shares an accession with its evaluation set
+or, in scheme G, holds the species left out. The column \code{leakage} of the verdict table records whether
+the mean permuted accuracy is above the base rate plus three standard deviations, a lenient threshold,
+since the chance accuracy of a nearest neighbour under permutation is near the sum of the squared
+shares of the classes. Written as one row per permutation plus its verdict.
 
 \strong{Outgroup queries ("CN2"), alien to the clade.} Sequences of the outgroup, which are not in the library, are
 passed as queries. The table publishes how many outgroup \strong{species} each locus had, and how many

@@ -34,7 +34,9 @@ Defaults to \code{NULL}.}
 (\code{TABLE_sequence_registry_with_acceptance.csv}), read for the acceptance status and accession of
 each terminal in the species-marker summary. \code{NULL} (default) looks for it where the tutorials
 write it, \verb{4_Cleaned/tables/} or \verb{4_Cleaned/} two levels above \code{input_dir}; without it the
-summary has no status or accession columns.
+summary has no status or accession columns. The accession of a species and marker is that of the
+record the registry marks \code{exported} (0.5.6); a registry written before 0.5.6 has no such column,
+and its accession is then the alphabetically first of the species and marker, with a warning.
 
 Terminal labels are the species names with every character other than a letter or a digit
 turned into an underscore, so a hyphenated epithet is written with an underscore

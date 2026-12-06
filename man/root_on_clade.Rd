@@ -13,17 +13,22 @@ root_on_clade(phy, outgroup)
 \code{resolve_rooting_outgroup()}.}
 }
 \value{
-The rooted \code{phylo}. Errors, via \code{ape::root()}, when the terminals are not a clade of the
-unrooted topology.
+The rooted \code{phylo}, with the outgroup stem split equally between the two edges at the
+root. Errors, via \code{ape::root()}, when the terminals are not a clade of the unrooted topology.
 }
 \description{
-\code{ape::root()} decides monophyly against the tree's \emph{current} root. \code{RAxML-NG} writes unrooted
-Newick with a basal trifurcation, and the terminals of the rooting clade routinely fall on more
+Roots a tree that arrives unrooted. The trees of the reference run did not: \code{RAxML-NG}, called with
+\code{--outgroup}, wrote them rooted at the midpoint of the outgroup stem, and \code{\link[=automate_treePL]{automate_treePL()}} dates a
+rooted tree with its own root. This function is what \code{\link[=automate_treePL]{automate_treePL()}} uses for a tree written
+without \code{--outgroup}, or by another program.
+}
+\details{
+\code{ape::root()} decides monophyly against the tree's \emph{current} root. \code{RAxML-NG} without \code{--outgroup}
+writes unrooted Newick with a basal trifurcation, and the terminals of the rooting clade routinely fall on more
 than one branch of that trifurcation, so \code{ape::root()} does not see them as a clade and does not
 place the root where it was asked to. For example, \code{{outgroup | ingroup}} is a valid bipartition
 of the unrooted topology, yet several outgroup terminals may sit outside the largest basal branch.
-}
-\details{
+
 Rooting first on an ingroup terminal moves the current root into the ingroup, which makes the
 outgroup a clade in the rooted sense whenever \code{{outgroup | ingroup}} is a bipartition of the
 unrooted topology. The second call then places the root on the intended stem edge.
@@ -34,10 +39,18 @@ while \code{ape::root()}, which looks for them as a clade of the tree as current
 find them; \code{ape::root()} then falls back to their MRCA, which is the existing root, and the call
 silently does nothing. That silent no-op is the failure this function exists to remove.
 
-Rooting cannot be delegated upstream to \code{RAxML-NG}. Under time-reversible substitution models
-the likelihood is identical for every rooting of the same unrooted topology (Felsenstein 1981),
-so neither a constraint tree nor \code{--outgroup} can select a root: the data carry no information
-about its position. The root is an outgroup decision imposed after the search.
+The outgroup stem is split at its midpoint (from 0.5.6). \code{ape::root(resolve.root = TRUE)}
+places the new root at the outgroup end of the stem: the outgroup side gets length 0 and the
+ingroup side the whole stem, so a penalized-likelihood dating of the result places the outgroup
+crown at the age of the root (on a simulated 30-tip tree with a true root of 50 and an outgroup
+crown of 20, \code{treePL} returned a root of 71.5 and an outgroup crown of 70.9). Both edges at the
+root of the returned tree have half the length of the stem, the convention of the trees \code{RAxML-NG}
+writes rooted. A position other than the midpoint is set by editing those two edge lengths.
+
+The search cannot place the root. Under time-reversible substitution models the likelihood is
+identical for every rooting of the same unrooted topology (Felsenstein 1981), so the data carry no
+information about its position: \code{--outgroup} of \code{RAxML-NG} and this function both apply an outgroup
+decision to a topology the search has already chosen.
 }
 \examples{
 tr <- ape::read.tree(text = "((A:1,B:1):1,Portulaca_fulgens:1,Portulaca_oleracea:1);")

@@ -45,8 +45,12 @@
 #'
 #' The accuracy with permuted labels must fall to the base rate. The threshold is the base rate plus
 #' three standard deviations of the permutation distribution, and what is published is the whole
-#' distribution, never a single value. Above the threshold there is leakage, the real result is not
-#' interpreted and the folds of step 5 are reviewed.
+#' distribution, never a single value. The column `leakage` says whether the mean permuted accuracy is
+#' above the threshold. Despite its name it cannot see a query leaking into its own training set: the
+#' copy there carries a permuted label too, so the permuted accuracy stays at chance (audit of
+#' 2026-12-04, P2-01). Leakage of accessions is excluded by the check of `build_barcoding_folds()`.
+#' The threshold is also lenient: the chance accuracy of a nearest neighbour under permutation is near
+#' the sum of the squared shares of the classes, lower than the base rate.
 #' @noRd
 .bc_cn1_verdict <- function(accuracies, base_rate) {
   accuracies <- accuracies[!is.na(accuracies)]
@@ -64,8 +68,16 @@
 #' the method to be interpretable.
 #'
 #' **Label permutation ("CN1").** The whole procedure is repeated with the species labels permuted inside
-#' the training set. The accuracy must fall to the base rate; if it does not, there is leakage.
-#' Written as one row per permutation plus its verdict.
+#' the training set, and the accuracy must fall to the base rate (the share of the most frequent class).
+#' It checks that the classifier reaches the label of a query only through the labels of its training
+#' set. It is not a test of leakage: a query whose own record were in its training set would meet that
+#' record under a permuted label too, and the permuted accuracy would stay at chance. Leakage of
+#' accessions between training and evaluation is excluded by the check that [build_barcoding_folds()]
+#' applies to every fold, which stops when a training set shares an accession with its evaluation set
+#' or, in scheme G, holds the species left out. The column `leakage` of the verdict table records whether
+#' the mean permuted accuracy is above the base rate plus three standard deviations, a lenient threshold,
+#' since the chance accuracy of a nearest neighbour under permutation is near the sum of the squared
+#' shares of the classes. Written as one row per permutation plus its verdict.
 #'
 #' **Outgroup queries ("CN2"), alien to the clade.** Sequences of the outgroup, which are not in the library, are
 #' passed as queries. The table publishes how many outgroup **species** each locus had, and how many
@@ -511,7 +523,7 @@ run_barcoding_controls <- function(library_dir = file.path("11_barcoding", "4_li
   cat("====================================================\n")
   cat("  Method:                ", method, "\n")
   if (!is.null(out[["cn1_verdict"]])) {
-    cat("  Label permutation ('CN1'): ", nrow(out$cn1_verdict), " locus-scheme pairs, leakage flagged in ",
+    cat("  Label permutation ('CN1'): ", nrow(out$cn1_verdict), " locus-scheme pairs, permuted accuracy above the threshold in ",
         sum(out$cn1_verdict$leakage), "\n", sep = "")
   }
   # `[[` and not `$`: `$` matches partially, and with IdTaxa `out$cn2` found `cn2_queries_idtaxa`

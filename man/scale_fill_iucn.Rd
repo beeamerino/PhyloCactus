@@ -13,7 +13,7 @@ scale_fill_iucn(...)
 A \code{ggplot2} manual scale fill layer object.
 }
 \description{
-Applies a standardized, publication-grade hex color palette representing official IUCN Red List threat categories
+Applies the conventional colours of the IUCN Red List categories
 (EX, EW, CR, EN, VU, NT, LC, DD, NE) onto \code{ggplot2} comparative phylogenetic graphics.
 }
 \examples{

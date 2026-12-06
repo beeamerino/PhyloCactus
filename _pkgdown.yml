@@ -30,7 +30,7 @@ navbar:
         href: articles/tutorial-4-cactus-phylogeny-validation.html
       - text: 5. DNA Barcoding
         href: articles/tutorial-5-cactus-phylogeny-barcoding.html
-      - text: 6. Identifying a Sample
+      - text: 6. Identifying a sample
         href: articles/tutorial-6-cactus-barcoding-identification.html
       - text: 7. Core Functions Dictionary
         href: articles/tutorial-7-cactus-phylogeny-functions.html

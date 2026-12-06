@@ -67,6 +67,15 @@ before one record per species is kept, so that the records of a partition span t
 A long record that does not overlap that extent is left out, and a marker with no record of 2000
 bases or fewer gets no FASTA file. Every long record, with what was done to it, is written to
 \code{TABLE_LONG_RECORDS_CUT_INGROUP.csv} in \code{out_dir}, and the log gives the counts.
+
+Each record of the cluster and marker FASTA files is named \code{Genus_species|accession}, so that the
+accession of the sequence travels with it to \code{\link[=integrate_and_clean_markers]{integrate_and_clean_markers()}}, which reports it
+(from 0.5.6; up to 0.5.5 the header carried the species only and the accession reported for a
+species with more than one record of a marker was not necessarily the one in the FASTA). When a
+species has more than one record of a marker, the record kept is the first in this order: the
+cluster files of the marker sorted by name as text (\code{CLUSTER_10} before \code{CLUSTER_2}), and within
+a cluster the order of its records in the \code{phylotaR} object. The rule takes no account of length
+or quality; it is stated so that the choice can be reproduced.
 }
 \examples{
 \dontrun{

@@ -50,8 +50,13 @@ rescale_tree <- function(tree, factor = 100){
 
 #' Root a Tree on a Clade of Terminals, Tolerating a Basal Polytomy
 #'
-#' `ape::root()` decides monophyly against the tree's *current* root. `RAxML-NG` writes unrooted
-#' Newick with a basal trifurcation, and the terminals of the rooting clade routinely fall on more
+#' Roots a tree that arrives unrooted. The trees of the reference run did not: `RAxML-NG`, called with
+#' `--outgroup`, wrote them rooted at the midpoint of the outgroup stem, and [automate_treePL()] dates a
+#' rooted tree with its own root. This function is what [automate_treePL()] uses for a tree written
+#' without `--outgroup`, or by another program.
+#'
+#' `ape::root()` decides monophyly against the tree's *current* root. `RAxML-NG` without `--outgroup`
+#' writes unrooted Newick with a basal trifurcation, and the terminals of the rooting clade routinely fall on more
 #' than one branch of that trifurcation, so `ape::root()` does not see them as a clade and does not
 #' place the root where it was asked to. For example, `{outgroup | ingroup}` is a valid bipartition
 #' of the unrooted topology, yet several outgroup terminals may sit outside the largest basal branch.
@@ -66,16 +71,24 @@ rescale_tree <- function(tree, factor = 100){
 #' find them; `ape::root()` then falls back to their MRCA, which is the existing root, and the call
 #' silently does nothing. That silent no-op is the failure this function exists to remove.
 #'
-#' Rooting cannot be delegated upstream to `RAxML-NG`. Under time-reversible substitution models
-#' the likelihood is identical for every rooting of the same unrooted topology (Felsenstein 1981),
-#' so neither a constraint tree nor `--outgroup` can select a root: the data carry no information
-#' about its position. The root is an outgroup decision imposed after the search.
+#' The outgroup stem is split at its midpoint (from 0.5.6). `ape::root(resolve.root = TRUE)`
+#' places the new root at the outgroup end of the stem: the outgroup side gets length 0 and the
+#' ingroup side the whole stem, so a penalized-likelihood dating of the result places the outgroup
+#' crown at the age of the root (on a simulated 30-tip tree with a true root of 50 and an outgroup
+#' crown of 20, `treePL` returned a root of 71.5 and an outgroup crown of 70.9). Both edges at the
+#' root of the returned tree have half the length of the stem, the convention of the trees `RAxML-NG`
+#' writes rooted. A position other than the midpoint is set by editing those two edge lengths.
+#'
+#' The search cannot place the root. Under time-reversible substitution models the likelihood is
+#' identical for every rooting of the same unrooted topology (Felsenstein 1981), so the data carry no
+#' information about its position: `--outgroup` of `RAxML-NG` and this function both apply an outgroup
+#' decision to a topology the search has already chosen.
 #'
 #' @param phy An object of class `phylo`.
 #' @param outgroup Character vector of rooting terminals, typically from
 #'   `resolve_rooting_outgroup()`.
-#' @return The rooted `phylo`. Errors, via `ape::root()`, when the terminals are not a clade of the
-#'   unrooted topology.
+#' @return The rooted `phylo`, with the outgroup stem split equally between the two edges at the
+#'   root. Errors, via `ape::root()`, when the terminals are not a clade of the unrooted topology.
 #' @examples
 #' tr <- ape::read.tree(text = "((A:1,B:1):1,Portulaca_fulgens:1,Portulaca_oleracea:1);")
 #' rooted <- root_on_clade(tr, c("Portulaca_fulgens", "Portulaca_oleracea"))
@@ -87,7 +100,7 @@ root_on_clade <- function(phy, outgroup) {
     stop("None of the rooting terminals are present in the tree.", call. = FALSE)
   }
   if (length(outgroup) == 1L) {
-    return(ape::root(phy, outgroup = outgroup, resolve.root = TRUE))
+    return(.split_root_stem(ape::root(phy, outgroup = outgroup, resolve.root = TRUE)))
   }
 
   # Unconditional, and deliberately so. `ape::is.monophyletic()` cannot guard this step: on an
@@ -103,7 +116,20 @@ root_on_clade <- function(phy, outgroup) {
   # A set that is still not a clade here is not one in the unrooted topology either. `ape::root()`
   # errors in that case with a clear message, and letting it propagate is better than inventing a
   # fallback root placement that no calibration could rely on.
-  ape::root(phy, outgroup = outgroup, resolve.root = TRUE)
+  .split_root_stem(ape::root(phy, outgroup = outgroup, resolve.root = TRUE))
+}
+
+#' Split the stem at the root of a tree rooted by ape::root(resolve.root = TRUE)
+#'
+#' Gives each of the two edges at the root half of their summed length (P1-02, 0.5.6). A tree without
+#' edge lengths, or whose root is not bifurcating, is returned unchanged.
+#' @noRd
+.split_root_stem <- function(phy) {
+  if (is.null(phy$edge.length)) return(phy)
+  root_edges <- which(phy$edge[, 1] == ape::Ntip(phy) + 1L)
+  if (length(root_edges) != 2L) return(phy)
+  phy$edge.length[root_edges] <- sum(phy$edge.length[root_edges]) / 2
+  phy
 }
 
 #' Abort When a Tree Handed to treePL Is Not Rooted
@@ -368,9 +394,11 @@ run_treePL_direct <- function(cfg_file, label, cwd = NULL, treepl_bin = "treePL"
 #'   **Why the two are one argument.** `treePL` reads a branch as `edge.length * numsites` expected substitutions. Branch lengths are rescaled because a substantial fraction of a low-divergence plastid supermatrix falls below the internal minimum `treePL` imposes on a branch, and those branches would otherwise be clamped to a common value, erasing the rate signal across them. Rescaling without dividing `numsites` by the same factor leaves `treePL` reading a matrix it believes to be `rescale_factor` times more informative than it is. The likelihood term grows with the substitution counts while the roughness penalty does not, so the effective smoothing becomes weaker than the nominal value by that factor, rates vary almost freely between branches, and node ages stop being determined by the data and start being determined by the edges of the region the calibrations leave feasible. The symptom is a chronogram whose calibrated nodes sit exactly on their bounds. Coupling the two here makes the pair impossible to separate by accident.
 #' @param outgroup Character vector of terminals used to root the maximum-likelihood tree and every bootstrap replicate before penalized-likelihood dating, or `NULL`. Defaults to `NULL`, in which case the set is derived from the maximum-likelihood tree with `resolve_rooting_outgroup()`. Adapt `outgroup` or specify `resolve_rooting_outgroup(pattern = ...)` to the outgroup lineage sampled in your dataset (for example `"^(Talinum|Talinella)_"` when Talinaceae roots the tree). No fixed default is offered because a clade-level rooting set depends on what the supermatrix sampled and cannot be a package constant.
 #'
-#'   **Why a clade and not a terminal.** Rooting is imposed after the search: `RAxML-NG` returns an unrooted topology and the root is placed on a chosen edge. Naming a single terminal of a sampled outgroup clade places the root *inside* that clade, leaving it paraphyletic in the final tree and collapsing its crown node onto the root. Any calibration addressed by the MRCA of that clade then lands on the root instead of on the node it was written for. Supplying the whole clade places the root on its stem edge, which is the intended edge. Rooting is performed by `root_on_clade()`, which also handles the basal polytomy `RAxML-NG` writes.
+#'   **Which trees this roots.** A tree that arrives rooted is dated with its own root, and a message says that `outgroup` is not applied to it. The wrappers of `RAxML-NG` in this package pass their own `outgroup` to `--outgroup`, and `RAxML-NG` then writes the maximum-likelihood tree and every replicate rooted at the midpoint of the outgroup stem; so were the trees of the reference run written, and this argument was not applied to them. It roots the trees that arrive unrooted (written without `--outgroup`, or by another program), through `root_on_clade()`.
 #'
-#'   Bootstrap replicates are handled with the intersection of this set and each replicate's tip labels, so a replicate missing some terminals is still rooted; only a replicate missing all of them is an error. A maximum-likelihood tree that is already rooted is dated with its own root, and a message says that `outgroup` is not applied to it.
+#'   **Why a clade and not a terminal.** The root is an outgroup decision placed on a chosen edge of a topology the search has already chosen. Naming a single terminal of a sampled outgroup clade places the root *inside* that clade, leaving it paraphyletic in the final tree and collapsing its crown node onto the root. Any calibration addressed by the MRCA of that clade then lands on the root instead of on the node it was written for. Supplying the whole clade places the root on its stem edge, which is the intended edge. Rooting is performed by `root_on_clade()`, which also handles the basal polytomy of an unrooted `RAxML-NG` tree and places the root at the midpoint of the outgroup stem: each edge at the root gets half of the stem, as in the trees `RAxML-NG` writes with `--outgroup`. Up to 0.5.5 the outgroup side got length 0, and `treePL` then dated the outgroup crown at the age of the root, the collapse that rooting on a clade is meant to avoid.
+#'
+#'   Unrooted bootstrap replicates are rooted with the intersection of this set and each replicate's tip labels, so a replicate missing some terminals is still rooted; only a replicate missing all of them is an error.
 #'
 #'   **Topological assumption.** Placing the root on the outgroup lineage (Talinaceae or Portulacaceae) establishes the basal split for dating. In the reference dataset, Talinaceae roots the tree, placing the root on the stem of the ACP clade (Anacampserotaceae, Cactaceae, Portulacaceae) and allowing maximum-likelihood inference to test alternative topological resolutions among the three core families (Ramirez-Barahona et al., 2020; Zuntini et al., 2024). State this assumption in Methods, and treat the root age as conditional on it.
 #' @param seed Integer or NULL. Seed for every stochastic step of the run: R's choice of which
@@ -1335,9 +1363,14 @@ report_bound_adherence <- function(chronogram, calibs, constraints, tol = 0.05,
 #' terminals, and its age is that of their most recent common ancestor in each chronogram. A set
 #' holding every terminal gives the root.
 #'
-#' Each run is checked with the same verification applied everywhere else: the smoothing treePL
-#' reports in its log must match the smoothing requested. A run whose smoothing cannot be confirmed
-#' is reported as such and not tabulated as a result.
+#' Each run is checked as the chronograms of [automate_treePL()] are: the chronogram must exist, be
+#' read as a tree and be ultrametric (`.validate_treepl_output()`), the gradient stage is read from the
+#' log (`.check_treepl_convergence()`), and the smoothing treePL reports in its log must be the
+#' smoothing requested. A run that fails any of these is kept in the table as a row with
+#' `verified = FALSE`, no age (`age_ma` is `NA`) and the reason in `note`, and a warning names it
+#' (from 0.5.6; up to 0.5.5 a smoothing that differed from the request only warned and its ages
+#' were tabulated, a log without a smoothing line was tabulated without a word, and an error or a
+#' timeout of treePL was dropped).
 #'
 #' @param cfg_file Character. A treePL configuration carrying the tree, `numsites`, the
 #'   optimization parameters and the calibrations. The configuration written for the
@@ -1360,7 +1393,11 @@ report_bound_adherence <- function(chronogram, calibs, constraints, tol = 0.05,
 #'   configuration without `mrca` lines is accepted.
 #' @return Invisibly, a data frame with one row per smoothing value and node (calibrated, then those
 #'   of `nodes`):
-#'   `smoothing`, `smoothing_used`, `node`, `age_ma`, `seconds` and `converged`.
+#'   `smoothing`, `smoothing_used` (read from the treePL log; `NA` when the log has no smoothing
+#'   line), `node`, `age_ma` (`NA` unless `verified`), `seconds`, `converged` (a chronogram was
+#'   written, read and found ultrametric), `verified` (`converged` and `smoothing_used` equal to
+#'   `smoothing`) and `note` (why a row is not verified, and any warning of treePL or of the gradient
+#'   check; empty otherwise).
 #' @examples
 #' \dontrun{
 #' report_smoothing_sensitivity(
@@ -1433,13 +1470,38 @@ report_smoothing_sensitivity <- function(cfg_file,
     writeLines(.smoothing_cfg(cfg_lines, lam, out_tree), this_cfg)
 
     t0 <- Sys.time()
-    tryCatch(
-      system2(treepl_bin, args = shQuote(this_cfg),
-              stdout = log_file, stderr = log_file, timeout = timeout),
-      warning = function(w) NULL, error = function(e) NULL
-    )
+    notes <- character(0)
+    # Errors, warnings and a timeout of system2() are recorded, not dropped (P1-05).
+    status <- tryCatch(
+      withCallingHandlers(
+        system2(treepl_bin, args = shQuote(this_cfg),
+                stdout = log_file, stderr = log_file, timeout = timeout),
+        warning = function(w) {
+          notes <<- c(notes, paste("treePL:", conditionMessage(w)))
+          invokeRestart("muffleWarning")
+        }),
+      error = function(e) {
+        notes <<- c(notes, paste("treePL did not run:", conditionMessage(e)))
+        NA_integer_
+      })
+    if (!is.na(status) && !identical(as.integer(status), 0L)) {
+      notes <- c(notes, paste("treePL exit status", status))
+    }
     secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-    converged <- file.exists(out_tree) && file.size(out_tree) > 0
+    # A chronogram counts only when it exists, is read as a tree and is ultrametric, the checks of
+    # automate_treePL().
+    tr <- tryCatch(.validate_treepl_output(out_tree, tag),
+                   error = function(e) { notes <<- c(notes, conditionMessage(e)); NULL })
+    converged <- !is.null(tr)
+    if (converged) {
+      tryCatch(
+        withCallingHandlers(.check_treepl_convergence(log_file, tag),
+                            warning = function(w) {
+                              notes <<- c(notes, conditionMessage(w))
+                              invokeRestart("muffleWarning")
+                            }),
+        error = function(e) notes <<- c(notes, conditionMessage(e)))
+    }
 
     used <- NA_real_
     used_line <- if (file.exists(log_file)) {
@@ -1448,15 +1510,20 @@ report_smoothing_sensitivity <- function(cfg_file,
     if (length(used_line)) {
       used <- suppressWarnings(as.numeric(sub(".*:\\s*", "", used_line[length(used_line)])))
     }
-    if (converged && !is.na(used) && !isTRUE(all.equal(lam, used, tolerance = 1e-6))) {
-      warning("treePL ran at smoothing ", used, " when ", lam, " was requested; that row is ",
-              "reported as unverified. The configuration keyword treePL reads is `smooth`.",
-              call. = FALSE)
+    verified <- converged && !is.na(used) && isTRUE(all.equal(lam, used, tolerance = 1e-6))
+    if (converged && is.na(used)) {
+      notes <- c(notes, "the treePL log gives no smoothing line, so the smoothing used cannot be confirmed")
+    } else if (converged && !verified) {
+      notes <- c(notes, paste0("treePL ran at smoothing ", used, " when ", lam, " was requested ",
+                               "(the configuration keyword treePL reads is `smooth`)"))
+    }
+    if (!verified) {
+      warning("Smoothing ", lam, ": not verified, no ages tabulated (",
+              if (length(notes)) paste(notes, collapse = "; ") else "no chronogram", ").", call. = FALSE)
     }
 
     ages <- stats::setNames(rep(NA_real_, length(nodes)), names(nodes))
-    if (converged) {
-      tr <- tryCatch(ape::read.tree(out_tree), error = function(e) NULL)
+    if (verified) {
       if (!is.null(tr)) {
         depth <- ape::node.depth.edgelength(tr)
         tip_max <- max(depth[seq_len(ape::Ntip(tr))])
@@ -1475,7 +1542,8 @@ report_smoothing_sensitivity <- function(cfg_file,
     rows[[length(rows) + 1L]] <- data.frame(
       smoothing = lam, smoothing_used = used, node = names(nodes),
       age_ma = round(unname(ages), 4), seconds = round(secs, 1),
-      converged = converged, stringsAsFactors = FALSE
+      converged = converged, verified = verified, note = paste(notes, collapse = "; "),
+      stringsAsFactors = FALSE
     )
   }
 
@@ -1483,7 +1551,7 @@ report_smoothing_sensitivity <- function(cfg_file,
   utils::write.csv(out, out_csv, row.names = FALSE)
   message("Smoothing sensitivity written to: ", out_csv)
 
-  done <- out[out$converged & !is.na(out$age_ma), , drop = FALSE]
+  done <- out[out$verified & !is.na(out$age_ma), , drop = FALSE]
   if (nrow(done) > 0L) {
     spread <- stats::aggregate(age_ma ~ node, data = done,
                                FUN = function(v) round(diff(range(v)), 2))
@@ -1496,10 +1564,10 @@ report_smoothing_sensitivity <- function(cfg_file,
     warning("Fewer than two terminals of `nodes` are in the chronogram for: ",
             paste(missing_tips, collapse = ", "), ". Those rows carry no ages.", call. = FALSE)
   }
-  failed <- unique(out$smoothing[!out$converged])
+  failed <- unique(out$smoothing[!out$verified])
   if (length(failed)) {
-    warning("No chronogram was produced at smoothing: ", paste(failed, collapse = ", "),
-            ". Those rows carry no ages.", call. = FALSE)
+    warning("No verified chronogram at smoothing: ", paste(failed, collapse = ", "),
+            ". Those rows carry no ages; see the column `note`.", call. = FALSE)
   }
   invisible(out)
 }

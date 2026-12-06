@@ -44,7 +44,11 @@ configuration without \code{mrca} lines is accepted.}
 \value{
 Invisibly, a data frame with one row per smoothing value and node (calibrated, then those
 of \code{nodes}):
-\code{smoothing}, \code{smoothing_used}, \code{node}, \code{age_ma}, \code{seconds} and \code{converged}.
+\code{smoothing}, \code{smoothing_used} (read from the treePL log; \code{NA} when the log has no smoothing
+line), \code{node}, \code{age_ma} (\code{NA} unless \code{verified}), \code{seconds}, \code{converged} (a chronogram was
+written, read and found ultrametric), \code{verified} (\code{converged} and \code{smoothing_used} equal to
+\code{smoothing}) and \code{note} (why a row is not verified, and any warning of treePL or of the gradient
+check; empty otherwise).
 }
 \description{
 Penalized likelihood requires a rate-smoothing parameter, and treePL selects one by
@@ -62,9 +66,14 @@ says nothing about the ages the chronogram estimates. \code{nodes} adds those no
 terminals, and its age is that of their most recent common ancestor in each chronogram. A set
 holding every terminal gives the root.
 
-Each run is checked with the same verification applied everywhere else: the smoothing treePL
-reports in its log must match the smoothing requested. A run whose smoothing cannot be confirmed
-is reported as such and not tabulated as a result.
+Each run is checked as the chronograms of \code{\link[=automate_treePL]{automate_treePL()}} are: the chronogram must exist, be
+read as a tree and be ultrametric (\code{.validate_treepl_output()}), the gradient stage is read from the
+log (\code{.check_treepl_convergence()}), and the smoothing treePL reports in its log must be the
+smoothing requested. A run that fails any of these is kept in the table as a row with
+\code{verified = FALSE}, no age (\code{age_ma} is \code{NA}) and the reason in \code{note}, and a warning names it
+(from 0.5.6; up to 0.5.5 a smoothing that differed from the request only warned and its ages
+were tabulated, a log without a smoothing line was tabulated without a word, and an error or a
+timeout of treePL was dropped).
 }
 \examples{
 \dontrun{

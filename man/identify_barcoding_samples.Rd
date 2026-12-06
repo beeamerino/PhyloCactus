@@ -9,7 +9,9 @@ identify_barcoding_samples(
   library_dir = file.path("11_barcoding", "4_library"),
   metrics_dir = file.path("11_barcoding", "11_metrics"),
   output_dir = file.path("11_barcoding", "10_identify", "samples"),
-  threads = 4L
+  threads = 4L,
+  threshold_dir = file.path(dirname(library_dir), "9_threshold"),
+  genus_only_loci = "rbcL"
 )
 }
 \arguments{
@@ -20,6 +22,15 @@ identify_barcoding_samples(
 \item{output_dir}{Character. Where the samples and the index are written.}
 
 \item{threads}{Integer. Threads of the external tools (assemblies and reads).}
+
+\item{threshold_dir}{Character or \code{NULL}. Directory of step 9 with the species threshold of each
+locus, passed to the identification function of every sample, as in \code{\link[=identify_barcoding_query]{identify_barcoding_query()}}.
+Defaults to \verb{9_threshold} beside \code{library_dir}, which in the layout of the tutorials is
+\verb{11_barcoding/9_threshold}. Up to 0.5.5 it was not an argument, and every sample read
+\verb{11_barcoding/9_threshold} from the working directory whatever \code{library_dir} was.}
+
+\item{genus_only_loci}{Character. Loci that answer at genus rank only, passed to the identification
+function of every sample, as in \code{\link[=identify_barcoding_query]{identify_barcoding_query()}}. Defaults to \code{"rbcL"}.}
 }
 \value{
 Invisibly, the index table.
@@ -41,7 +52,8 @@ optionally \code{file_2} (the second file of paired reads), \code{declared_speci
 Writes one folder per identified sample in \code{output_dir} and \code{TABLE_barcoding_samples_index.csv}:
 status (\code{identified}, \code{not_run}, \code{error}), message, loci found, answers per state over the loci found, species and
 genera named, the answer against the declared species (\verb{species agrees}, \verb{genus agrees},
-\code{disagrees}, \verb{not assigned}, \verb{not declared}), whether the voucher is missing, and the report.
+\code{disagrees}, \code{conflict} when the loci name more than one species or more than one genus,
+\verb{not assigned}, \verb{not declared}), whether the voucher is missing, and the report.
 }
 \examples{
 \dontrun{
