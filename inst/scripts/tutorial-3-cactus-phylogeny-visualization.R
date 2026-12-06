@@ -343,7 +343,7 @@ if ("parsimony_informative" %in% names(marker_stats)) {
 # -------------------------------------------------------------
 # Part 3: Tree and chronogram (Figures 6 to 9)
 # -------------------------------------------------------------
-# FIGURE 6: Maximum-Likelihood Tree with Bootstrap support (FBP)
+# FIGURE 6: Maximum-Likelihood Tree with Bootstrap Support (FBP)
 message("Rendering Figure 6 (maximum-likelihood tree with FBP bootstrap support)...")
 if (file.exists(supp_tree_file)) {
   ml_tree <- ape::read.tree(supp_tree_file)

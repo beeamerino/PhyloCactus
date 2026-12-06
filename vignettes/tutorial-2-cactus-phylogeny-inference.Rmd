@@ -771,13 +771,13 @@ Tutorial 3 adds IUCN Red List assessments and produces the tree, chronogram and 
 - Darriba *et al*., 2020. ModelTest-NG: a new and scalable tool for the selection of DNA and protein evolutionary models. *Molecular Biology and Evolution*, 37(1), 291–294. <https://doi.org/10.1093/molbev/msz189>
 - de Vos *et al*., 2025. Phylogenomics and classification of Cactaceae based on hundreds of nuclear genes. *Plant Systematics and Evolution*, 311(5), 28. <https://doi.org/10.1007/s00606-025-01948-z>
 - Felsenstein, 1981. Evolutionary trees from DNA sequences: A maximum likelihood approach. *Journal of Molecular Evolution*, 17(6), 368–376. <https://doi.org/10.1007/BF01734359>
-- Flouri *et al*., 2015. The Phylogenetic Likelihood Library. *Systematic Biology*, 64(2), 356–362. <https://doi.org/10.1093/sysbio/syu084>
+- Flouri *et al*., 2015. The phylogenetic likelihood library. *Systematic Biology*, 64(2), 356–362. <https://doi.org/10.1093/sysbio/syu084>
 - Guerrero *et al*., 2019. Phylogenetic relationships and evolutionary trends in the cactus family. *Journal of Heredity*, 110(1), 4–21. <https://doi.org/10.1093/jhered/esy064>
 - Heled & Bouckaert, 2013. Looking for trees in the forest: summary tree from posterior samples. *BMC Evolutionary Biology*, 13, 221. <https://doi.org/10.1186/1471-2148-13-221>
-- Hernández-Hernández *et al*., 2014. Beyond aridification: Multiple explanations for the elevated diversification of cacti in the New World Succulent Biome. *New Phytologist*, 202(4), 1382–1397. <https://doi.org/10.1111/nph.12752>
+- Hernández-Hernández *et al*., 2014. Beyond aridification: multiple explanations for the elevated diversification of cacti in the New World Succulent Biome. *New Phytologist*, 202(4), 1382–1397. <https://doi.org/10.1111/nph.12752>
 - Hoang *et al*., 2018. UFBoot2: improving the ultrafast bootstrap approximation. *Molecular Biology and Evolution*, 35(2), 518–522. <https://doi.org/10.1093/molbev/msx281>
 - Hurvich & Tsai, 1989. Regression and time series model selection in small samples. *Biometrika*, 76(2), 297–307. <https://doi.org/10.1093/biomet/76.2.297>
-- Kozlov *et al*., 2019. RAxML-NG: A fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference. *Bioinformatics*, 35(21), 4453–4455. <https://doi.org/10.1093/bioinformatics/btz305>
+- Kozlov *et al*., 2019. RAxML-NG: a fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference. *Bioinformatics*, 35(21), 4453–4455. <https://doi.org/10.1093/bioinformatics/btz305>
 - Lemoine *et al*., 2018. Renewing Felsenstein’s phylogenetic bootstrap in the era of big data. *Nature*, 556(7702), 452–456. <https://doi.org/10.1038/s41586-018-0043-0>
 - Majure *et al*., 2019. Phylogenomics in Cactaceae: a case study using the chollas sensu lato (Cylindropuntieae, Opuntioideae) reveals a common pattern out of the Chihuahuan and Sonoran deserts. *American Journal of Botany*, 106(10), 1327–1345. <https://doi.org/10.1002/ajb2.1364>
 - Majure *et al*., 2023. Phylogenomics of one of the world's most intriguing groups of CAM plants, the opuntioids (Opuntioideae: Cactaceae): adaptation to tropical dry forests helped drive prominent morphological features in the clade. *Diversity*, 15(4), 570. <https://doi.org/10.3390/d15040570>
@@ -787,8 +787,8 @@ Tutorial 3 adds IUCN Red List assessments and produces the tree, chronogram and 
 - Ramírez-Arriaga *et al*., 2026. Cactaceae fossil pollen grains recovered from 15.6-Ma evaporites in south-central Mexico. *Review of Palaeobotany and Palynology*, 344, 105463. <https://doi.org/10.1016/j.revpalbo.2025.105463>
 - Ramírez-Barahona *et al*., 2020. The delayed and geographically heterogeneous diversification of flowering plant families. *Nature Ecology & Evolution*, 4(9), 1232–1238. <https://doi.org/10.1038/s41559-020-1241-3>
 - Robinson & Foulds, 1981. Comparison of phylogenetic trees. *Mathematical Biosciences*, 53(1-2), 131–147. <https://doi.org/10.1016/0025-5564(81)90043-2>
-- Sanderson, 2002. Estimating Absolute Rates of Molecular Evolution and Divergence Times: A Penalized Likelihood Approach. *Molecular Biology and Evolution*, 19(1), 101–109. <https://doi.org/10.1093/oxfordjournals.molbev.a003974>
-- Smith & O’Meara, 2012. TreePL: Divergence time estimation using penalized likelihood for large phylogenies. *Bioinformatics*, 28(20), 2689–2690. <https://doi.org/10.1093/bioinformatics/bts492>
+- Sanderson, 2002. Estimating absolute rates of molecular evolution and divergence times: a penalized likelihood approach. *Molecular Biology and Evolution*, 19(1), 101–109. <https://doi.org/10.1093/oxfordjournals.molbev.a003974>
+- Smith & O’Meara, 2012. treePL: divergence time estimation using penalized likelihood for large phylogenies. *Bioinformatics*, 28(20), 2689–2690. <https://doi.org/10.1093/bioinformatics/bts492>
 - Wu *et al*., 2026. Integrated analysis of fossils and molecular divergence time estimates a latest Jurassic origin of angiosperms. *Nature Plants*, 12(6), 1242–1251. <https://doi.org/10.1038/s41477-026-02311-x>
 - Zuntini *et al*., 2024. Phylogenomics and the rise of the angiosperms. *Nature*, 629(8013), 843–850. <https://doi.org/10.1038/s41586-024-07324-0>
 
