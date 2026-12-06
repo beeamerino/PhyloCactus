@@ -70,8 +70,13 @@ report_smoothing_sensitivity(
 ## Value
 
 Invisibly, a data frame with one row per smoothing value and node
-(calibrated, then those of `nodes`): `smoothing`, `smoothing_used`,
-`node`, `age_ma`, `seconds` and `converged`.
+(calibrated, then those of `nodes`): `smoothing`, `smoothing_used` (read
+from the treePL log; `NA` when the log has no smoothing line), `node`,
+`age_ma` (`NA` unless `verified`), `seconds`, `converged` (a chronogram
+was written, read and found ultrametric), `verified` (`converged` and
+`smoothing_used` equal to `smoothing`) and `note` (why a row is not
+verified, and any warning of treePL or of the gradient check; empty
+otherwise).
 
 ## Details
 
@@ -84,10 +89,17 @@ estimates. `nodes` adds those nodes: each is a set of terminals, and its
 age is that of their most recent common ancestor in each chronogram. A
 set holding every terminal gives the root.
 
-Each run is checked with the same verification applied everywhere else:
-the smoothing treePL reports in its log must match the smoothing
-requested. A run whose smoothing cannot be confirmed is reported as such
-and not tabulated as a result.
+Each run is checked as the chronograms of
+[`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
+are: the chronogram must exist, be read as a tree and be ultrametric
+(`.validate_treepl_output()`), the gradient stage is read from the log
+(`.check_treepl_convergence()`), and the smoothing treePL reports in its
+log must be the smoothing requested. A run that fails any of these is
+kept in the table as a row with `verified = FALSE`, no age (`age_ma` is
+`NA`) and the reason in `note`, and a warning names it (from 0.5.6; up
+to 0.5.5 a smoothing that differed from the request only warned and its
+ages were tabulated, a log without a smoothing line was tabulated
+without a word, and an error or a timeout of treePL was dropped).
 
 ## Examples
 

@@ -138,6 +138,19 @@ long record, with what was done to it, is written to
 `TABLE_LONG_RECORDS_CUT_INGROUP.csv` in `out_dir`, and the log gives the
 counts.
 
+Each record of the cluster and marker FASTA files is named
+`Genus_species|accession`, so that the accession of the sequence travels
+with it to
+[`integrate_and_clean_markers()`](https://beeamerino.github.io/PhyloCactus/reference/integrate_and_clean_markers.md),
+which reports it (from 0.5.6; up to 0.5.5 the header carried the species
+only and the accession reported for a species with more than one record
+of a marker was not necessarily the one in the FASTA). When a species
+has more than one record of a marker, the record kept is the first in
+this order: the cluster files of the marker sorted by name as text
+(`CLUSTER_10` before `CLUSTER_2`), and within a cluster the order of its
+records in the `phylotaR` object. The rule takes no account of length or
+quality; it is stated so that the choice can be reproduced.
+
 ## References
 
 Bennett, D. J., Hettling, H., Silvestro, D., Zizka, A., Bacon, C. D.,

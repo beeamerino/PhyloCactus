@@ -1,4 +1,4 @@
-# Tutorial 4: Phylogenetic Validation and Comparative Analyses
+# Tutorial 4: Phylogenetic validation and comparative analyses
 
 ## Abstract
 
@@ -21,11 +21,11 @@ Foulds, 1981) and the Different Phylogenetic Information distance
 (Smith, 2020), and the distances are projected into tree space by
 multidimensional scaling (MDS).
 
-## Complete Pipeline Execution Workflow
+## Complete pipeline execution workflow
 
-### Module 13: Comparison with Published Phylogenies
+### Module 13: comparison with published phylogenies
 
-#### Reference Trees
+#### Reference trees
 
 The five reference trees are those of Amaral *et al*. (2022), Thompson
 *et al*. (2024), Zuntini *et al*. (2024) and Carruthers *et al*. (2026),
@@ -101,7 +101,7 @@ stopifnot(!anyDuplicated(cactaceae$tip.label))
 ape::write.tree(cactaceae, file.path(Sys.getenv("PHYLOCACTUS_REFERENCE_TREES"), "reference_carruthers_2026.tree"))
 ```
 
-#### Species Tree from the Gene Trees of de Vos *et al*. (2025)
+#### Species tree from the gene trees of de Vos *et al*. (2025)
 
 Gene trees estimated from multilocus and target-capture data often
 disagree. Part of this discordance has biological causes, such as
@@ -211,7 +211,7 @@ if (run_astral_locally && nzchar(astral_jar) && file.exists(astral_jar) &&
 }
 ```
 
-### Topological Comparison
+### Topological comparison
 
 The focal tree is the chronogram from Module 10, whose topology is that
 of the maximum-likelihood tree (all 1205 bipartitions shared).
@@ -345,19 +345,20 @@ al*. (2022) was inferred from GenBank sequences mined with `phylotaR`,
 the source of this package too, aligned with `MAFFT`, concatenated and
 analysed with `IQ-TREE` 2.1 under constraints on core Cactoideae and on
 Cacteae, with five outgroup species. The tree used here is that of their
-matrix with up to 80 % missing data (`Tree_80MD.tre`, 921 species after
-their filtering), chosen by the authors among matrices with 40, 60 and
-80 % missing data. Its supports are ultrafast bootstrap values of
-`IQ-TREE` 2, which are not on the scale of the standard bootstrap. It
-shares its source of data with the focal tree and is not an independent
-test of it. The tree of Carruthers *et al*. (2026) grafts species-level
-trees onto the dated backbone of Zuntini *et al*. (2024). Each
-species-level tree was inferred with `RAxML` 8.2.12 from GenBank
-sequences assembled with `PyPHLAWD`, under a topological constraint
-built from the NCBI taxonomy. The monophyly of the genera in that tree
-follows from the constraint, and its sequences come from GenBank, as
-those of the focal tree do, so it is not an independent test of the
-focal tree either.
+matrix with up to 80 % missing data (`Tree_80MD.tre`, 908 terminals,
+five of them outgroups; the final dataset of 921 species reported by the
+authors is that tree crossed with occurrence records), chosen by the
+authors among matrices with 40, 60 and 80 % missing data. Its supports
+are ultrafast bootstrap values of `IQ-TREE` 2, which are not on the
+scale of the standard bootstrap. It shares its source of data with the
+focal tree and is not an independent test of it. The tree of Carruthers
+*et al*. (2026) grafts species-level trees onto the dated backbone of
+Zuntini *et al*. (2024). Each species-level tree was inferred with
+`RAxML` 8.2.12 from GenBank sequences assembled with `PyPHLAWD`, under a
+topological constraint built from the NCBI taxonomy. The monophyly of
+the genera in that tree follows from the constraint, and its sequences
+come from GenBank, as those of the focal tree do, so it is not an
+independent test of the focal tree either.
 
 **Trees compared.** The five reference trees are read from the folder in
 `PHYLOCACTUS_REFERENCE_TREES`. The focal tree is the chronogram produced
@@ -456,7 +457,7 @@ pair of trees and every taxon set, and `FIG_tree_space_main.pdf` shows
 the tree-space projections. The distances summarize overall agreement
 between topologies; they do not identify which clades are in conflict.
 
-### Monophyly of the Genera
+### Monophyly of the genera
 
 Of the 102 genera of Cactaceae with two species or more in the tree, 39
 are not monophyletic in the maximum-likelihood tree of the reference run
@@ -475,17 +476,18 @@ of FBP 70 or more, and in each case the clade places one or a few
 species of another accepted genus inside the genus, or a few of its
 species inside another: *Pachycereus* with *Carnegiea* (FBP 97, a clade
 of two terminals), *Eriosyce* with *Rimacactus* (96), *Cephalocereus*
-and *Lophocereus* with each other (89 and 72), *Espostoa* with
-*Rauhocereus* (87), *Rapicactus* and *Acharagma* with each other (87 and
-85), *Homalocephala* with *Astrophytum* and *Echinocactus* (85),
-*Lophophora* with *Obregonia* (72), *Matucana* with *Borzicactus* (71),
-and *Echinopsis* and *Chamaecereus* with each other (70). In this tree
-each conflict rests on few terminals, and this table does not separate a
-question of generic delimitation from the identification of the
-sequenced vouchers or from the composite terminals of Tutorial 1.
-Without the 214 single-locus terminals, 32 genera stay non-monophyletic,
-4 become monophyletic (*Homalocephala*, *Cochemiea*, *Parodia*,
-*Rebutia*) and 3 keep fewer than two species.
+and *Lophocereus* with each other (two clades, FBP 89 and 72),
+*Espostoa* with *Rauhocereus* (87), *Rapicactus* and *Acharagma* with
+each other (two clades, FBP 87 and 85), *Homalocephala* with
+*Astrophytum* and *Echinocactus* (85), *Lophophora* with *Obregonia*
+(72), *Matucana* with *Borzicactus* (71), and *Echinopsis* and
+*Chamaecereus* with each other (70). In this tree each conflict rests on
+few terminals, and this table does not separate a question of generic
+delimitation from the identification of the sequenced vouchers or from
+the composite terminals of Tutorial 1. Without the 214 single-locus
+terminals, 32 genera stay non-monophyletic, 4 become monophyletic
+(*Homalocephala*, *Cochemiea*, *Parodia*, *Rebutia*) and 3 keep fewer
+than two species.
 
 “Fragments” counts the maximal clades made only of species of the genus;
 “Highest FBP of a contradicting clade” is the support of the
@@ -547,8 +549,8 @@ Stage 5 of the package, molecular identification by DNA barcoding
 `phylotaR` mining, measures how well it tells genera and species apart,
 and identifies a sample against it (Tutorials 5 and 6).
 
-[Continue to Tutorial 5: Molecular Identification of Cacti (DNA
-Barcoding)](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html)
+[Continue to Tutorial 5: Molecular identification of cacti (DNA
+barcoding)](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html)
 
 ## References
 

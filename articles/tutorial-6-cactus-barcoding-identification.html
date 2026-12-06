@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tutorial 6: Identifying a Sample • PhyloCactus</title>
+<title>Tutorial 6: Identifying a sample • PhyloCactus</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Tutorial 6: Identifying a Sample">
+<meta property="og:title" content="Tutorial 6: Identifying a sample">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul>
 </li>
@@ -64,11 +64,11 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 6: Identifying a Sample</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 6: Identifying a sample</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-6-cactus-barcoding-identification.Rmd" class="external-link"><code>vignettes/tutorial-6-cactus-barcoding-identification.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-6-cactus-barcoding-identification.Rmd</code></div>
@@ -135,17 +135,19 @@ before starting R there.</li>
 on its own, in one of three states:</p>
 <ul>
 <li>
-<strong>State 1, species.</strong> <code>IdTaxa</code> names a
-species and its species confidence reaches the species threshold of the
-locus (set in step 9 of Tutorial 5 from the validation queries whose
-species was absent from the library).</li>
+<strong>State 1, species.</strong> <code>IdTaxa</code> (Murali
+<em>et al</em>., 2018) names a species and its species confidence
+reaches the species threshold of the locus (set in step 9 of Tutorial 5
+from the validation queries whose species was absent from the
+library).</li>
 <li>
 <strong>State 2, genus.</strong> The genus confidence reaches 60. A
 species reached under the species threshold is kept as an alternative,
 never assigned, with reason <code>below_species_threshold</code>.
 <code>rbcL</code> answers at genus rank only in this version (reason
 <code>genus_only_locus</code>, argument <code>genus_only_loci</code>):
-on the library of this version its species answers were right in 11 of
+in the identification of public records (Tutorial 6: single records,
+sets of records and plastomes) its species answers were right in 11 of
 34.</li>
 <li>
 <strong>State 3, no answer</strong>, with its reason:
@@ -424,8 +426,8 @@ rule per specimen cannot be applied to it (its report says so).</p>
 <h3 id="example-8--a-genome-assembly">Example 8. A genome assembly<a class="anchor" aria-label="anchor" href="#example-8--a-genome-assembly"></a>
 </h3>
 <p><code>GCA_024363205.1</code>, <em>Cereus fernambucensis</em> (NCBI
-Assembly, about 0.9 Gb). The loci of the library are mapped onto the
-assembly with <code>minimap2</code> and cut with
+Assembly, about 0.9 Gbp of sequence). The loci of the library are mapped
+onto the assembly with <code>minimap2</code> and cut with
 <code>samtools</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_summary.html" class="external-link">entrez_summary</a></span><span class="op">(</span><span class="st">"assembly"</span>, <span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_search.html" class="external-link">entrez_search</a></span><span class="op">(</span><span class="st">"assembly"</span>, <span class="st">"GCA_024363205.1[Assembly Accession]"</span><span class="op">)</span><span class="op">$</span><span class="va">ids</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
@@ -444,18 +446,18 @@ and their sequences per locus.
 </p>
 </div>
 <p><em>Cereus</em> at genus rank from <code>pepC_like</code> (its best
-species at 61.5, under the species threshold of 78.8) and
-<code>phyC</code>. 12 other loci give no answer. <code>rpl32-trnL</code>
-hits two scaffolds with a low mapping quality, which the package
-reports. The best hit is kept. <a href="https://beeamerino.github.io/PhyloCactus/reports/GCA_024363205.1.html">Full
+species, <em>C. fernambucensis</em>, at 60.1, under the species
+threshold of 78.8) and <code>phyC</code>. 12 other loci give no answer.
+<code>rpl32-trnL</code> hits two scaffolds with a low mapping quality,
+which the package reports. The best hit is kept. <a href="https://beeamerino.github.io/PhyloCactus/reports/GCA_024363205.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-9--paired-illumina-reads">Example 9. Paired Illumina reads<a class="anchor" aria-label="anchor" href="#example-9--paired-illumina-reads"></a>
 </h3>
 <p><code>SRR26398994</code>, a genome skim of <em>Opuntia
-comonduensis</em> (ENA, about 0.56 GB). The plastome and the nuclear
-ribosomal DNA are assembled with <code>fastp</code> and
+comonduensis</em> (ENA, about 0.56 GB of compressed reads). The plastome
+and the nuclear ribosomal DNA are assembled with <code>fastp</code> and
 <code>GetOrganelle</code>, then identified locus by locus. The species
 is not in the library.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
@@ -507,7 +509,14 @@ every case, and most loci found give no answer.</p>
 from GenBank alone on 2026-10-13, with the species thresholds of step 9
 and <code>rbcL</code> at genus rank only. They belong to this library:
 as GenBank enriches it, they are measured again and are expected to
-change.</p>
+change. The first row of the first table below and the second table are
+written by the optional script
+<code>analysis-identification-rates.R</code>
+(<code>system.file("scripts", "analysis-identification-rates.R", package = "PhyloCactus")</code>),
+which reads the library of Tutorial 5 and writes
+<code>11_barcoding/12_identification_rates/</code>. The other rows, and
+the records left out of the mining below, come from measurements that
+the package does not distribute.</p>
 <p>The estimate to expect for a new sample comes from records that did
 not set the rules. Of 94 Sanger records from outside the library (named
 at subspecies or variety, or with no species name, so left out of the
@@ -520,13 +529,15 @@ the right genus, 5 not at all, and 1 at a wrong species (example 4).</p>
 <p>The table below measures the library against its own records. The
 species thresholds of step 9 (the 0.95 quantile of the species
 confidence over the folds of this library) and the rule that
-<code>rbcL</code> answers at genus rank only (decided on these same
-queries, where 11 of 34 of its species answers were right) were set on
-the library they are evaluated on, and the records of that library are
-the queries of the first row, so that row favours them. Read per answer
-and not per query, 59 of the 207 species answers of the first row are
-wrong (28.5 %), at the mix of this measurement (2304 queries of species
-present, 2507 of species absent); the share changes with that mix.</p>
+<code>rbcL</code> answers at genus rank only (decided on the
+identification of single records, sets of records and plastomes, where
+11 of 34 of its species answers were right; 11 of 27 among the single
+records of the first row) were set on the library they are evaluated on,
+and the records of that library are the queries of the first row, so
+that row favours them. Read per answer and not per query, 59 of the 207
+species answers of the first row are wrong (28.5 %), at the mix of this
+measurement (2304 queries of species present, 2507 of species absent);
+the share changes with that mix.</p>
 <p>Outcomes, in the order species correct / genus correct / no answer /
 conflict / wrong species / wrong genus (number of queries). A species is
 “present” when the library holds it once the records of the query’s own
@@ -660,12 +671,12 @@ dynamic online species-level taxonomic backbone for the family.
 </li>
 <li>Murali <em>et al</em>., 2018. IDTAXA: a novel approach for accurate
 taxonomic classification of microbiome sequences. <em>Microbiome</em>,
-6. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
+6, 140. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
 </li>
 </ul>
 <p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html">Continue
-to Tutorial 7: Core Pipeline Functions and Methodological
-Dictionary</a></p>
+to Tutorial 7: Core pipeline functions and methodological
+dictionary</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

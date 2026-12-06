@@ -1,4 +1,4 @@
-# Tutorial 5: Molecular Identification of Cacti (DNA Barcoding)
+# Tutorial 5: Molecular identification of cacti (DNA barcoding)
 
 ## Abstract
 
@@ -91,7 +91,8 @@ setwd(tutorial_dir)
 # -------------------------------------------------------------
 # Email when steps 1 and 7 end, whether they finished or failed. FALSE sends nothing and needs no
 # configuration. TRUE needs MY_EMAIL in your .Renviron and a blastula credentials file created once
-# with blastula::create_smtp_creds_file(). The package reads neither: it hands the path to blastula.
+# with blastula::create_smtp_creds_file(). The package reads MY_EMAIL as the default recipient and
+# passes the path of the credentials file to blastula without reading it.
 # A notification that cannot be sent is reported and ignored, so it never fails a run.
 notify_email <- FALSE
 
@@ -216,37 +217,71 @@ holds 7607 sequences of 1205 species in 139 genera; own sequences can be
 added through `own_dir` (step 1). In every locus most species hold a
 single sequence, which limits what a species answer can rest on.
 
-![\*\*Figure 2.\*\* Alignment of \`matK\` in the
-library.](figures/Figure_TB1_alignment_matK.png)
+![\*\*Figure 2.\*\* Alignment of \`matK\` in the library, 1446 sequences
+and 2466 columns. A, the share of sequences with a base in each column;
+B, each sequence (rows, ordered by genus) coloured by base, gaps in
+white. Most records cover a central block of about 800 columns, and
+fewer than two thirds the
+flanks.](figures/Figure_TB1_alignment_matK.png)
 
-**Figure 2.** Alignment of `matK` in the library.
+**Figure 2.** Alignment of `matK` in the library, 1446 sequences and
+2466 columns. A, the share of sequences with a base in each column; B,
+each sequence (rows, ordered by genus) coloured by base, gaps in white.
+Most records cover a central block of about 800 columns, and fewer than
+two thirds the flanks.
 
-![\*\*Figure 3.\*\* Alignment of \`ITS\` in the
-library.](figures/Figure_TB1_alignment_ITS.png)
+![\*\*Figure 3.\*\* Alignment of \`ITS\` in the library, 685 sequences
+and 949 columns, drawn as Figure 2. Most records cover a block of about
+550 columns; the columns outside it hold few
+records.](figures/Figure_TB1_alignment_ITS.png)
 
-**Figure 3.** Alignment of `ITS` in the library.
+**Figure 3.** Alignment of `ITS` in the library, 685 sequences and 949
+columns, drawn as Figure 2. Most records cover a block of about 550
+columns; the columns outside it hold few records.
 
-![\*\*Figure 4.\*\* Presence of each locus in each species of the
-library, species ordered by
-genus.](figures/Figure_TB2_species_by_locus.png)
+![\*\*Figure 4.\*\* Presence (dark) or absence (light) of each of the 15
+loci (columns) for each of the 1205 species of the library (rows,
+ordered by genus). No species has every locus, and the loci are sampled
+in blocks of genera.](figures/Figure_TB2_species_by_locus.png)
 
-**Figure 4.** Presence of each locus in each species of the library,
-species ordered by genus.
+**Figure 4.** Presence (dark) or absence (light) of each of the 15 loci
+(columns) for each of the 1205 species of the library (rows, ordered by
+genus). No species has every locus, and the loci are sampled in blocks
+of genera.
 
-![\*\*Figure 5.\*\* From assembly to library, per
-locus.](figures/Figure_TB3_funnel.png)
+![\*\*Figure 5.\*\* Accessions of each locus at four steps from the
+assembly to the library: assembled, curated, homologous and kept in the
+library. The y axis differs between panels; for most loci the largest
+drop is at the last step.](figures/Figure_TB3_funnel.png)
 
-**Figure 5.** From assembly to library, per locus.
+**Figure 5.** Accessions of each locus at four steps from the assembly
+to the library: assembled, curated, homologous and kept in the library.
+The y axis differs between panels; for most loci the largest drop is at
+the last step.
 
-![\*\*Figure 6.\*\* Lengths and replicates per
-locus.](figures/Figure_TB4_lengths_and_replicates.png)
+![\*\*Figure 6.\*\* A, length in bases of the sequences of each locus
+before and after the cut of long records (log scale); B, species of each
+locus in the library by the number of sequences they have (1, 2, 3 to 5,
+6 or more). For most loci most species have a single
+sequence.](figures/Figure_TB4_lengths_and_replicates.png)
 
-**Figure 6.** Lengths and replicates per locus.
+**Figure 6.** A, length in bases of the sequences of each locus before
+and after the cut of long records (log scale); B, species of each locus
+in the library by the number of sequences they have (1, 2, 3 to 5, 6 or
+more). For most loci most species have a single sequence.
 
-![\*\*Figure 7.\*\* Taxonomic coverage of the library against the
-checklist.](figures/Figure_TB7_taxonomic_coverage.png)
+![\*\*Figure 7.\*\* Coverage of the library against the 1965 accepted
+species of the checklist. A, the fraction of those species with a
+sequence of each locus, and of any locus (1205); B, for each genus, the
+fraction of its accepted species in the library against the number of
+accepted species of the genus (log
+scale).](figures/Figure_TB7_taxonomic_coverage.png)
 
-**Figure 7.** Taxonomic coverage of the library against the checklist.
+**Figure 7.** Coverage of the library against the 1965 accepted species
+of the checklist. A, the fraction of those species with a sequence of
+each locus, and of any locus (1205); B, for each genus, the fraction of
+its accepted species in the library against the number of accepted
+species of the genus (log scale).
 
 ### Step 5: validation folds
 
@@ -267,8 +302,11 @@ build_barcoding_folds(
 
 [`analyze_barcode_gap()`](https://beeamerino.github.io/PhyloCactus/reference/analyze_barcode_gap.md).
 Intraspecific distances and the distance to the nearest neighbour of
-another species, per locus, uncorrected and K80. No locus shows a gap,
-so no fixed distance threshold is used anywhere in Module 14.
+another species, per locus, uncorrected and K80. No locus shows a
+barcode gap (Meyer & Paulay, 2005), so no threshold is taken from one;
+the remoteness threshold of the nearest neighbour (step 9) is a quantile
+of the distances in the folds of each locus, and the identification uses
+`IdTaxa` confidences, not distances.
 
 ``` r
 
@@ -375,7 +413,13 @@ and 8, and steps 9 and 10 then include `IdTaxa`.
 
 [`run_barcoding_controls()`](https://beeamerino.github.io/PhyloCactus/reference/run_barcoding_controls.md)
 runs the controls before any accuracy is read. The label permutation
-(`controls = "CN1"`) asks whether the folds leak. The outgroup control
+(`controls = "CN1"`) checks that the classifier reaches the label of a
+query only through the labels of its training set; it is not a test of
+leakage, since a query whose own record were in its training set would
+meet it under a permuted label too. Leakage of accessions is excluded by
+[`build_barcoding_folds()`](https://beeamerino.github.io/PhyloCactus/reference/build_barcoding_folds.md),
+which stops when a training set shares an accession with its evaluation
+set or, in scheme G, holds the species left out. The outgroup control
 (`"CN2"`) asks the library about sequences of the sister lineages
 (Anacampserotaceae, Portulacaceae, Talinaceae). The resubstitution
 control (`"CN3"`) measures the bias of classifying a sequence still in
@@ -428,8 +472,9 @@ For the nearest neighbour, a threshold of remoteness per locus (quantile
 DECIPHER’s default, and a species threshold per locus is written for the
 identification. A species is named only above it. `rbcL` answers at
 genus rank only (argument `genus_only_loci` of the identification
-functions): on the library of this version its species answers were
-right in 11 of 34.
+functions): in the identification of public records (Tutorial 6: single
+records, sets of records and plastomes) its species answers were right
+in 11 of 34.
 
 ``` r
 
@@ -485,20 +530,37 @@ library classifying its own sequences: they are more favourable than the
 identification of new samples (step 11 and Tutorial 6).
 
 ![\*\*Figure 8.\*\* Accuracy of the folds against the sampling of each
-genus.](figures/Figure_TB5_accuracy_against_sampling.png)
+genus, one point per genus, its size the number of queries. A, the rate
+of species correct in scheme E against the species of the genus in the
+library (log scale); B, the expected rate of a correct genus against the
+fraction of the accepted species of the genus in the
+library.](figures/Figure_TB5_accuracy_against_sampling.png)
 
-**Figure 8.** Accuracy of the folds against the sampling of each genus.
+**Figure 8.** Accuracy of the folds against the sampling of each genus,
+one point per genus, its size the number of queries. A, the rate of
+species correct in scheme E against the species of the genus in the
+library (log scale); B, the expected rate of a correct genus against the
+fraction of the accepted species of the genus in the library.
 
-![\*\*Figure 9.\*\* Accuracy of the folds against missing
-data.](figures/Figure_TB6_accuracy_against_missing_data.png)
+![\*\*Figure 9.\*\* Outcomes of the folds (species correct, genus
+correct, abstention, wrong species, wrong genus) as shares of the
+queries, by the share of the alignment columns that the query covers, in
+scheme E (species present) and scheme G (species
+absent).](figures/Figure_TB6_accuracy_against_missing_data.png)
 
-**Figure 9.** Accuracy of the folds against missing data.
+**Figure 9.** Outcomes of the folds (species correct, genus correct,
+abstention, wrong species, wrong genus) as shares of the queries, by the
+share of the alignment columns that the query covers, in scheme E
+(species present) and scheme G (species absent).
 
-![\*\*Figure 10.\*\* Genera native to Chile against Opuntia and
-Mammillaria in the folds.](figures/Figure_TB9_chilean_genera.png)
+![\*\*Figure 10.\*\* Outcomes of the folds, as in Figure 9, for the
+genera native to Chile, \*Opuntia\*, \*Mammillaria\* and the other
+genera, in scheme E and scheme
+G.](figures/Figure_TB9_chilean_genera.png)
 
-**Figure 10.** Genera native to Chile against Opuntia and Mammillaria in
-the folds.
+**Figure 10.** Outcomes of the folds, as in Figure 9, for the genera
+native to Chile, *Opuntia*, *Mammillaria* and the other genera, in
+scheme E and scheme G.
 
 ### Step 11: identification of a sample
 
@@ -590,7 +652,8 @@ print(utils::read.csv("11_barcoding/4_library/TABLE_barcoding_funnel.csv"))
 print(utils::read.csv("11_barcoding/5_folds/TABLE_barcoding_folds_summary.csv"))
 # Barcode gap per locus and model, with the candidate threshold and its decision
 print(utils::read.csv("11_barcoding/6_gap/TABLE_barcoding_gap_summary.csv"))
-# Negative controls: leakage verdict per locus and scheme, and the outgroup queries per locus
+# Negative controls: the label permutation per locus and scheme (column leakage: mean permuted accuracy
+# above the base rate plus three standard deviations), and the outgroup queries per locus
 print(utils::read.csv("11_barcoding/8_controls/TABLE_barcoding_cn1_verdict.csv"))
 print(utils::read.csv("11_barcoding/8_controls/TABLE_barcoding_cn2_outgroup.csv"))
 
@@ -656,13 +719,16 @@ Module 14 rests on five design decisions:
     with no version set.
 
 [Continue to Tutorial 6: Identifying a
-Sample](https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html)
+sample](https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html)
 
 ## References
 
 - Korotkova *et al*., 2021. Cactaceae at Caryophyllales.org – a dynamic
   online species-level taxonomic backbone for the family. *Willdenowia*,
   51(2), 251–270. <https://doi.org/10.3372/wi.51.51208>
+- Meyer & Paulay, 2005. DNA barcoding: error rates based on
+  comprehensive sampling. *PLoS Biology*, 3(12), e422.
+  <https://doi.org/10.1371/journal.pbio.0030422>
 - Murali *et al*., 2018. IDTAXA: a novel approach for accurate taxonomic
-  classification of microbiome sequences. *Microbiome*, 6.
+  classification of microbiome sequences. *Microbiome*, 6, 140.
   <https://doi.org/10.1186/s40168-018-0521-5>

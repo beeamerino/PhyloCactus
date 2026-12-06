@@ -1,4 +1,4 @@
-# Tutorial 3: Visualization and Metadata Integration
+# Tutorial 3: Visualization and metadata integration
 
 ## Abstract
 
@@ -28,12 +28,12 @@ molecular dataset, structure of the supermatrix, the tree and the
 chronogram, the species accounting across pipeline stages, and summaries
 of IUCN categories, endemism, threats and habitats.
 
-## Complete Pipeline Execution Workflow
+## Complete pipeline execution workflow
 
-### Setup: Creating a Clean Workspace
+### Setup: creating a clean workspace
 
 Install the required packages before running this module. IUCN queries
-use the `rredlist` package.
+use the `rredlist` package (Gearty & Chamberlain, 2025).
 
 To install the required dependencies:
 
@@ -51,7 +51,7 @@ to open the registration page, then store the token in `.Renviron`
 (opened with `usethis::edit_r_environ()`) as
 `IUCN_REDLIST_KEY="your_api_key"`, and finally restart R.
 
-### Data Setup and Preprocessing
+### Data setup and preprocessing
 
 To run the module as a script, copy the executable script to the
 tutorial directory:
@@ -68,13 +68,13 @@ file.copy(
 )
 ```
 
-### Module 11: Taxonomic Reconciliation and IUCN Metadata Enrichment
+### Module 11: taxonomic reconciliation and IUCN metadata enrichment
 
-This module requires the outputs of [Tutorial 2: Phylogenetic Inference
-and Divergence Time
-Estimation](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html).
+This module requires the outputs of [Tutorial 2: Phylogenetic inference
+and divergence time
+estimation](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html).
 
-#### Species Record
+#### Species record
 
 The species record links each accepted species to its molecular
 sampling, its placement in the tree and its IUCN Red List category. With
@@ -241,7 +241,7 @@ species_summary <- species_summary %>%
   arrange(species_clean)
 ```
 
-#### IUCN Metadata Enrichment
+#### IUCN metadata enrichment
 
 [`get_iucn_data()`](https://beeamerino.github.io/PhyloCactus/reference/get_iucn_data.md)
 retrieves the latest IUCN assessment of one species through the
@@ -294,7 +294,7 @@ iucn_tables <- summarise_iucn_registry(output_file,
                                        output_dir = "9_Visualization/tables")
 ```
 
-### Module 12: Figures and Summary Tables
+### Module 12: figures and summary tables
 
 Module 12 generates seventeen figures:
 
@@ -581,16 +581,17 @@ levels, and seven of the 19 at the finest level (BCT, the three tribes
 of Opuntioideae, Notocacteae, Rhipsalideae and *Copiapoa*), sit on
 constrained nodes, so their monophyly is an assumption of the analysis
 and not a result of it. The other 12 were estimated from the data, with
-FBP from 100 (*Eulychnia*, *Austrocactus*) to 1 (*Ferocactus*). Five of
-the groups of Cacteae and *Eulychnia*, *Austrocactus* take the names of
-lineages in Figure 2 of Guerrero *et al*. (2019); their membership is
-that of the clades of this tree. Of the 1,171 nodes estimated from the
-data, 840 have an FBP under 70, and support falls with clade size: 91 of
-the 344 nodes that unite two terminals have an FBP of 90 or more,
-whereas 121 of the 141 nodes of more than 20 terminals have an FBP under
-70. The data resolve many relationships between closely related species
-and few among the larger groups within the constrained clades (Tutorial
-2, Module 9).
+FBP from 100 (*Eulychnia*, *Austrocactus*) to 1 (*Ferocactus*). A name
+of two genera joined by a comma (*Eulychnia*, *Austrocactus*;
+*Astrophytum*, *Echinocactus*) is one group. Five of the groups of
+Cacteae and *Eulychnia*, *Austrocactus* take the names of lineages in
+Figure 2 of Guerrero *et al*. (2019); their membership is that of the
+clades of this tree. Of the 1,171 nodes estimated from the data, 840
+have an FBP under 70, and support falls with clade size: 91 of the 344
+nodes that unite two terminals have an FBP of 90 or more, whereas 121 of
+the 141 nodes of more than 20 terminals have an FBP under 70. The data
+resolve many relationships between closely related species and few among
+the larger groups within the constrained clades (Tutorial 2, Module 9).
 
 ``` r
 
@@ -770,8 +771,10 @@ at the three upper levels and, at the finest level, the 28 genera,
 tribes, subtribes and informal clades of three or more terminals that
 are monophyletic in the tree, named as in Figure 6. One group of
 `cactus_constraints.csv` is not monophyletic in the tree and carries no
-bar: *Armatocereus*, the two species of the genus outside the clade
-*Leptocereus*, *Armatocereus*.
+bar: the group *Armatocereus*, which holds two species of the genus (*A.
+godingianus* and *A. procerus*); its other three species are in the
+group *Leptocereus*, *Armatocereus*. The genus as a whole (five species)
+falls in three fragments of the tree (Tutorial 4).
 
 The annotated `treedata` object can be exported in NEXUS format for
 FigTree or similar programs:
@@ -1306,8 +1309,8 @@ Tutorial 4 compares the tree with published phylogenies of Cactaceae
 using Robinson-Foulds distances and multidimensional scaling of tree
 space.
 
-[Continue to Tutorial 4: Phylogenetic Validation and Comparative
-Analyses](https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-phylogeny-validation.html)
+[Continue to Tutorial 4: Phylogenetic validation and comparative
+analyses](https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-phylogeny-validation.html)
 
 ## References
 
@@ -1325,3 +1328,6 @@ Analyses](https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-ph
 - Korotkova *et al*., 2021. Cactaceae at Caryophyllales.org – a dynamic
   online species-level taxonomic backbone for the family. *Willdenowia*,
   51(2), 251–270. <https://doi.org/10.3372/wi.51.51208>
+- Zuntini *et al*., 2024. Phylogenomics and the rise of the angiosperms.
+  *Nature*, 629(8013), 843–850.
+  <https://doi.org/10.1038/s41586-024-07324-0>

@@ -1,4 +1,4 @@
-# Get Started
+# Get started
 
 ## Overview
 
@@ -18,8 +18,9 @@ homeologous copies left by hybridization or polyploidy, as in the
 nuclear ribosomal ITS region. Both kinds of problem can bias the
 inferred topology.
 
-**Cactaceae**, one of the largest succulent radiations of the
-Neotropics, combine these properties, and their GenBank record is
+**Cactaceae**, one of the largest succulent radiations of the Neotropics
+(Arakaki *et al*., 2011; Hernández-Hernández *et al*., 2014; Guerrero
+*et al*., 2019), combine these properties, and their GenBank record is
 irregular in taxonomic and locus coverage. `PhyloCactus` was developed
 on this family and implements its assembly and analysis as a
 reproducible workflow.
@@ -54,17 +55,18 @@ identification (Stage 5, Module
 phylogeny (Stages 1 to 4, Modules 1 to 13) and molecular identification
 (Stage 5, Module 14).
 
-1.  **Data Assembly and Preparation (Modules 1 to 6)**: retrieval of
+1.  **Data assembly and preparation (Modules 1 to 6)**: retrieval of
     orthologous sequence clusters with `phylotaR`, alignment with
-    `MAFFT`, masking of unreliable alignment regions with `DECIPHER`, a
-    saturation screen, taxonomic check against the Caryophyllales.org
-    checklist, and concatenation into a partitioned supermatrix.
+    `MAFFT`, masking of unreliable alignment regions with `DECIPHER`
+    (Wright, 2024), a saturation screen, taxonomic check against the
+    Caryophyllales.org checklist, and concatenation into a partitioned
+    supermatrix.
 2.  **Phylogenetic Inference and Dating (Modules 7 to 10)**:
     substitution model selection per partition with `ModelTest-NG` under
     AICc, constrained maximum-likelihood inference with `RAxML-NG`,
     Felsenstein bootstrap proportions (FBP), temporal bootstrap
     replicates, and penalized likelihood dating with `treePL`.
-3.  **Visualization and Metadata Integration (Modules 11 and 12)**: IUCN
+3.  **Visualization and metadata integration (Modules 11 and 12)**: IUCN
     Red List assessments retrieved with `rredlist`, and tree, chronogram
     and conservation figures. Tutorial 3 draws every node with its FBP;
     [`integrate_publication_tree()`](https://beeamerino.github.io/PhyloCactus/reference/integrate_publication_tree.md),
@@ -107,7 +109,7 @@ library(PhyloCactus)
 packageVersion("PhyloCactus")
 ```
 
-### Configuring the System PATH
+### Configuring the system PATH
 
 If R does not find an executable, add its installation directory to
 `PATH` in `.Renviron`:
@@ -120,12 +122,12 @@ usethis::edit_r_environ()
 For example:
 
 ``` bash
-PATH="/path/to/**your-app**/bin:${PATH}"
+PATH="/path/to/your-app/bin:${PATH}"
 ```
 
 Restart the R session after saving the file.
 
-### R Package Dependencies
+### R package dependencies
 
 `PhyloCactus` depends on packages from CRAN, Bioconductor and GitHub:
 
@@ -177,8 +179,12 @@ sending nothing. Install it from CRAN if you want it:
 install.packages("blastula")
 ```
 
-Two things are configured outside the package, and neither is ever read
-by `PhyloCactus`:
+Two things are configured outside the package: the address in
+`MY_EMAIL`, which
+[`send_run_notification()`](https://beeamerino.github.io/PhyloCactus/reference/send_run_notification.md)
+and the cluster functions read as their default recipient, and the
+credentials file, whose path `PhyloCactus` passes to `blastula` without
+reading it:
 
 ``` r
 
@@ -197,7 +203,7 @@ password. The credentials file belongs outside any repository, and
 `PHYLOCACTUS_SMTP_CREDS` in your `.Renviron` to keep it somewhere other
 than `~/.blastula_gmail`.
 
-## External Software
+## External software
 
 The following software must be installed separately and available on the
 system `PATH`:
@@ -216,43 +222,39 @@ system `PATH`:
 | [`samtools`](https://github.com/samtools/samtools) | 1.24 | Extraction of the mapped regions (identification from an assembly only) | Tutorials 5 and 6 | Danecek *et al*. (2021) *GigaScience* |
 | `ASTRAL-III`, with Java | not run by the reference run, which used the distributed summary tree | Optional species-tree summary of the published gene trees | Tutorial 4 (optional step) | Zhang *et al*. (2018) *BMC Bioinformatics* |
 
-## Package Structure
-
-Each function performs one analytical task, and its outputs are the
-documented inputs of the next module. Individual modules can therefore
-be used in other workflows, analyses can be resumed from intermediate
-stages, and each stage writes its own log files.
-
-## Typical Output Structure
+## Typical output structure
 
 Each module writes to its own numbered directory: FASTA files,
 alignments, metadata tables, partition files, trees in Newick or NEXUS
 format, and summary reports. A completed module does not need to be
 repeated when a later one is rerun.
 
-## Learning Pathway
+## Learning pathway
 
 The tutorials follow the order of the workflow:
 
 | Tutorial | Description |
 |:---|:---|
-| [**Tutorial 1**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html) | Data Assembly and Preparation |
-| [**Tutorial 2**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html) | Phylogenetic Inference and Divergence Time Estimation |
-| [**Tutorial 3**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html) | Visualization and Metadata Integration |
-| [**Tutorial 4**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-phylogeny-validation.html) | Phylogenetic Validation and Comparative Analyses |
+| [**Tutorial 1**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html) | Data assembly and preparation |
+| [**Tutorial 2**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html) | Phylogenetic inference and divergence time estimation |
+| [**Tutorial 3**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html) | Visualization and metadata integration |
+| [**Tutorial 4**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-phylogeny-validation.html) | Phylogenetic validation and comparative analyses |
 | [**Tutorial 5**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html) | Molecular identification (DNA barcoding): the reference library and its validation |
 | [**Tutorial 6**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html) | Identifying a sample: worked examples and rates |
 | [**Function Reference**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html) | Core pipeline functions and methodological dictionary |
 
-## Next Steps
+## Next steps
 
 With `PhyloCactus` and its external dependencies installed, continue
-with [Tutorial 1: Data Assembly and
-Preparation](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html),
+with [Tutorial 1: Data assembly and
+preparation](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html),
 which assembles a curated multilocus dataset from GenBank.
 
 ## References
 
+- Arakaki *et al*., 2011. Contemporaneous and recent radiations of the
+  world’s major succulent plant lineages. *PNAS*, 108(20), 8379–8384.
+  <https://doi.org/10.1073/pnas.1100628108>
 - Bennett *et al*., 2018. phylotaR: an automated pipeline for retrieving
   orthologous DNA sequences from GenBank in R. *Life*, 8(2), 20.
   <https://doi.org/10.3390/life8020020>
@@ -271,6 +273,13 @@ which assembles a curated multilocus dataset from GenBank.
   selection of DNA and protein evolutionary models. *Molecular Biology
   and Evolution*, 37(1), 291–294.
   <https://doi.org/10.1093/molbev/msz189>
+- Guerrero *et al*., 2019. Phylogenetic relationships and evolutionary
+  trends in the cactus family. *Journal of Heredity*, 110(1), 4–21.
+  <https://doi.org/10.1093/jhered/esy064>
+- Hernández-Hernández *et al*., 2014. Beyond aridification: multiple
+  explanations for the elevated diversification of cacti in the New
+  World Succulent Biome. *New Phytologist*, 202(4), 1382–1397.
+  <https://doi.org/10.1111/nph.12752>
 - Jin *et al*., 2020. GetOrganelle: a fast and versatile toolkit for
   accurate de novo assembly of organelle genomes. *Genome Biology*,
   21, 241. <https://doi.org/10.1186/s13059-020-02154-5>
@@ -293,6 +302,9 @@ which assembles a curated multilocus dataset from GenBank.
 - Wang *et al*., 2026. phylotaR: Automated Phylogenetic Sequence Cluster
   Identification from ‘GenBank’. *R package version 1.3.0*.
   <https://docs.ropensci.org/phylotaR/>
+- Wright, 2024. Fast and flexible search for homologous biological
+  sequences with DECIPHER v3. *The R Journal*, 16(2), 191–200.
+  <https://doi.org/10.32614/RJ-2024-022>
 - Zhang *et al*., 2018. ASTRAL-III: polynomial time species tree
   reconstruction from partially resolved gene trees. *BMC
   Bioinformatics*, 19(Suppl 6), 153.

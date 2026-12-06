@@ -30,13 +30,13 @@ GenBank record is irregular in taxonomic and locus coverage.
 
 `PhyloCactus` is an R package that implements this assembly and analysis
 as a reproducible workflow. It links established software in stages:
-orthology-based sequence retrieval (`phylotaR`), multiple sequence
-alignment (`MAFFT`), alignment masking (`DECIPHER`), a saturation
-screen, substitution model selection (`ModelTest-NG`), constrained
-maximum-likelihood inference (`RAxML-NG`), Felsenstein bootstrap
-proportions (FBP), penalized likelihood dating (`treePL`), retrieval of
-IUCN Red List assessments (`rredlist`), and comparison with published
-phylogenies.
+orthology-based sequence retrieval (`phylotaR`; Bennett *et al*., 2018),
+multiple sequence alignment (`MAFFT`), alignment masking (`DECIPHER`;
+Wright, 2024), a saturation screen, substitution model selection
+(`ModelTest-NG`), constrained maximum-likelihood inference (`RAxML-NG`),
+Felsenstein bootstrap proportions (FBP), penalized likelihood dating
+(`treePL`), retrieval of IUCN Red List assessments (`rredlist`), and
+comparison with published phylogenies.
 
 `PhyloCactus` can also identify samples of cacti by DNA barcoding: from
 the same mining it builds a reference library of Sanger marker records,
@@ -52,7 +52,7 @@ Architecture](reference/figures/Fig1_PhyloCactus_Workflow.png)
 
 PhyloCactus Workflow Architecture
 
-1.  **Stage 1: Data Assembly and Preparation (Modules 1 to 6)**  
+1.  **Stage 1: Data assembly and preparation (Modules 1 to 6)**  
     Retrieves orthologous sequence clusters from GenBank by
     similarity-based clustering with `phylotaR`, which reduces the
     dependence on locus annotations. Aligns each locus with `MAFFT` and
@@ -78,7 +78,7 @@ PhyloCactus Workflow Architecture
     clade (`calibrations_bounds.csv`), and their confidence intervals
     from temporal bootstrap replicates.
 
-3.  **Stage 3: Visualization and Metadata Integration (Modules 11 and
+3.  **Stage 3: Visualization and metadata integration (Modules 11 and
     12)**  
     Adds species-level IUCN Red List assessments retrieved with
     `rredlist` and produces the tree, chronogram and conservation
@@ -130,14 +130,15 @@ Anacampserotaceae with the order (*Talinopsis*, (*Grahamia*,
 of Anacampserotaceae, Cactaceae and Portulacaceae (ACP). In the
 reference run these are 34 bipartitions, 19 of groups, 6 of the
 backbone, 6 within subfamilies and 3 of the outgroup families (26 in
-Cactaceae and 8 in the outgroup). The data decide the other 1171 of the
-1205 internal bipartitions of the reference maximum-likelihood tree: the
-relationships among Anacampserotaceae, Cactaceae and Portulacaceae,
-which the scaffold leaves as a trichotomy; the base of core Cactoideae,
-a polytomy of *Frailea*, *Calymmanthium*, *Copiapoa* and core Cactoideae
-I plus II; and every relationship within the collapsed groups. The
-topology is written in the code of the function (`R/inference.R`, step 7
-of
+Cactaceae and 8 in the outgroup).
+
+The data decide the other 1171 of the 1205 internal bipartitions of the
+reference maximum-likelihood tree: the relationships among
+Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold
+leaves as a trichotomy; the base of core Cactoideae, a polytomy of
+*Frailea*, *Calymmanthium*, *Copiapoa* and core Cactoideae I plus II;
+and every relationship within the collapsed groups. The topology is
+written in the code of the function (`R/inference.R`, step 7 of
 [`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)),
 and `cactus_constraints.csv` only assigns each species to one of 21
 groups in its `Clade` column. The relationships among groups follow
@@ -146,9 +147,10 @@ Guerrero *et al*. (2019), Zuntini *et al*. (2024) and de Vos *et al*.
 (2025). Published analyses contest two of them: the relationships among
 the three tribes of Opuntioideae, where the constraint follows
 transcriptome trees and plastome trees place Opuntieae sister to the
-other two tribes (Majure *et al*., 2019, 2023), and core Cactoideae II,
-which conflicts with Amaral *et al*. (2022) and is weakly supported in
-Zuntini *et al*. (2024).
+other two tribes (Majure *et al*., 2019, 2023), and the internal
+arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae
+plus BCT), which conflicts with Amaral *et al*. (2022) and is weakly
+supported in Zuntini *et al*. (2024).
 
 ## Installation
 
@@ -171,7 +173,7 @@ library(PhyloCactus)
 packageVersion("PhyloCactus")
 ```
 
-## R Dependencies
+## R dependencies
 
 | Repository | Main packages |
 |:---|:---|
@@ -189,7 +191,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 BiocManager::install(c("DECIPHER", "Biostrings", "ggtree"))
 ```
 
-## External Software
+## External software
 
 The following software must be installed and available on the system
 `PATH`, or declared in `~/.Renviron` (`usethis::edit_r_environ()`). The
@@ -210,7 +212,7 @@ version column gives the version used by the reference run of October
 | [`samtools`](https://github.com/samtools/samtools) | 1.24 | Extraction of the mapped regions (identification from an assembly only) | Tutorials 5 and 6 | Danecek *et al*. (2021) *GigaScience* |
 | `ASTRAL-III`, with Java | not run by the reference run, which used the distributed summary tree | Optional species-tree summary of the published gene trees | Tutorial 4 (optional step) | Zhang *et al*. (2018) *BMC Bioinformatics* |
 
-## Data Obtained by the User
+## Data obtained by the user
 
 The checklist of Cactaceae of Caryophyllales.org is not distributed with
 the package. Request it from the team of Caryophyllales.org
@@ -231,7 +233,7 @@ occurrences.
 
 | Tutorial | Content |
 |:---|:---|
-| [**Get Started**](https://beeamerino.github.io/PhyloCactus/articles/PhyloCactus.html) | Package overview, design and dependency configuration |
+| [**Get started**](https://beeamerino.github.io/PhyloCactus/articles/PhyloCactus.html) | Package overview, design and dependency configuration |
 | [**Tutorial 1**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html) | Stage 1: data assembly, alignment, saturation screen and supermatrix concatenation |
 | [**Tutorial 2**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html) | Stage 2: substitution models, constrained maximum-likelihood search, bootstrap support and `treePL` dating |
 | [**Tutorial 3**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html) | Stage 3: IUCN Red List data, collapse of weakly supported nodes and figures |
@@ -258,6 +260,9 @@ citation("PhyloCactus")
 - Arakaki *et al*., 2011. Contemporaneous and recent radiations of the
   world’s major succulent plant lineages. *PNAS*, 108(20), 8379–8384.
   <https://doi.org/10.1073/pnas.1100628108>
+- Bennett *et al*., 2018. phylotaR: an automated pipeline for retrieving
+  orthologous DNA sequences from GenBank in R. *Life*, 8(2), 20.
+  <https://doi.org/10.3390/life8020020>
 - Bouckaert *et al*., 2019. BEAST 2.5: an advanced software platform for
   Bayesian evolutionary analysis. *PLoS Computational Biology*, 15(4),
   e1006650. <https://doi.org/10.1371/journal.pcbi.1006650>
@@ -321,6 +326,9 @@ citation("PhyloCactus")
 - de Vos *et al*., 2025. Phylogenomics and classification of Cactaceae
   based on hundreds of nuclear genes. *Plant Systematics and Evolution*,
   311(5), 28. <https://doi.org/10.1007/s00606-025-01948-z>
+- Wright, 2024. Fast and flexible search for homologous biological
+  sequences with DECIPHER v3. *The R Journal*, 16(2), 191–200.
+  <https://doi.org/10.32614/RJ-2024-022>
 - Zhang *et al*., 2018. ASTRAL-III: polynomial time species tree
   reconstruction from partially resolved gene trees. *BMC
   Bioinformatics*, 19(Suppl 6), 153.

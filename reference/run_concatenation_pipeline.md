@@ -72,7 +72,11 @@ run_concatenation_pipeline(
   acceptance status and accession of each terminal in the species-marker
   summary. `NULL` (default) looks for it where the tutorials write it,
   `4_Cleaned/tables/` or `4_Cleaned/` two levels above `input_dir`;
-  without it the summary has no status or accession columns.
+  without it the summary has no status or accession columns. The
+  accession of a species and marker is that of the record the registry
+  marks `exported` (0.5.6); a registry written before 0.5.6 has no such
+  column, and its accession is then the alphabetically first of the
+  species and marker, with a warning.
 
   Terminal labels are the species names with every character other than
   a letter or a digit turned into an underscore, so a hyphenated epithet

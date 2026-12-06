@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tutorial 7: Core Pipeline Functions and Methodological Dictionary • PhyloCactus</title>
+<title>Tutorial 7: Core pipeline functions and methodological dictionary • PhyloCactus</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Tutorial 7: Core Pipeline Functions and Methodological Dictionary">
+<meta property="og:title" content="Tutorial 7: Core pipeline functions and methodological dictionary">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul>
 </li>
@@ -64,11 +64,11 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 7: Core Pipeline Functions and Methodological Dictionary</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 7: Core pipeline functions and methodological dictionary</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-7-cactus-phylogeny-functions.Rmd" class="external-link"><code>vignettes/tutorial-7-cactus-phylogeny-functions.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-7-cactus-phylogeny-functions.Rmd</code></div>
@@ -238,7 +238,8 @@ maximum-likelihood search: the monophyly of 21 groups, the backbone of
 Cactaceae, the arrangement within Opuntioideae and Cactoideae and the
 outgroup families, taken from published phylogenies; its help page lists
 each imposed relationship and those left to the data.</td>
-<td align="left">Guerrero et al. (2019)</td>
+<td align="left">Hernández-Hernández et al. (2014); Guerrero et
+al. (2019); Zuntini et al. (2024); de Vos et al. (2025)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/calculate_ml_tree.html">calculate_ml_tree()</a></code></td>
@@ -338,8 +339,9 @@ projects the distances into tree space by multidimensional scaling.</td>
 <tr class="even">
 <td align="left"><code><a href="../reference/integrate_publication_tree.html">integrate_publication_tree()</a></code></td>
 <td align="left">Maps support values onto the chronogram and the
-maximum-likelihood tree and collapses nodes with FBP below 0.70 into
-polytomies for the publication figures.</td>
+maximum-likelihood tree and collapses nodes with FBP below 70
+(<code>collapse_cutoff = 0.70</code>) into polytomies for the
+publication figures.</td>
 <td align="left">Hillis &amp; Bull (1993)</td>
 </tr>
 <tr class="odd">
@@ -473,8 +475,9 @@ process would write, and checks that every query appears once.</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/run_barcoding_controls.html">run_barcoding_controls()</a></code></td>
-<td align="left">Negative controls: label permutation for leakage
-(<code>"CN1"</code>), outgroup queries from the sister lineages
+<td align="left">Negative controls: label permutation
+(<code>"CN1"</code>, a check that the classifier reaches a label only
+through its training labels), outgroup queries from the sister lineages
 (<code>"CN2"</code>) and resubstitution bias (<code>"CN3"</code>).</td>
 <td align="left"></td>
 </tr>
@@ -591,116 +594,113 @@ manual pages and in the tutorials where they are used.</p>
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
-<li>Bennett, D. J., Hettling, H., Silvestro, D., Zizka, A., Bacon, C.
-D., Faurby, S., … &amp; Antonelli, A. 2018. phylotaR: An automated
-pipeline for retrieving orthologous DNA sequences from GenBank in R.
-<em>Life</em>, 8(2), 20. <a href="https://doi.org/10.3390/life8020020" class="external-link uri">https://doi.org/10.3390/life8020020</a>
+<li>Bennett <em>et al</em>., 2018. phylotaR: an automated pipeline for
+retrieving orthologous DNA sequences from GenBank in R. <em>Life</em>,
+8(2), 20. <a href="https://doi.org/10.3390/life8020020" class="external-link uri">https://doi.org/10.3390/life8020020</a>
 </li>
-<li>Chen, S., Zhou, Y., Chen, Y., &amp; Gu, J. 2018. fastp: an
-ultra-fast all-in-one FASTQ preprocessor. <em>Bioinformatics</em>,
-34(17), i884-i890. <a href="https://doi.org/10.1093/bioinformatics/bty560" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty560</a>
+<li>Chen <em>et al</em>., 2018. fastp: an ultra-fast all-in-one FASTQ
+preprocessor. <em>Bioinformatics</em>, 34(17), i884–i890. <a href="https://doi.org/10.1093/bioinformatics/bty560" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty560</a>
 </li>
-<li>Danecek, P., Bonfield, J. K., Liddle, J., Marshall, J., Ohan, V.,
-Pollard, M. O., Whitwham, A., Keane, T., McCarthy, S. A., Davies, R. M.,
-&amp; Li, H. 2021. Twelve years of SAMtools and BCFtools.
-<em>GigaScience</em>, 10(2), giab008. <a href="https://doi.org/10.1093/gigascience/giab008" class="external-link uri">https://doi.org/10.1093/gigascience/giab008</a>
+<li>Danecek <em>et al</em>., 2021. Twelve years of SAMtools and
+BCFtools. <em>GigaScience</em>, 10(2), giab008. <a href="https://doi.org/10.1093/gigascience/giab008" class="external-link uri">https://doi.org/10.1093/gigascience/giab008</a>
 </li>
-<li>Darriba, D., Posada, D., Kozlov, A. M., Stamatakis, A., Morel, B.,
-&amp; Flouri, T. 2020. ModelTest-NG: a new and scalable tool for the
-selection of DNA and protein evolutionary models. <em>Molecular Biology
-and Evolution</em>, 37(1), 291-294. <a href="https://doi.org/10.1093/molbev/msz189" class="external-link uri">https://doi.org/10.1093/molbev/msz189</a>
+<li>Darriba <em>et al</em>., 2020. ModelTest-NG: a new and scalable tool
+for the selection of DNA and protein evolutionary models. <em>Molecular
+Biology and Evolution</em>, 37(1), 291–294. <a href="https://doi.org/10.1093/molbev/msz189" class="external-link uri">https://doi.org/10.1093/molbev/msz189</a>
 </li>
-<li>Felsenstein, J. 1985. Confidence limits on phylogenies: an approach
-using the bootstrap. <em>Evolution</em>, 39(4), 783-791. <a href="https://doi.org/10.1111/j.1558-5646.1985.tb00420.x" class="external-link uri">https://doi.org/10.1111/j.1558-5646.1985.tb00420.x</a>
+<li>de Vos <em>et al</em>., 2025. Phylogenomics and classification of
+Cactaceae based on hundreds of nuclear genes. <em>Plant Systematics and
+Evolution</em>, 311(5), 28. <a href="https://doi.org/10.1007/s00606-025-01948-z" class="external-link uri">https://doi.org/10.1007/s00606-025-01948-z</a>
 </li>
-<li>Guerrero, P. C., Majure, L. C., Cornejo-Romero, A., &amp;
-Hernández-Hernández, T. 2019. Phylogenetic Relationships and
-Evolutionary Trends in the Cactus Family. <em>Journal of Heredity</em>,
-110(1), 4-21. <a href="https://doi.org/10.1093/jhered/esy064" class="external-link uri">https://doi.org/10.1093/jhered/esy064</a>
+<li>Felsenstein, 1985. Confidence limits on phylogenies: an approach
+using the bootstrap. <em>Evolution</em>, 39(4), 783–791. <a href="https://doi.org/10.1111/j.1558-5646.1985.tb00420.x" class="external-link uri">https://doi.org/10.1111/j.1558-5646.1985.tb00420.x</a>
 </li>
-<li>Hillis, D. M., &amp; Bull, J. J. 1993. An empirical test of
-bootstrapping as a method for assessing confidence in phylogenetic
-analysis. <em>Systematic Biology</em>, 42(2), 182-192. <a href="https://doi.org/10.1093/sysbio/42.2.182" class="external-link uri">https://doi.org/10.1093/sysbio/42.2.182</a>
+<li>Guerrero <em>et al</em>., 2019. Phylogenetic relationships and
+evolutionary trends in the cactus family. <em>Journal of Heredity</em>,
+110(1), 4–21. <a href="https://doi.org/10.1093/jhered/esy064" class="external-link uri">https://doi.org/10.1093/jhered/esy064</a>
 </li>
-<li>IUCN. 2026. <em>The IUCN Red List of Threatened Species</em>.
+<li>Hernández-Hernández <em>et al</em>., 2014. Beyond aridification:
+Multiple explanations for the elevated diversification of cacti in the
+New World Succulent Biome. <em>New Phytologist</em>, 202(4), 1382–1397.
+<a href="https://doi.org/10.1111/nph.12752" class="external-link uri">https://doi.org/10.1111/nph.12752</a>
+</li>
+<li>Hillis &amp; Bull, 1993. An empirical test of bootstrapping as a
+method for assessing confidence in phylogenetic analysis. <em>Systematic
+Biology</em>, 42(2), 182–192. <a href="https://doi.org/10.1093/sysbio/42.2.182" class="external-link uri">https://doi.org/10.1093/sysbio/42.2.182</a>
+</li>
+<li>IUCN, 2026. <em>The IUCN Red List of Threatened Species</em>.
 Version 2026-1. Accessed 2026-10-15. <a href="https://www.iucnredlist.org" class="external-link uri">https://www.iucnredlist.org</a>
 </li>
-<li>Jin, L., &amp; Nei, M. 1990. Limitations of the evolutionary
-parsimony method of phylogenetic analysis. <em>Molecular Biology and
-Evolution</em>, 7(1), 82-102. <a href="https://doi.org/10.1093/oxfordjournals.molbev.a040588" class="external-link uri">https://doi.org/10.1093/oxfordjournals.molbev.a040588</a>
+<li>Jin &amp; Nei, 1990. Limitations of the evolutionary parsimony
+method of phylogenetic analysis. <em>Molecular Biology and
+Evolution</em>, 7(1), 82–102. <a href="https://doi.org/10.1093/oxfordjournals.molbev.a040588" class="external-link uri">https://doi.org/10.1093/oxfordjournals.molbev.a040588</a>
 </li>
-<li>Jin, J.-J., Yu, W.-B., Yang, J.-B., Song, Y., dePamphilis, C. W.,
-Yi, T.-S., &amp; Li, D.-Z. 2020. GetOrganelle: a fast and versatile
+<li>Jin <em>et al</em>., 2020. GetOrganelle: a fast and versatile
 toolkit for accurate de novo assembly of organelle genomes. <em>Genome
 Biology</em>, 21, 241. <a href="https://doi.org/10.1186/s13059-020-02154-5" class="external-link uri">https://doi.org/10.1186/s13059-020-02154-5</a>
 </li>
-<li>Katoh, K., &amp; Frith, M. C. 2012. Adding unaligned sequences into
-an existing alignment using MAFFT and LAST. <em>Bioinformatics</em>,
-28(23), 3144-3146. <a href="https://doi.org/10.1093/bioinformatics/bts578" class="external-link uri">https://doi.org/10.1093/bioinformatics/bts578</a>
+<li>Katoh &amp; Frith, 2012. Adding unaligned sequences into an existing
+alignment using MAFFT and LAST. <em>Bioinformatics</em>, 28(23),
+3144–3146. <a href="https://doi.org/10.1093/bioinformatics/bts578" class="external-link uri">https://doi.org/10.1093/bioinformatics/bts578</a>
 </li>
-<li>Katoh, K., &amp; Standley, D. M. 2013. MAFFT multiple sequence
-alignment software version 7: Improvements in performance and usability.
-<em>Molecular Biology and Evolution</em>, 30(4), 772-780. <a href="https://doi.org/10.1093/molbev/mst010" class="external-link uri">https://doi.org/10.1093/molbev/mst010</a>
+<li>Katoh &amp; Standley, 2013. MAFFT multiple sequence alignment
+software version 7: improvements in performance and usability.
+<em>Molecular Biology and Evolution</em>, 30(4), 772–780. <a href="https://doi.org/10.1093/molbev/mst010" class="external-link uri">https://doi.org/10.1093/molbev/mst010</a>
 </li>
-<li>Kimura, M. 1980. A simple method for estimating evolutionary rates
-of base substitutions through comparative studies of nucleotide
-sequences. <em>Journal of Molecular Evolution</em>, 16(2), 111-120. <a href="https://doi.org/10.1007/BF01731581" class="external-link uri">https://doi.org/10.1007/BF01731581</a>
+<li>Kimura, 1980. A simple method for estimating evolutionary rates of
+base substitutions through comparative studies of nucleotide sequences.
+<em>Journal of Molecular Evolution</em>, 16(2), 111–120. <a href="https://doi.org/10.1007/BF01731581" class="external-link uri">https://doi.org/10.1007/BF01731581</a>
 </li>
-<li>Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A.,
-Gómez-Hinostrosa, C., Guerrero, P. C., Hernández, H. M., Kohlbecker, A.,
-Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D.,
-Nyffeler, R., Sánchez, D., Schlumpberger, B. O., &amp; Berendsohn, W. G.
-2021. Cactaceae at Caryophyllales.org – a dynamic online species-level
-taxonomic backbone for the family. <em>Willdenowia</em>, 51(2), 251-270.
-<a href="https://doi.org/10.3372/wi.51.51208" class="external-link uri">https://doi.org/10.3372/wi.51.51208</a>
+<li>Korotkova <em>et al</em>., 2021. Cactaceae at Caryophyllales.org – a
+dynamic online species-level taxonomic backbone for the family.
+<em>Willdenowia</em>, 51(2), 251–270. <a href="https://doi.org/10.3372/wi.51.51208" class="external-link uri">https://doi.org/10.3372/wi.51.51208</a>
 </li>
-<li>Kozlov, A. M., Darriba, D., Flouri, T., Morel, B., &amp; Stamatakis,
-A. 2019. RAxML-NG: a fast, scalable and user-friendly tool for maximum
-likelihood phylogenetic inference. <em>Bioinformatics</em>, 35(21),
-4453-4455. <a href="https://doi.org/10.1093/bioinformatics/btz305" class="external-link uri">https://doi.org/10.1093/bioinformatics/btz305</a>
+<li>Kozlov <em>et al</em>., 2019. RAxML-NG: A fast, scalable and
+user-friendly tool for maximum likelihood phylogenetic inference.
+<em>Bioinformatics</em>, 35(21), 4453–4455. <a href="https://doi.org/10.1093/bioinformatics/btz305" class="external-link uri">https://doi.org/10.1093/bioinformatics/btz305</a>
 </li>
-<li>Lemoine, F., Domelevo Entfellner, J. B., Wilkinson, E., Correia, D.,
-Dávila Felipe, M., De Oliveira, T., &amp; Gascuel, O. 2018. Renewing
-Felsenstein’s phylogenetic bootstrap in the era of big data.
-<em>Nature</em>, 556(7702), 452-456. <a href="https://doi.org/10.1038/s41586-018-0043-0" class="external-link uri">https://doi.org/10.1038/s41586-018-0043-0</a>
+<li>Lemoine <em>et al</em>., 2018. Renewing Felsenstein’s phylogenetic
+bootstrap in the era of big data. <em>Nature</em>, 556(7702), 452–456.
+<a href="https://doi.org/10.1038/s41586-018-0043-0" class="external-link uri">https://doi.org/10.1038/s41586-018-0043-0</a>
 </li>
-<li>Li, H. 2018. Minimap2: pairwise alignment for nucleotide sequences.
-<em>Bioinformatics</em>, 34(18), 3094-3100. <a href="https://doi.org/10.1093/bioinformatics/bty191" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty191</a>
+<li>Li, 2018. Minimap2: pairwise alignment for nucleotide sequences.
+<em>Bioinformatics</em>, 34(18), 3094–3100. <a href="https://doi.org/10.1093/bioinformatics/bty191" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty191</a>
 </li>
-<li>Maurin, K. J. L. 2020. An empirical guide for producing a dated
-phylogeny with treePL in a maximum likelihood framework.
-<em>arXiv</em>:2008.07054. <a href="https://doi.org/10.48550/arXiv.2008.07054" class="external-link uri">https://doi.org/10.48550/arXiv.2008.07054</a>
+<li>Maurin, 2020. An empirical guide for producing a dated phylogeny
+with treePL in a maximum likelihood framework. <em>arXiv preprint
+arXiv:2008.07054</em>. <a href="https://doi.org/10.48550/arXiv.2008.07054" class="external-link uri">https://doi.org/10.48550/arXiv.2008.07054</a>
 </li>
-<li>Meyer, C. P., &amp; Paulay, G. 2005. DNA barcoding: error rates
-based on comprehensive sampling. <em>PLoS Biology</em>, 3(12), e422. <a href="https://doi.org/10.1371/journal.pbio.0030422" class="external-link uri">https://doi.org/10.1371/journal.pbio.0030422</a>
+<li>Meyer &amp; Paulay, 2005. DNA barcoding: error rates based on
+comprehensive sampling. <em>PLoS Biology</em>, 3(12), e422. <a href="https://doi.org/10.1371/journal.pbio.0030422" class="external-link uri">https://doi.org/10.1371/journal.pbio.0030422</a>
 </li>
-<li>Murali, A., Bhargava, A., &amp; Wright, E. S. 2018. IDTAXA: a novel
-approach for accurate taxonomic classification of microbiome sequences.
-<em>Microbiome</em>, 6. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
+<li>Murali <em>et al</em>., 2018. IDTAXA: a novel approach for accurate
+taxonomic classification of microbiome sequences. <em>Microbiome</em>,
+6, 140. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
 </li>
-<li>Paradis, E., &amp; Schliep, K. 2019. ape 5.0: an environment for
-modern phylogenetics and evolutionary analyses in R.
-<em>Bioinformatics</em>, 35(3), 526-528. <a href="https://doi.org/10.1093/bioinformatics/bty633" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty633</a>
+<li>Paradis &amp; Schliep, 2019. ape 5.0: an environment for modern
+phylogenetics and evolutionary analyses in R. <em>Bioinformatics</em>,
+35(3), 526–528. <a href="https://doi.org/10.1093/bioinformatics/bty633" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty633</a>
 </li>
-<li>Robinson, D. F., &amp; Foulds, L. R. 1981. Comparison of
-phylogenetic trees. <em>Mathematical Biosciences</em>, 53(1-2), 131-147.
-<a href="https://doi.org/10.1016/0025-5564(81)90043-2" class="external-link uri">https://doi.org/10.1016/0025-5564(81)90043-2</a>
+<li>Robinson &amp; Foulds, 1981. Comparison of phylogenetic trees.
+<em>Mathematical Biosciences</em>, 53(1-2), 131–147. <a href="https://doi.org/10.1016/0025-5564(81)90043-2" class="external-link uri">https://doi.org/10.1016/0025-5564(81)90043-2</a>
 </li>
-<li>Sanderson, M. J. 2002. Estimating absolute rates of molecular
-evolution and divergence times: a penalized likelihood approach.
-<em>Molecular Biology and Evolution</em>, 19(1), 101-109. <a href="https://doi.org/10.1093/oxfordjournals.molbev.a003974" class="external-link uri">https://doi.org/10.1093/oxfordjournals.molbev.a003974</a>
+<li>Sanderson, 2002. Estimating Absolute Rates of Molecular Evolution
+and Divergence Times: A Penalized Likelihood Approach. <em>Molecular
+Biology and Evolution</em>, 19(1), 101–109. <a href="https://doi.org/10.1093/oxfordjournals.molbev.a003974" class="external-link uri">https://doi.org/10.1093/oxfordjournals.molbev.a003974</a>
 </li>
-<li>Smith, M. R. 2020. Information theoretic generalized Robinson–Foulds
+<li>Smith, 2020. Information theoretic generalized Robinson–Foulds
 metrics for comparing phylogenetic trees. <em>Bioinformatics</em>,
-36(20), 5007-5013. <a href="https://doi.org/10.1093/bioinformatics/btaa614" class="external-link uri">https://doi.org/10.1093/bioinformatics/btaa614</a>
+36(20), 5007–5013. <a href="https://doi.org/10.1093/bioinformatics/btaa614" class="external-link uri">https://doi.org/10.1093/bioinformatics/btaa614</a>
 </li>
-<li>Smith, S. A., &amp; O’Meara, B. C. 2012. treePL: divergence time
-estimation using penalized likelihood for large phylogenies.
-<em>Bioinformatics</em>, 28(20), 2689-2690. <a href="https://doi.org/10.1093/bioinformatics/bts492" class="external-link uri">https://doi.org/10.1093/bioinformatics/bts492</a>
+<li>Smith &amp; O’Meara, 2012. treePL: divergence time estimation using
+penalized likelihood for large phylogenies. <em>Bioinformatics</em>,
+28(20), 2689–2690. <a href="https://doi.org/10.1093/bioinformatics/bts492" class="external-link uri">https://doi.org/10.1093/bioinformatics/bts492</a>
 </li>
-<li>Wright, E. S. 2024. Fast and Flexible Search for Homologous
-Biological Sequences with DECIPHER v3. <em>The R Journal</em>, 16(2),
-191-200. <a href="https://doi.org/10.32614/RJ-2024-022" class="external-link uri">https://doi.org/10.32614/RJ-2024-022</a>
+<li>Wright, 2024. Fast and flexible search for homologous biological
+sequences with DECIPHER v3. <em>The R Journal</em>, 16(2), 191–200. <a href="https://doi.org/10.32614/RJ-2024-022" class="external-link uri">https://doi.org/10.32614/RJ-2024-022</a>
+</li>
+<li>Zuntini <em>et al</em>., 2024. Phylogenomics and the rise of the
+angiosperms. <em>Nature</em>, 629(8013), 843–850. <a href="https://doi.org/10.1038/s41586-024-07324-0" class="external-link uri">https://doi.org/10.1038/s41586-024-07324-0</a>
 </li>
 </ul>
 </div>

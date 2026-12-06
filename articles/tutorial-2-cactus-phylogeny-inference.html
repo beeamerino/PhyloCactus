@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tutorial 2: Phylogenetic Inference and Divergence Time Estimation • PhyloCactus</title>
+<title>Tutorial 2: Phylogenetic inference and divergence time estimation • PhyloCactus</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Tutorial 2: Phylogenetic Inference and Divergence Time Estimation">
+<meta property="og:title" content="Tutorial 2: Phylogenetic inference and divergence time estimation">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul>
 </li>
@@ -64,11 +64,11 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 2: Phylogenetic Inference and Divergence Time Estimation</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 2: Phylogenetic inference and divergence time estimation</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-2-cactus-phylogeny-inference.Rmd" class="external-link"><code>vignettes/tutorial-2-cactus-phylogeny-inference.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-2-cactus-phylogeny-inference.Rmd</code></div>
@@ -85,17 +85,22 @@ search is therefore run under a topological constraint built from
 <code>cactus_constraints.csv</code>, which assigns the sampled species
 to 21 groups. The constraint takes the relationships among the major
 lineages of <strong>Cactaceae</strong> from published trees and
-summaries, some of which published analyses leave unresolved or contest
-(Module 8 lists them), and leaves the relationships within the groups to
-be estimated from the data.</p>
-<p>Cactaceae lack fossils suitable for calibrating the family directly.
-Divergence times are estimated with one secondary calibration, a fixed
-age on the crown of the clade of Anacampserotaceae, Cactaceae and
-Portulacaceae taken from a published chronogram
-(<code>calibrations_bounds.csv</code>; three calibration schemes, the
-main one from the young tree of Zuntini <em>et al</em>., 2024). The
-resulting chronogram is conditional on that age and on the models
-selected here.</p>
+summaries, some of which published analyses contest (Module 8 lists
+them), and leaves the relationships within the groups to be estimated
+from the data.</p>
+<p>No fossil of Cactaceae can be placed on a node with confidence. The
+fossil pollen of Ramírez-Arriaga <em>et al</em>. (2026), from 15.6 Ma
+evaporites of the Tehuacán Formation, is compared with
+<em>Cephalocereus</em> and <em>Mammillaria</em>, an affinity and not an
+assignment to a clade, and the same paper cites <em>Eopuntia
+douglassii</em>, an Eocene macrofossil of the Green River Formation
+compared with <em>Opuntia</em>. Divergence times are therefore estimated
+with one secondary calibration, a fixed age on the crown of the clade of
+Anacampserotaceae, Cactaceae and Portulacaceae taken from a published
+chronogram (<code>calibrations_bounds.csv</code>; three calibration
+schemes, the main one from the young tree of Zuntini <em>et al</em>.,
+2024). The resulting chronogram is conditional on that age and on the
+models selected here.</p>
 <p>This tutorial covers the second stage of the <code>PhyloCactus</code>
 workflow (Modules 7 to 10): substitution model selection per partition,
 constrained maximum-likelihood inference, bootstrap support, and
@@ -104,10 +109,10 @@ supermatrix assembled in <a href="https://beeamerino.github.io/PhyloCactus/artic
 1</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="complete-pipeline-execution-workflow">Complete Pipeline Execution Workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
+<h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
 </h2>
 <div class="section level3">
-<h3 id="setup-creating-a-clean-workspace">Setup: Creating a Clean Workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
+<h3 id="setup-creating-a-clean-workspace">Setup: creating a clean workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
 </h3>
 <p>The external software <code>ModelTest-NG</code>,
 <code>RAxML-NG</code> and <code>treePL</code> must be installed and
@@ -130,7 +135,7 @@ directory:</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-7-preprocess-and-substitution-models">Module 7: Preprocess and Substitution Models<a class="anchor" aria-label="anchor" href="#module-7-preprocess-and-substitution-models"></a>
+<h3 id="module-7-preprocess-and-substitution-models">Module 7: preprocess and substitution models<a class="anchor" aria-label="anchor" href="#module-7-preprocess-and-substitution-models"></a>
 </h3>
 <p>Loci differ in substitution pattern, base composition and rate, and a
 single model applied to the whole matrix can describe them poorly and
@@ -181,7 +186,8 @@ search.</p>
 <span><span class="co"># FALSE sends nothing and needs no configuration. TRUE needs two things, both outside this</span></span>
 <span><span class="co"># repository: MY_EMAIL in your .Renviron, and a blastula credentials file created once with</span></span>
 <span><span class="co"># blastula::create_smtp_creds_file() (use an application password if the account is Gmail). The</span></span>
-<span><span class="co"># package reads neither: it hands the path to blastula. A notification that cannot be sent is</span></span>
+<span><span class="co"># package reads MY_EMAIL as the default recipient and passes the path of the credentials file to</span></span>
+<span><span class="co"># blastula without reading it. A notification that cannot be sent is</span></span>
 <span><span class="co"># reported and ignored, so it never fails a run. See ?send_run_notification.</span></span>
 <span><span class="va">notify_email</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span>
 <span></span>
@@ -251,7 +257,7 @@ search.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="st">".."</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-8-constraint-trees-and-maximum-likelihood-search">Module 8: Constraint Trees and Maximum Likelihood Search<a class="anchor" aria-label="anchor" href="#module-8-constraint-trees-and-maximum-likelihood-search"></a>
+<h3 id="module-8-constraint-trees-and-maximum-likelihood-search">Module 8: constraint trees and maximum likelihood search<a class="anchor" aria-label="anchor" href="#module-8-constraint-trees-and-maximum-likelihood-search"></a>
 </h3>
 <p>The maximum-likelihood tree is the topology that maximizes the
 likelihood of the alignment under the selected models and the
@@ -288,15 +294,16 @@ with the order (<em>Talinopsis</em>, (<em>Grahamia</em>,
 separates Talinaceae from the clade of Anacampserotaceae, Cactaceae and
 Portulacaceae (ACP). In the reference run these are 34 bipartitions, 19
 of groups, 6 of the backbone, 6 within subfamilies and 3 of the outgroup
-families (26 in Cactaceae and 8 in the outgroup). The data decide the
-other 1171 of the 1205 internal bipartitions of the reference
-maximum-likelihood tree: the relationships among Anacampserotaceae,
-Cactaceae and Portulacaceae, which the scaffold leaves as a trichotomy;
-the base of core Cactoideae, a polytomy of <em>Frailea</em>,
-<em>Calymmanthium</em>, <em>Copiapoa</em> and core Cactoideae I plus II;
-and every relationship within the collapsed groups. The topology is
-written in the code of the function (<code>R/inference.R</code>, step 7
-of <code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code>), and
+families (26 in Cactaceae and 8 in the outgroup).</p>
+<p>The data decide the other 1171 of the 1205 internal bipartitions of
+the reference maximum-likelihood tree: the relationships among
+Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold
+leaves as a trichotomy; the base of core Cactoideae, a polytomy of
+<em>Frailea</em>, <em>Calymmanthium</em>, <em>Copiapoa</em> and core
+Cactoideae I plus II; and every relationship within the collapsed
+groups. The topology is written in the code of the function
+(<code>R/inference.R</code>, step 7 of
+<code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code>), and
 <code>cactus_constraints.csv</code> only assigns each species to one of
 21 groups in its <code>Clade</code> column. The relationships among
 groups follow published phylogenies, principally Hernández-Hernández
@@ -305,9 +312,10 @@ al</em>. (2024) and de Vos <em>et al</em>. (2025). Published analyses
 contest two of them: the relationships among the three tribes of
 Opuntioideae, where the constraint follows transcriptome trees and
 plastome trees place Opuntieae sister to the other two tribes (Majure
-<em>et al</em>., 2019, 2023), and core Cactoideae II, which conflicts
-with Amaral <em>et al</em>. (2022) and is weakly supported in Zuntini
-<em>et al</em>. (2024).</p>
+<em>et al</em>., 2019, 2023), and the internal arrangement of core
+Cactoideae II (Rhipsalideae sister to Notocacteae plus BCT), which
+conflicts with Amaral <em>et al</em>. (2022) and is weakly supported in
+Zuntini <em>et al</em>. (2024).</p>
 <p>In the reference run, the constrained tree differs slightly from the
 reference trees in Stage 4 at shared terminals. Of the eleven
 constrained bipartitions absent from Zuntini <em>et al</em>. (2024) and
@@ -503,7 +511,7 @@ constrained).</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-9-bootstrap-support">Module 9: Bootstrap Support<a class="anchor" aria-label="anchor" href="#module-9-bootstrap-support"></a>
+<h3 id="module-9-bootstrap-support">Module 9: bootstrap support<a class="anchor" aria-label="anchor" href="#module-9-bootstrap-support"></a>
 </h3>
 <p>Bootstrap analysis measures how consistently each clade of the
 maximum-likelihood tree is recovered when the alignment is
@@ -536,16 +544,18 @@ placement.</p>
 replicate by construction and receive a support of 100. That value
 reproduces the constraint and does not measure support from the data.
 These nodes are reported as constrained in publication tables.</p>
-<p>The weak support of the backbone is a lack of signal, not a finding
-about the history of the clades. Outside the 34 constrained nodes,
+<p>Outside the 34 constrained nodes the backbone is weakly supported:
 clades of 51 to 200 terminals have a median FBP of 8; the supermatrix is
 76.9% gaps, and 214 of the 1208 terminals are represented by a single
 locus, whose parent nodes have a median FBP of 49.5, against 58 for
-terminals with two loci or more. These nodes are soft polytomies: the
-data do not resolve them, and they do not show a simultaneous divergence
-of lineages (a hard polytomy), which only more loci could test.</p>
+terminals with two loci or more. These nodes are soft polytomies. With
+so much missing data the supermatrix cannot tell short internodes from
+rapid diversification, which de Vos <em>et al</em>. (2025) infer at the
+base of Cactaceae, Opuntioideae, Cactoideae s.s. and Cereeae, from a
+plain lack of informative sites; only more loci could test a hard
+polytomy.</p>
 <div class="section level4">
-<h4 id="temporal-bootstrap-replicates-for-divergence-time-estimation">Temporal Bootstrap Replicates for Divergence Time Estimation<a class="anchor" aria-label="anchor" href="#temporal-bootstrap-replicates-for-divergence-time-estimation"></a>
+<h4 id="temporal-bootstrap-replicates-for-divergence-time-estimation">Temporal bootstrap replicates for divergence time estimation<a class="anchor" aria-label="anchor" href="#temporal-bootstrap-replicates-for-divergence-time-estimation"></a>
 </h4>
 <p>Following Maurin (2020), a second set of bootstrap replicates is
 generated for dating, to measure the uncertainty in branch lengths.</p>
@@ -670,7 +680,7 @@ dating.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">converge_log</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># -------------------------------------------------------------</span></span>
-<span><span class="co"># Map Bootstrap Supports onto Best Tree (FBP Primary, TBE Secondary)</span></span>
+<span><span class="co"># Map Bootstrap supports onto Best Tree (FBP Primary, TBE Secondary)</span></span>
 <span><span class="co"># -------------------------------------------------------------</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nMapping bootstrap supports onto the best tree...\n"</span><span class="op">)</span></span>
 <span></span>
@@ -743,7 +753,7 @@ dating.</p>
 </div>
 </div>
 <div class="section level3">
-<h3 id="module-10-estimating-divergence-times-via-penalized-likelihood">Module 10: Estimating Divergence Times via Penalized Likelihood<a class="anchor" aria-label="anchor" href="#module-10-estimating-divergence-times-via-penalized-likelihood"></a>
+<h3 id="module-10-estimating-divergence-times-via-penalized-likelihood">Module 10: estimating divergence times via penalized likelihood<a class="anchor" aria-label="anchor" href="#module-10-estimating-divergence-times-via-penalized-likelihood"></a>
 </h3>
 <p>Divergence times are estimated by penalized likelihood in
 <code>treePL</code> (Sanderson, 2002; Smith &amp; O’Meara, 2012), which
@@ -770,10 +780,10 @@ of Cacteae from Hernández-Hernández <em>et al</em>. (2014) are kept in
 <code>calibrations_bounds.csv</code> with
 <code>used_in_analysis = FALSE</code>, as references against which the
 estimated ages can be read.</p>
-<p>Cactaceae lack a macrofossil record suitable for calibrating internal
-nodes. The scale of the chronogram is therefore set by one secondary
-calibration with a fixed age (<code>min</code> equal to
-<code>max</code>) on one node:</p>
+<p>No fossil of Cactaceae can be placed on an internal node with
+confidence (Ramírez-Arriaga <em>et al</em>., 2026). The scale of the
+chronogram is therefore set by one secondary calibration with a fixed
+age (<code>min</code> equal to <code>max</code>) on one node:</p>
 <ul>
 <li>
 <code>ACP_root</code>: the crown of the clade of Anacampserotaceae,
@@ -803,15 +813,15 @@ sister to Anacampserotaceae, that node is the ACP crown.</li>
 <p>Scheme 1 is the main scheme. The tree of Zuntini <em>et al</em>.
 (2024) resolves Cactaceae as sister to Anacampserotaceae plus
 Portulacaceae, as this tree does, while Ramírez-Barahona <em>et al</em>.
-(2020) place Cactaceae sister to Anacampserotaceae. Of six published
-crown ages that come from none of the three sources (the crowns of
-Cactaceae, of Cactoideae without <em>Blossfeldia</em> (Cacteae plus core
-Cactoideae), of Cacteae and of Opuntioideae of Hernández-Hernández
-<em>et al</em>., 2014, and, of Wu <em>et al</em>., 2026, the most recent
+(2020) place Cactaceae sister to Anacampserotaceae. Six published crown
+ages come from none of the three sources: four of Hernández-Hernández
+<em>et al</em>. (2014), the crowns of Cactaceae, Cactoideae without
+<em>Blossfeldia</em> (Cacteae plus core Cactoideae), Cacteae and
+Opuntioideae, and two of Wu <em>et al</em>. (2026), the most recent
 common ancestor of Cactaceae and Portulacaceae in a sampling without
-Anacampserotaceae, and the root), scheme 1 places five inside their
-intervals, and five of its six ages are 1.2 to 1.4 times the point
-estimates; scheme 2 places all six, and scheme 3 all six.</p>
+Anacampserotaceae, and the root. Scheme 1 places five of them inside
+their intervals, and five of its six ages are 1.2 to 1.4 times the point
+estimates. Schemes 2 and 3 place all six.</p>
 <p>Each scheme fixes one age, and every age of its chronogram is
 conditional on that age, so the chronogram does not carry the
 uncertainty of the study the age was taken from. Ages in Ma on the
@@ -906,7 +916,7 @@ created with <code><a href="https://rstudio.github.io/blastula/reference/create_
 be sent is reported and does not fail the run. See
 <code><a href="../reference/send_run_notification.html">?send_run_notification</a></code>.</p>
 <div class="section level4">
-<h4 id="summarizing-dated-temporal-bootstrap-replicates">Summarizing Dated Temporal Bootstrap Replicates<a class="anchor" aria-label="anchor" href="#summarizing-dated-temporal-bootstrap-replicates"></a>
+<h4 id="summarizing-dated-temporal-bootstrap-replicates">Summarizing dated temporal bootstrap replicates<a class="anchor" aria-label="anchor" href="#summarizing-dated-temporal-bootstrap-replicates"></a>
 </h4>
 <p>The dated replicates are summarized with <code>TreeAnnotator</code>,
 the summary program of BEAST 2.7 (Bouckaert <em>et al</em>., 2019; Heled
@@ -982,7 +992,7 @@ replicates (confidence intervals, not posterior intervals):</p>
 </table>
 </div>
 <div class="section level4">
-<h4 id="selecting-the-rate-smoothing-parameter">Selecting the Rate-Smoothing Parameter<a class="anchor" aria-label="anchor" href="#selecting-the-rate-smoothing-parameter"></a>
+<h4 id="selecting-the-rate-smoothing-parameter">Selecting the rate-smoothing parameter<a class="anchor" aria-label="anchor" href="#selecting-the-rate-smoothing-parameter"></a>
 </h4>
 <p>In penalized likelihood dating, the rate-smoothing parameter
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>)
@@ -1027,13 +1037,13 @@ well. The lowest
 is one of several equivalent values, and node ages have to be reported
 across the plateau.</li>
 </ol>
-<p>Some random subsamples fit badly at the intermediate smoothing
-values, from 0.1 to about
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math>,
-and normally at the lowest, so that the sum over every subsample is
-lowest at the smallest values. In the reference run (scheme 1) the
-fourth of the ten subsamples added 18 to 31 times the median increment
-of the subsamples at
+<p>Some random subsamples fit badly at intermediate smoothing values
+(0.1 to about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math>)
+but normally at the lowest values, so the chi-square summed over all
+subsamples is lowest at the smallest values. In the reference run
+(scheme 1) the fourth of the ten subsamples added 18 to 31 times the
+median increment of the subsamples at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">10^{-2}</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math>.
@@ -1171,7 +1181,11 @@ warns when it does so, writes both curves to
 <span><span class="co"># that a plateau can be distinguished from a search that stopped at the edge of the grid.</span></span>
 <span><span class="co">#</span></span>
 <span><span class="co"># The seed fixes every stochastic step of the dating. 79992967 is the seed of the reference run:</span></span>
-<span><span class="co"># keep it to reproduce the published chronogram, or change it for an independent run.</span></span>
+<span><span class="co"># keep it to reproduce the published chronogram, or change it for an independent run. The published</span></span>
+<span><span class="co"># chronogram was dated with 0.5.3, whose ten priming repeats all ran with that one seed; the same</span></span>
+<span><span class="co"># priming is n_prime = 1, which runs the first repeat at the seed of the run. With the default</span></span>
+<span><span class="co"># n_prime = 10 the lowest of ten seeds is kept, which can select other priming parameters, and</span></span>
+<span><span class="co"># whether the ages then change has not been measured.</span></span>
 <span><span class="co">#</span></span>
 <span><span class="co"># num_bs = 100 dates 100 of the 500 temporal bootstrap replicates, drawn at random with the seed;</span></span>
 <span><span class="co"># num_bs = NULL dates all of them.</span></span>
@@ -1260,7 +1274,7 @@ and the dated chronogram with confidence intervals for node ages.</p>
 <p>Tutorial 3 adds IUCN Red List assessments and produces the tree,
 chronogram and conservation figures.</p>
 <p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html">Continue
-to Tutorial 3: Visualization and Metadata Integration</a></p>
+to Tutorial 3: Visualization and metadata integration</a></p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -1346,6 +1360,10 @@ bootstrap. <em>Molecular Biology and Evolution</em>, 30(5), 1188–1195.
 <li>Pattengale <em>et al</em>., 2010. How many bootstrap replicates are
 necessary?. <em>Journal of Computational Biology</em>, 17(3), 337–354.
 <a href="https://doi.org/10.1089/cmb.2009.0179" class="external-link uri">https://doi.org/10.1089/cmb.2009.0179</a>
+</li>
+<li>Ramírez-Arriaga <em>et al</em>., 2026. Cactaceae fossil pollen
+grains recovered from 15.6-Ma evaporites in south-central Mexico.
+<em>Review of Palaeobotany and Palynology</em>, 344, 105463. <a href="https://doi.org/10.1016/j.revpalbo.2025.105463" class="external-link uri">https://doi.org/10.1016/j.revpalbo.2025.105463</a>
 </li>
 <li>Ramírez-Barahona <em>et al</em>., 2020. The delayed and
 geographically heterogeneous diversification of flowering plant

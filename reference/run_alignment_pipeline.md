@@ -140,13 +140,14 @@ branch. Occupancy filtering then happens once, on the joint ingroup plus
 outgroup alignment, in
 [`run_joint_realignment()`](https://beeamerino.github.io/PhyloCactus/reference/run_joint_realignment.md).
 This is the recommended setting for a sparsely sampled outgroup: masking
-two to seven highly divergent accessions on their own defines a column
-set the ingroup does not share and can erode an outgroup alignment to a
-few base pairs, which then fails the occupancy filter of the joint
-realignment and removes the outgroup precisely from the loci needed to
-root the tree. Both the chosen policy and the parameter values are
-written to `logs/LOG_alignment_run_info.txt` and stamped into every
-per-marker summary table.
+a few divergent accessions (1 to 66 per locus in the reference run) on
+their own defines a column set the ingroup does not share and can erode
+an outgroup alignment to a few base pairs, which then fails the
+occupancy filter of the joint realignment and removes the outgroup
+precisely from the loci needed to root the tree. Both the chosen policy
+and the parameter values are written to
+`logs/LOG_alignment_run_info.txt` and stamped into every per-marker
+summary table.
 
 **Caching.** A marker is reused from a previous run only when its
 exported alignment, summary table and filter log all exist *and* the

@@ -1,4 +1,4 @@
-# Tutorial 2: Phylogenetic Inference and Divergence Time Estimation
+# Tutorial 2: Phylogenetic inference and divergence time estimation
 
 ## Abstract
 
@@ -8,17 +8,21 @@ search is therefore run under a topological constraint built from
 `cactus_constraints.csv`, which assigns the sampled species to 21
 groups. The constraint takes the relationships among the major lineages
 of **Cactaceae** from published trees and summaries, some of which
-published analyses leave unresolved or contest (Module 8 lists them),
-and leaves the relationships within the groups to be estimated from the
-data.
+published analyses contest (Module 8 lists them), and leaves the
+relationships within the groups to be estimated from the data.
 
-Cactaceae lack fossils suitable for calibrating the family directly.
-Divergence times are estimated with one secondary calibration, a fixed
-age on the crown of the clade of Anacampserotaceae, Cactaceae and
-Portulacaceae taken from a published chronogram
-(`calibrations_bounds.csv`; three calibration schemes, the main one from
-the young tree of Zuntini *et al*., 2024). The resulting chronogram is
-conditional on that age and on the models selected here.
+No fossil of Cactaceae can be placed on a node with confidence. The
+fossil pollen of Ramírez-Arriaga *et al*. (2026), from 15.6 Ma
+evaporites of the Tehuacán Formation, is compared with *Cephalocereus*
+and *Mammillaria*, an affinity and not an assignment to a clade, and the
+same paper cites *Eopuntia douglassii*, an Eocene macrofossil of the
+Green River Formation compared with *Opuntia*. Divergence times are
+therefore estimated with one secondary calibration, a fixed age on the
+crown of the clade of Anacampserotaceae, Cactaceae and Portulacaceae
+taken from a published chronogram (`calibrations_bounds.csv`; three
+calibration schemes, the main one from the young tree of Zuntini *et
+al*., 2024). The resulting chronogram is conditional on that age and on
+the models selected here.
 
 This tutorial covers the second stage of the `PhyloCactus` workflow
 (Modules 7 to 10): substitution model selection per partition,
@@ -27,9 +31,9 @@ divergence time estimation by penalized likelihood, starting from the
 supermatrix assembled in [Tutorial
 1](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html).
 
-## Complete Pipeline Execution Workflow
+## Complete pipeline execution workflow
 
-### Setup: Creating a Clean Workspace
+### Setup: creating a clean workspace
 
 The external software `ModelTest-NG`, `RAxML-NG` and `treePL` must be
 installed and available on the system `PATH` before Module 7.
@@ -54,7 +58,7 @@ file.copy(
 )
 ```
 
-### Module 7: Preprocess and Substitution Models
+### Module 7: preprocess and substitution models
 
 Loci differ in substitution pattern, base composition and rate, and a
 single model applied to the whole matrix can describe them poorly and
@@ -113,7 +117,8 @@ treepl_path    <- Sys.getenv("PATH_TREEPL", "treePL")
 # FALSE sends nothing and needs no configuration. TRUE needs two things, both outside this
 # repository: MY_EMAIL in your .Renviron, and a blastula credentials file created once with
 # blastula::create_smtp_creds_file() (use an application password if the account is Gmail). The
-# package reads neither: it hands the path to blastula. A notification that cannot be sent is
+# package reads MY_EMAIL as the default recipient and passes the path of the credentials file to
+# blastula without reading it. A notification that cannot be sent is
 # reported and ignored, so it never fails a run. See ?send_run_notification.
 notify_email <- FALSE
 
@@ -183,7 +188,7 @@ run_modeltest_ng(
 setwd("..")
 ```
 
-### Module 8: Constraint Trees and Maximum Likelihood Search
+### Module 8: constraint trees and maximum likelihood search
 
 The maximum-likelihood tree is the topology that maximizes the
 likelihood of the alignment under the selected models and the
@@ -221,14 +226,15 @@ Anacampserotaceae with the order (*Talinopsis*, (*Grahamia*,
 of Anacampserotaceae, Cactaceae and Portulacaceae (ACP). In the
 reference run these are 34 bipartitions, 19 of groups, 6 of the
 backbone, 6 within subfamilies and 3 of the outgroup families (26 in
-Cactaceae and 8 in the outgroup). The data decide the other 1171 of the
-1205 internal bipartitions of the reference maximum-likelihood tree: the
-relationships among Anacampserotaceae, Cactaceae and Portulacaceae,
-which the scaffold leaves as a trichotomy; the base of core Cactoideae,
-a polytomy of *Frailea*, *Calymmanthium*, *Copiapoa* and core Cactoideae
-I plus II; and every relationship within the collapsed groups. The
-topology is written in the code of the function (`R/inference.R`, step 7
-of
+Cactaceae and 8 in the outgroup).
+
+The data decide the other 1171 of the 1205 internal bipartitions of the
+reference maximum-likelihood tree: the relationships among
+Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold
+leaves as a trichotomy; the base of core Cactoideae, a polytomy of
+*Frailea*, *Calymmanthium*, *Copiapoa* and core Cactoideae I plus II;
+and every relationship within the collapsed groups. The topology is
+written in the code of the function (`R/inference.R`, step 7 of
 [`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)),
 and `cactus_constraints.csv` only assigns each species to one of 21
 groups in its `Clade` column. The relationships among groups follow
@@ -237,9 +243,10 @@ Guerrero *et al*. (2019), Zuntini *et al*. (2024) and de Vos *et al*.
 (2025). Published analyses contest two of them: the relationships among
 the three tribes of Opuntioideae, where the constraint follows
 transcriptome trees and plastome trees place Opuntieae sister to the
-other two tribes (Majure *et al*., 2019, 2023), and core Cactoideae II,
-which conflicts with Amaral *et al*. (2022) and is weakly supported in
-Zuntini *et al*. (2024).
+other two tribes (Majure *et al*., 2019, 2023), and the internal
+arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae
+plus BCT), which conflicts with Amaral *et al*. (2022) and is weakly
+supported in Zuntini *et al*. (2024).
 
 In the reference run, the constrained tree differs slightly from the
 reference trees in Stage 4 at shared terminals. Of the eleven
@@ -452,7 +459,7 @@ rf_dist <- calculate_rf_distances(
 )
 ```
 
-### Module 9: Bootstrap Support
+### Module 9: bootstrap support
 
 Bootstrap analysis measures how consistently each clade of the
 maximum-likelihood tree is recovered when the alignment is resampled.
@@ -494,16 +501,17 @@ support of 100. That value reproduces the constraint and does not
 measure support from the data. These nodes are reported as constrained
 in publication tables.
 
-The weak support of the backbone is a lack of signal, not a finding
-about the history of the clades. Outside the 34 constrained nodes,
+Outside the 34 constrained nodes the backbone is weakly supported:
 clades of 51 to 200 terminals have a median FBP of 8; the supermatrix is
 76.9% gaps, and 214 of the 1208 terminals are represented by a single
 locus, whose parent nodes have a median FBP of 49.5, against 58 for
-terminals with two loci or more. These nodes are soft polytomies: the
-data do not resolve them, and they do not show a simultaneous divergence
-of lineages (a hard polytomy), which only more loci could test.
+terminals with two loci or more. These nodes are soft polytomies. With
+so much missing data the supermatrix cannot tell short internodes from
+rapid diversification, which de Vos *et al*. (2025) infer at the base of
+Cactaceae, Opuntioideae, Cactoideae s.s. and Cereeae, from a plain lack
+of informative sites; only more loci could test a hard polytomy.
 
-#### Temporal Bootstrap Replicates for Divergence Time Estimation
+#### Temporal bootstrap replicates for divergence time estimation
 
 Following Maurin (2020), a second set of bootstrap replicates is
 generated for dating, to measure the uncertainty in branch lengths.
@@ -635,7 +643,7 @@ converge_log <- check_bs_convergence(
 print(converge_log)
 
 # -------------------------------------------------------------
-# Map Bootstrap Supports onto Best Tree (FBP Primary, TBE Secondary)
+# Map Bootstrap supports onto Best Tree (FBP Primary, TBE Secondary)
 # -------------------------------------------------------------
 cat("\nMapping bootstrap supports onto the best tree...\n")
 
@@ -707,7 +715,7 @@ if (run_local_temporal_bs) {
 }
 ```
 
-### Module 10: Estimating Divergence Times via Penalized Likelihood
+### Module 10: estimating divergence times via penalized likelihood
 
 Divergence times are estimated by penalized likelihood in `treePL`
 (Sanderson, 2002; Smith & O’Meara, 2012), which allows rates to vary
@@ -736,9 +744,10 @@ Cacteae from Hernández-Hernández *et al*. (2014) are kept in
 `calibrations_bounds.csv` with `used_in_analysis = FALSE`, as references
 against which the estimated ages can be read.
 
-Cactaceae lack a macrofossil record suitable for calibrating internal
-nodes. The scale of the chronogram is therefore set by one secondary
-calibration with a fixed age (`min` equal to `max`) on one node:
+No fossil of Cactaceae can be placed on an internal node with confidence
+(Ramírez-Arriaga *et al*., 2026). The scale of the chronogram is
+therefore set by one secondary calibration with a fixed age (`min` equal
+to `max`) on one node:
 
 - `ACP_root`: the crown of the clade of Anacampserotaceae, Portulacaceae
   and Cactaceae. `calibrations_bounds.csv` holds three calibration
@@ -766,15 +775,14 @@ The three calibration schemes of `ACP_root` are:
 Scheme 1 is the main scheme. The tree of Zuntini *et al*. (2024)
 resolves Cactaceae as sister to Anacampserotaceae plus Portulacaceae, as
 this tree does, while Ramírez-Barahona *et al*. (2020) place Cactaceae
-sister to Anacampserotaceae. Of six published crown ages that come from
-none of the three sources (the crowns of Cactaceae, of Cactoideae
-without *Blossfeldia* (Cacteae plus core Cactoideae), of Cacteae and of
-Opuntioideae of Hernández-Hernández *et al*., 2014, and, of Wu *et al*.,
-2026, the most recent common ancestor of Cactaceae and Portulacaceae in
-a sampling without Anacampserotaceae, and the root), scheme 1 places
-five inside their intervals, and five of its six ages are 1.2 to 1.4
-times the point estimates; scheme 2 places all six, and scheme 3 all
-six.
+sister to Anacampserotaceae. Six published crown ages come from none of
+the three sources: four of Hernández-Hernández *et al*. (2014), the
+crowns of Cactaceae, Cactoideae without *Blossfeldia* (Cacteae plus core
+Cactoideae), Cacteae and Opuntioideae, and two of Wu *et al*. (2026),
+the most recent common ancestor of Cactaceae and Portulacaceae in a
+sampling without Anacampserotaceae, and the root. Scheme 1 places five
+of them inside their intervals, and five of its six ages are 1.2 to 1.4
+times the point estimates. Schemes 2 and 3 place all six.
 
 Each scheme fixes one age, and every age of its chronogram is
 conditional on that age, so the chronogram does not carry the
@@ -835,7 +843,7 @@ read it. A notification that cannot be sent is reported and does not
 fail the run. See
 [`?send_run_notification`](https://beeamerino.github.io/PhyloCactus/reference/send_run_notification.md).
 
-#### Summarizing Dated Temporal Bootstrap Replicates
+#### Summarizing dated temporal bootstrap replicates
 
 The dated replicates are summarized with `TreeAnnotator`, the summary
 program of BEAST 2.7 (Bouckaert *et al*., 2019; Heled & Bouckaert,
@@ -878,7 +886,7 @@ intervals, not posterior intervals):
 | Cacteae crown | 16.57 (14.85 to 18.76) | 13.28 (11.45 to 14.83) | 12.06 (10.58 to 14.01) |
 | Opuntioideae crown | 12.88 (11.44 to 14.88) | 10.30 (8.72 to 11.69) | 9.28 (8.07 to 10.98) |
 
-#### Selecting the Rate-Smoothing Parameter
+#### Selecting the rate-smoothing parameter
 
 In penalized likelihood dating, the rate-smoothing parameter
 ($`\lambda`$) governs the roughness penalty that balances adherence to
@@ -912,11 +920,11 @@ classifies and reports:
     The lowest $`\chi^2`$ is one of several equivalent values, and node
     ages have to be reported across the plateau.
 
-Some random subsamples fit badly at the intermediate smoothing values,
-from 0.1 to about $`10^{-7}`$, and normally at the lowest, so that the
-sum over every subsample is lowest at the smallest values. In the
-reference run (scheme 1) the fourth of the ten subsamples added 18 to 31
-times the median increment of the subsamples at $`10^{-2}`$ to
+Some random subsamples fit badly at intermediate smoothing values (0.1
+to about $`10^{-7}`$) but normally at the lowest values, so the
+chi-square summed over all subsamples is lowest at the smallest values.
+In the reference run (scheme 1) the fourth of the ten subsamples added
+18 to 31 times the median increment of the subsamples at $`10^{-2}`$ to
 $`10^{-7}`$.
 [`run_treePL_cv()`](https://beeamerino.github.io/PhyloCactus/reference/run_treePL_cv.md)
 therefore leaves out of the selection a subsample that fails, or adds
@@ -1054,7 +1062,11 @@ cat("\nRunning automated `treePL` wrapper script over maximum-likelihood tree an
 # that a plateau can be distinguished from a search that stopped at the edge of the grid.
 #
 # The seed fixes every stochastic step of the dating. 79992967 is the seed of the reference run:
-# keep it to reproduce the published chronogram, or change it for an independent run.
+# keep it to reproduce the published chronogram, or change it for an independent run. The published
+# chronogram was dated with 0.5.3, whose ten priming repeats all ran with that one seed; the same
+# priming is n_prime = 1, which runs the first repeat at the seed of the run. With the default
+# n_prime = 10 the lowest of ten seeds is kept, which can select other priming parameters, and
+# whether the ages then change has not been measured.
 #
 # num_bs = 100 dates 100 of the 500 temporal bootstrap replicates, drawn at random with the seed;
 # num_bs = NULL dates all of them.
@@ -1142,8 +1154,8 @@ and the dated chronogram with confidence intervals for node ages.
 Tutorial 3 adds IUCN Red List assessments and produces the tree,
 chronogram and conservation figures.
 
-[Continue to Tutorial 3: Visualization and Metadata
-Integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html)
+[Continue to Tutorial 3: Visualization and metadata
+integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html)
 
 ## References
 
@@ -1215,6 +1227,10 @@ Integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus
 - Pattengale *et al*., 2010. How many bootstrap replicates are
   necessary?. *Journal of Computational Biology*, 17(3), 337–354.
   <https://doi.org/10.1089/cmb.2009.0179>
+- Ramírez-Arriaga *et al*., 2026. Cactaceae fossil pollen grains
+  recovered from 15.6-Ma evaporites in south-central Mexico. *Review of
+  Palaeobotany and Palynology*, 344, 105463.
+  <https://doi.org/10.1016/j.revpalbo.2025.105463>
 - Ramírez-Barahona *et al*., 2020. The delayed and geographically
   heterogeneous diversification of flowering plant families. *Nature
   Ecology & Evolution*, 4(9), 1232–1238.

@@ -108,6 +108,10 @@ long record, with what was done to it, is written to
 `TABLE_LONG_RECORDS_CUT_OUTGROUP.csv` in `out_dir`, and the log gives
 the counts.
 
+Records are named `Genus_species|accession`, and one record per species
+and marker is kept by the rule given in
+[`assemble_ingroup_phylotar()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_ingroup_phylotar.md).
+
 ## References
 
 Bennett, D. J., Hettling, H., Silvestro, D., Zizka, A., Bacon, C. D.,

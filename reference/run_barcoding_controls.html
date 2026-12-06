@@ -11,7 +11,7 @@ the method to be interpretable."><meta property="og:image" content="https://beea
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,7 +28,7 @@ the method to be interpretable."><meta property="og:image" content="https://beea
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -153,8 +153,16 @@ by the function and are not optional.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Label permutation ("CN1").</strong> The whole procedure is repeated with the species labels permuted inside
-the training set. The accuracy must fall to the base rate; if it does not, there is leakage.
-Written as one row per permutation plus its verdict.</p>
+the training set, and the accuracy must fall to the base rate (the share of the most frequent class).
+It checks that the classifier reaches the label of a query only through the labels of its training
+set. It is not a test of leakage: a query whose own record were in its training set would meet that
+record under a permuted label too, and the permuted accuracy would stay at chance. Leakage of
+accessions between training and evaluation is excluded by the check that <code><a href="build_barcoding_folds.html">build_barcoding_folds()</a></code>
+applies to every fold, which stops when a training set shares an accession with its evaluation set
+or, in scheme G, holds the species left out. The column <code>leakage</code> of the verdict table records whether
+the mean permuted accuracy is above the base rate plus three standard deviations, a lenient threshold,
+since the chance accuracy of a nearest neighbour under permutation is near the sum of the squared
+shares of the classes. Written as one row per permutation plus its verdict.</p>
 <p><strong>Outgroup queries ("CN2"), alien to the clade.</strong> Sequences of the outgroup, which are not in the library, are
 passed as queries. The table publishes how many outgroup <strong>species</strong> each locus had, and how many
 sequences, zeros included. The size of the control is the species count: GenBank holds population

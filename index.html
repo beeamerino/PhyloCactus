@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@
     <li><a class="dropdown-item" href="articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul>
 </li>
@@ -77,7 +77,7 @@
 <p>Multilocus sequence datasets assembled from public repositories such as GenBank inherit the heterogeneity of decades of deposition: inconsistent locus annotations, duplicated accessions, records without vouchers, orthographic variants and nomenclatural synonyms. Converting these records into a phylogenetic matrix requires taxonomic curation and quality control of each alignment.</p>
 <p>The difficulty increases in plant lineages that diversified recently and rapidly. Low plastid divergence leaves few informative sites per locus. Incomplete lineage sorting (ILS) and reticulate evolution make the histories of loci differ from each other and from the species tree, a discordance that a concatenated analysis does not model. Errors of orthology assessment have other sources: paralogous copies, and homeologous copies left by hybridization or polyploidy, as in the nuclear ribosomal ITS region. Both kinds of problem can bias the inferred topology.</p>
 <p><strong>Cactaceae</strong> combine these properties. The family is one of the largest succulent radiations of the Neotropics (Arakaki <em>et al</em>., 2011; Hernández-Hernández <em>et al</em>., 2014; Guerrero <em>et al</em>., 2019), and its GenBank record is irregular in taxonomic and locus coverage.</p>
-<p><code>PhyloCactus</code> is an R package that implements this assembly and analysis as a reproducible workflow. It links established software in stages: orthology-based sequence retrieval (<code>phylotaR</code>), multiple sequence alignment (<code>MAFFT</code>), alignment masking (<code>DECIPHER</code>), a saturation screen, substitution model selection (<code>ModelTest-NG</code>), constrained maximum-likelihood inference (<code>RAxML-NG</code>), Felsenstein bootstrap proportions (FBP), penalized likelihood dating (<code>treePL</code>), retrieval of IUCN Red List assessments (<code>rredlist</code>), and comparison with published phylogenies.</p>
+<p><code>PhyloCactus</code> is an R package that implements this assembly and analysis as a reproducible workflow. It links established software in stages: orthology-based sequence retrieval (<code>phylotaR</code>; Bennett <em>et al</em>., 2018), multiple sequence alignment (<code>MAFFT</code>), alignment masking (<code>DECIPHER</code>; Wright, 2024), a saturation screen, substitution model selection (<code>ModelTest-NG</code>), constrained maximum-likelihood inference (<code>RAxML-NG</code>), Felsenstein bootstrap proportions (FBP), penalized likelihood dating (<code>treePL</code>), retrieval of IUCN Red List assessments (<code>rredlist</code>), and comparison with published phylogenies.</p>
 <p><code>PhyloCactus</code> can also identify samples of cacti by DNA barcoding: from the same mining it builds a reference library of Sanger marker records, validates it, and identifies a sample (sequences, an assembly or Illumina reads) against it, locus by locus.</p>
 </div>
 <div class="section level2">
@@ -88,18 +88,19 @@
 <img src="reference/figures/Fig1_PhyloCactus_Workflow.png" alt="PhyloCactus Workflow Architecture"><div class="figcaption">PhyloCactus Workflow Architecture</div>
 </div>
 <ol style="list-style-type: decimal">
-<li><p><strong>Stage 1: Data Assembly and Preparation (Modules 1 to 6)</strong><br>
+<li><p><strong>Stage 1: Data assembly and preparation (Modules 1 to 6)</strong><br>
 Retrieves orthologous sequence clusters from GenBank by similarity-based clustering with <code>phylotaR</code>, which reduces the dependence on locus annotations. Aligns each locus with <code>MAFFT</code> and masks unreliable alignment columns with <code>DECIPHER</code>. Checks species names against the Caryophyllales.org checklist (Korotkova <em>et al</em>., 2021) by matching them to accepted names only. Finally, realigns ingroup (Cactaceae) and outgroup (<em>Portulaca</em>, <em>Anacampseros</em>, <em>Talinopsis</em>, <em>Grahamia</em>, <em>Talinum</em>, <em>Talinella</em>) sequences jointly, and concatenates the loci into a partitioned supermatrix.</p></li>
 <li><p><strong>Stage 2: Phylogenetic Inference and Dating (Modules 7 to 10)</strong><br>
 Selects a substitution model for each partition with <code>ModelTest-NG</code> under the corrected Akaike information criterion (AICc). Infers the maximum-likelihood tree with <code>RAxML-NG</code> under a topological constraint (<code>cactus_constraints.csv</code>) that fixes 34 of the 1205 internal bipartitions of the reference tree. The constraint is described in the paragraph after this list. Node support is estimated with Felsenstein bootstrap proportions (FBP), with the transfer bootstrap expectation (TBE) as a secondary measure. Divergence times are estimated by penalized likelihood in <code>treePL</code> with one secondary calibration, a fixed age on the crown of the ACP clade (<code>calibrations_bounds.csv</code>), and their confidence intervals from temporal bootstrap replicates.</p></li>
-<li><p><strong>Stage 3: Visualization and Metadata Integration (Modules 11 and 12)</strong><br>
+<li><p><strong>Stage 3: Visualization and metadata integration (Modules 11 and 12)</strong><br>
 Adds species-level IUCN Red List assessments retrieved with <code>rredlist</code> and produces the tree, chronogram and conservation figures with <code>ggplot2</code> and <code>ggtree</code>. Tutorial 3 draws every node with its FBP; <code><a href="reference/integrate_publication_tree.html">integrate_publication_tree()</a></code> collapses internal nodes with FBP &lt; 70 (<code>collapse_cutoff = 0.70</code>) into soft polytomies for data visualization.</p></li>
 <li><p><strong>Stage 4: Validation (Module 13)</strong><br>
 Compares the focal tree with published phylogenies (Amaral <em>et al</em>., 2022; Thompson <em>et al</em>., 2024; Zuntini <em>et al</em>., 2024; de Vos <em>et al</em>., 2025; Carruthers <em>et al</em>., 2026) by Robinson-Foulds and information-theoretic distances and by multidimensional scaling (MDS) of tree space (<code><a href="reference/validate_phylogenies.html">validate_phylogenies()</a></code>).</p></li>
 <li><p><strong>Stage 5: Molecular identification (Module 14)</strong><br>
 Builds a reference library of 15 loci from the same phylotaR mining retrieved in Stage 1, validates it with folds that ask for the species or, with the species left out, for the genus, with negative controls, and identifies a sample locus by locus with <code>IdTaxa</code> (Murali <em>et al</em>., 2018) in three states: species, genus or no answer. Each identification writes an HTML report (Tutorial 6 identifies samples of each kind of input).</p></li>
 </ol>
-<p>The constraint tree written by <code><a href="reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code> fixes four kinds of relationship. The first is the monophyly of the groups whose terminals the scaffold collapses into one polytomy each: 14 in Cactaceae (<em>Leuenbergeria</em>, <em>Pereskia</em>, Cylindropuntieae, Tephrocacteae, Opuntieae, <em>Maihuenia</em>, Cacteae, <em>Frailea</em>, <em>Calymmanthium</em>, <em>Copiapoa</em>, core Cactoideae I, Rhipsalideae, Notocacteae and BCT) and five genera of the outgroup (<em>Portulaca</em>, <em>Grahamia</em>, <em>Anacampseros</em>, <em>Talinum</em> and <em>Talinella</em>); <em>Blossfeldia</em> and <em>Talinopsis</em> are single terminals and add no bipartition. The second is the backbone of Cactaceae: the monophyly of the family, the order <em>Leuenbergeria</em>, <em>Pereskia</em>, Opuntioideae, <em>Maihuenia</em>, Cactoideae, in which each lineage is sister to all those after it, and <em>Blossfeldia</em> as sister to the rest of Cactoideae. The third is the arrangement within the two large subfamilies, (Cylindropuntieae, (Tephrocacteae, Opuntieae)) in Opuntioideae and, in Cactoideae without <em>Blossfeldia</em>, Cacteae sister to core Cactoideae, core Cactoideae I sister to core Cactoideae II, and (Rhipsalideae, (Notocacteae, BCT)) within core Cactoideae II. The fourth is the outgroup families: the monophyly of Anacampserotaceae with the order (<em>Talinopsis</em>, (<em>Grahamia</em>, <em>Anacampseros</em>)), and the monophyly of Talinaceae (<em>Talinum</em> and <em>Talinella</em>), the bipartition that separates Talinaceae from the clade of Anacampserotaceae, Cactaceae and Portulacaceae (ACP). In the reference run these are 34 bipartitions, 19 of groups, 6 of the backbone, 6 within subfamilies and 3 of the outgroup families (26 in Cactaceae and 8 in the outgroup). The data decide the other 1171 of the 1205 internal bipartitions of the reference maximum-likelihood tree: the relationships among Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold leaves as a trichotomy; the base of core Cactoideae, a polytomy of <em>Frailea</em>, <em>Calymmanthium</em>, <em>Copiapoa</em> and core Cactoideae I plus II; and every relationship within the collapsed groups. The topology is written in the code of the function (<code>R/inference.R</code>, step 7 of <code><a href="reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code>), and <code>cactus_constraints.csv</code> only assigns each species to one of 21 groups in its <code>Clade</code> column. The relationships among groups follow published phylogenies, principally Hernández-Hernández <em>et al</em>. (2014), Guerrero <em>et al</em>. (2019), Zuntini <em>et al</em>. (2024) and de Vos <em>et al</em>. (2025). Published analyses contest two of them: the relationships among the three tribes of Opuntioideae, where the constraint follows transcriptome trees and plastome trees place Opuntieae sister to the other two tribes (Majure <em>et al</em>., 2019, 2023), and core Cactoideae II, which conflicts with Amaral <em>et al</em>. (2022) and is weakly supported in Zuntini <em>et al</em>. (2024).</p>
+<p>The constraint tree written by <code><a href="reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code> fixes four kinds of relationship. The first is the monophyly of the groups whose terminals the scaffold collapses into one polytomy each: 14 in Cactaceae (<em>Leuenbergeria</em>, <em>Pereskia</em>, Cylindropuntieae, Tephrocacteae, Opuntieae, <em>Maihuenia</em>, Cacteae, <em>Frailea</em>, <em>Calymmanthium</em>, <em>Copiapoa</em>, core Cactoideae I, Rhipsalideae, Notocacteae and BCT) and five genera of the outgroup (<em>Portulaca</em>, <em>Grahamia</em>, <em>Anacampseros</em>, <em>Talinum</em> and <em>Talinella</em>); <em>Blossfeldia</em> and <em>Talinopsis</em> are single terminals and add no bipartition. The second is the backbone of Cactaceae: the monophyly of the family, the order <em>Leuenbergeria</em>, <em>Pereskia</em>, Opuntioideae, <em>Maihuenia</em>, Cactoideae, in which each lineage is sister to all those after it, and <em>Blossfeldia</em> as sister to the rest of Cactoideae. The third is the arrangement within the two large subfamilies, (Cylindropuntieae, (Tephrocacteae, Opuntieae)) in Opuntioideae and, in Cactoideae without <em>Blossfeldia</em>, Cacteae sister to core Cactoideae, core Cactoideae I sister to core Cactoideae II, and (Rhipsalideae, (Notocacteae, BCT)) within core Cactoideae II. The fourth is the outgroup families: the monophyly of Anacampserotaceae with the order (<em>Talinopsis</em>, (<em>Grahamia</em>, <em>Anacampseros</em>)), and the monophyly of Talinaceae (<em>Talinum</em> and <em>Talinella</em>), the bipartition that separates Talinaceae from the clade of Anacampserotaceae, Cactaceae and Portulacaceae (ACP). In the reference run these are 34 bipartitions, 19 of groups, 6 of the backbone, 6 within subfamilies and 3 of the outgroup families (26 in Cactaceae and 8 in the outgroup).</p>
+<p>The data decide the other 1171 of the 1205 internal bipartitions of the reference maximum-likelihood tree: the relationships among Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold leaves as a trichotomy; the base of core Cactoideae, a polytomy of <em>Frailea</em>, <em>Calymmanthium</em>, <em>Copiapoa</em> and core Cactoideae I plus II; and every relationship within the collapsed groups. The topology is written in the code of the function (<code>R/inference.R</code>, step 7 of <code><a href="reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code>), and <code>cactus_constraints.csv</code> only assigns each species to one of 21 groups in its <code>Clade</code> column. The relationships among groups follow published phylogenies, principally Hernández-Hernández <em>et al</em>. (2014), Guerrero <em>et al</em>. (2019), Zuntini <em>et al</em>. (2024) and de Vos <em>et al</em>. (2025). Published analyses contest two of them: the relationships among the three tribes of Opuntioideae, where the constraint follows transcriptome trees and plastome trees place Opuntieae sister to the other two tribes (Majure <em>et al</em>., 2019, 2023), and the internal arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae plus BCT), which conflicts with Amaral <em>et al</em>. (2022) and is weakly supported in Zuntini <em>et al</em>. (2024).</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -117,7 +118,7 @@ Builds a reference library of 15 loci from the same phylotaR mining retrieved in
 <span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"PhyloCactus"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="r-dependencies">R Dependencies<a class="anchor" aria-label="anchor" href="#r-dependencies"></a>
+<h2 id="r-dependencies">R dependencies<a class="anchor" aria-label="anchor" href="#r-dependencies"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -155,7 +156,7 @@ Builds a reference library of 15 loci from the same phylotaR mining retrieved in
 <span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DECIPHER"</span>, <span class="st">"Biostrings"</span>, <span class="st">"ggtree"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="external-software">External Software<a class="anchor" aria-label="anchor" href="#external-software"></a>
+<h2 id="external-software">External software<a class="anchor" aria-label="anchor" href="#external-software"></a>
 </h2>
 <p>The following software must be installed and available on the system <code>PATH</code>, or declared in <code>~/.Renviron</code> (<code>usethis::edit_r_environ()</code>). The version column gives the version used by the reference run of October 2026; the package does not check which versions are installed.</p>
 <table class="table">
@@ -267,7 +268,7 @@ Builds a reference library of 15 loci from the same phylotaR mining retrieved in
 </table>
 </div>
 <div class="section level2">
-<h2 id="data-obtained-by-the-user">Data Obtained by the User<a class="anchor" aria-label="anchor" href="#data-obtained-by-the-user"></a>
+<h2 id="data-obtained-by-the-user">Data obtained by the user<a class="anchor" aria-label="anchor" href="#data-obtained-by-the-user"></a>
 </h2>
 <p>The checklist of Cactaceae of Caryophyllales.org is not distributed with the package. Request it from the team of Caryophyllales.org (<a href="https://caryophyllales.org" class="external-link uri">https://caryophyllales.org</a>) and set the path of the Excel workbook in <code>~/.Renviron</code> as <code>PHYLOCACTUS_CHECKLIST</code>. <code><a href="reference/phylocactus_checklist.html">phylocactus_checklist()</a></code> returns it to every module that reads the checklist.</p>
 <p>The IUCN Red List assessments of Tutorial 3 are retrieved with the user’s own token (<code>IUCN_REDLIST_KEY</code>), and the five published trees compared in Tutorial 4 are read from the folder in <code>PHYLOCACTUS_REFERENCE_TREES</code> (sources in Tutorial 4). The package distributes the IUCN Red List category of each species and counts by country, threat class and habitat class, not the assessments or their occurrences.</p>
@@ -286,7 +287,7 @@ Builds a reference library of 15 loci from the same phylotaR mining retrieved in
 </tr></thead>
 <tbody>
 <tr>
-<td align="left"><a href="https://beeamerino.github.io/PhyloCactus/articles/PhyloCactus.html"><strong>Get Started</strong></a></td>
+<td align="left"><a href="https://beeamerino.github.io/PhyloCactus/articles/PhyloCactus.html"><strong>Get started</strong></a></td>
 <td align="left">Package overview, design and dependency configuration</td>
 </tr>
 <tr>
@@ -335,6 +336,8 @@ Builds a reference library of 15 loci from the same phylotaR mining retrieved in
 </li>
 <li>Arakaki <em>et al</em>., 2011. Contemporaneous and recent radiations of the world’s major succulent plant lineages. <em>PNAS</em>, 108(20), 8379–8384. <a href="https://doi.org/10.1073/pnas.1100628108" class="external-link uri">https://doi.org/10.1073/pnas.1100628108</a>
 </li>
+<li>Bennett <em>et al</em>., 2018. phylotaR: an automated pipeline for retrieving orthologous DNA sequences from GenBank in R. <em>Life</em>, 8(2), 20. <a href="https://doi.org/10.3390/life8020020" class="external-link uri">https://doi.org/10.3390/life8020020</a>
+</li>
 <li>Bouckaert <em>et al</em>., 2019. BEAST 2.5: an advanced software platform for Bayesian evolutionary analysis. <em>PLoS Computational Biology</em>, 15(4), e1006650. <a href="https://doi.org/10.1371/journal.pcbi.1006650" class="external-link uri">https://doi.org/10.1371/journal.pcbi.1006650</a>
 </li>
 <li>Camacho <em>et al</em>., 2009. BLAST+: architecture and applications. <em>BMC Bioinformatics</em>, 10, 421. <a href="https://doi.org/10.1186/1471-2105-10-421" class="external-link uri">https://doi.org/10.1186/1471-2105-10-421</a>
@@ -372,6 +375,8 @@ Builds a reference library of 15 loci from the same phylotaR mining retrieved in
 <li>Thompson <em>et al</em>., 2024. Identifying the multiple drivers of cactus diversification. <em>Nature Communications</em>, 15(1), 7282. <a href="https://doi.org/10.1038/s41467-024-51666-2" class="external-link uri">https://doi.org/10.1038/s41467-024-51666-2</a>
 </li>
 <li>de Vos <em>et al</em>., 2025. Phylogenomics and classification of Cactaceae based on hundreds of nuclear genes. <em>Plant Systematics and Evolution</em>, 311(5), 28. <a href="https://doi.org/10.1007/s00606-025-01948-z" class="external-link uri">https://doi.org/10.1007/s00606-025-01948-z</a>
+</li>
+<li>Wright, 2024. Fast and flexible search for homologous biological sequences with DECIPHER v3. <em>The R Journal</em>, 16(2), 191–200. <a href="https://doi.org/10.32614/RJ-2024-022" class="external-link uri">https://doi.org/10.32614/RJ-2024-022</a>
 </li>
 <li>Zhang <em>et al</em>., 2018. ASTRAL-III: polynomial time species tree reconstruction from partially resolved gene trees. <em>BMC Bioinformatics</em>, 19(Suppl 6), 153. <a href="https://doi.org/10.1186/s12859-018-2129-y" class="external-link uri">https://doi.org/10.1186/s12859-018-2129-y</a>
 </li>

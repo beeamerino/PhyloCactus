@@ -123,21 +123,44 @@ integrate_and_clean_markers(
 A data frame with the marker summary, with separate ingroup and joint
 metrics.
 
+## Accessions
+
+Module 1 writes each record as `Genus_species|accession` (from 0.5.6),
+and each record is joined to its own row of `metadata_in_file` or
+`metadata_out_file` on that accession and the marker. The accession
+reported in `TABLE_species_marker_sid_matrix.csv`,
+`TABLE_duplicate_resolution_species_marker.csv` (`sid_selected`) and,
+through the column `exported` of
+`TABLE_sequence_registry_with_acceptance.csv`, in the tables of
+[`run_concatenation_pipeline()`](https://beeamerino.github.io/PhyloCactus/reference/run_concatenation_pipeline.md)
+is the accession of the record written to the cleaned FASTA files. Those
+files keep the species alone as header, as before 0.5.6, so that the
+later stages and the terminal labels do not change.
+`TABLE_duplicate_resolution_species_marker.csv` lists the species and
+markers with more than one GenBank accession in the metadata
+(`n_accessions`, of which Module 1 kept one; `sid_candidates`) or more
+than one FASTA record at this stage (`n_fasta_records`). A header
+without an accession (FASTA files written before 0.5.6) is joined on
+species and marker, as up to 0.5.5, and a warning says that the
+accession reported for such a record is not tied to its sequence when
+the species has more than one accession of the marker.
+
 ## Alias collisions
 
 `marker_aliases` can point two source files at the same `marker_key`.
 When both carry a record for the same species, that species appears
-twice under one FASTA header in the exported marker, and the downstream
-matrix assembly resolves the duplication by file order, silently and in
-favor of whichever record sorts first, which is not necessarily the more
-informative one. The duplicates are therefore resolved here by an
-explicit rule: the record with the greatest number of non-gap sites is
-retained, ties are broken on the source file name so that the outcome
-does not depend on the order in which the directory was listed, every
-competing record is written to
+twice in the exported marker (up to 0.5.5 under one FASTA header), and
+the downstream matrix assembly resolves the duplication by file order,
+silently and in favor of whichever record sorts first, which is not
+necessarily the more informative one. The duplicates are therefore
+resolved here by an explicit rule: the record with the greatest number
+of non-gap sites is retained, ties are broken on the source file name so
+that the outcome does not depend on the order in which the directory was
+listed, every competing record is written to
 `tables/TABLE_alias_collisions_resolved.csv` with its source file, its
 length and whether it was retained, and a warning names the affected
-headers.
+species. The records are compared on the species part of the header,
+before `|`.
 
 ## References
 

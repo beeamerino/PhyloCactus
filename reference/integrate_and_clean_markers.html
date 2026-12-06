@@ -15,7 +15,7 @@ GC content, and missingness) for the focal ingroup radiation to avoid outgroup-d
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,7 @@ GC content, and missingness) for the focal ingroup radiation to avoid outgroup-d
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -134,18 +134,36 @@ GC content, and missingness) for the focal ingroup radiation to avoid outgroup-d
     <p>A data frame with the marker summary, with separate ingroup and joint metrics.</p>
     </div>
     <div class="section level2">
+    <h2 id="accessions">Accessions<a class="anchor" aria-label="anchor" href="#accessions"></a></h2>
+
+
+<p>Module 1 writes each record as <code>Genus_species|accession</code> (from 0.5.6), and each record is joined to
+its own row of <code>metadata_in_file</code> or <code>metadata_out_file</code> on that accession and the marker. The
+accession reported in <code>TABLE_species_marker_sid_matrix.csv</code>, <code>TABLE_duplicate_resolution_species_marker.csv</code>
+(<code>sid_selected</code>) and, through the column <code>exported</code> of <code>TABLE_sequence_registry_with_acceptance.csv</code>,
+in the tables of <code><a href="run_concatenation_pipeline.html">run_concatenation_pipeline()</a></code> is the accession of the record written to the cleaned
+FASTA files. Those files keep the species alone as header, as before 0.5.6, so that the later stages
+and the terminal labels do not change. <code>TABLE_duplicate_resolution_species_marker.csv</code> lists the
+species and markers with more than one GenBank accession in the metadata (<code>n_accessions</code>, of which
+Module 1 kept one; <code>sid_candidates</code>) or more than one FASTA record at this stage (<code>n_fasta_records</code>).
+A header without an accession (FASTA files written before 0.5.6) is joined on species and marker, as
+up to 0.5.5, and a warning says that the accession reported for such a record is not tied to its
+sequence when the species has more than one accession of the marker.</p>
+    </div>
+    <div class="section level2">
     <h2 id="alias-collisions">Alias collisions<a class="anchor" aria-label="anchor" href="#alias-collisions"></a></h2>
 
 
 <p><code>marker_aliases</code> can point two source files at the same <code>marker_key</code>. When both carry a record for
-the same species, that species appears twice under one FASTA header in the exported marker, and the
+the same species, that species appears twice in the exported marker (up to 0.5.5 under one FASTA header), and the
 downstream matrix assembly resolves the duplication by file order, silently and in favor of
 whichever record sorts first, which is not necessarily the more informative one. The duplicates are
 therefore resolved here by an explicit rule: the record with the
 greatest number of non-gap sites is retained, ties are broken on the source file name so that the
 outcome does not depend on the order in which the directory was listed, every competing record is
 written to <code>tables/TABLE_alias_collisions_resolved.csv</code> with its source file, its length and
-whether it was retained, and a warning names the affected headers.</p>
+whether it was retained, and a warning names the affected species. The records are compared on
+the species part of the header, before <code>|</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

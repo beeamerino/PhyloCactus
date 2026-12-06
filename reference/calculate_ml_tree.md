@@ -49,15 +49,19 @@ calculate_ml_tree(
 - outgroup:
 
   Character vector of terminals passed to `RAxML-NG --outgroup`, or
-  `NULL` (default); multiple terminals are joined with commas.
-  `RAxML-NG` writes an unrooted topology with these terminals placed
-  first, so this argument orders the output and does not root the tree:
-  the root is imposed downstream by
+  `NULL` (default); multiple terminals are joined with commas. With
+  `--outgroup`, `RAxML-NG` writes its trees rooted on the stem of these
+  terminals, with the root at the midpoint of that stem: the best tree,
+  the bootstrap replicates and the 500 temporal replicates of the
+  reference run were written so (`RAxML-NG` 1.2.2, eight Talinaceae
+  terminals against 1200). The root is a choice and not an estimate,
+  since under time-reversible substitution models every rooting of a
+  topology has the same likelihood.
   [`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
-  via `ape::root(..., resolve.root = TRUE)`. Declaring the same set at
-  every stage keeps the output ordering consistent across the
-  maximum-likelihood search, the bootstrap replicates and the temporal
-  bootstraps. Derive it with
+  dates a rooted tree with its own root and applies its own `outgroup`
+  only to trees that arrive unrooted. Declaring the same set at every
+  stage roots the maximum-likelihood search, the bootstrap replicates
+  and the temporal bootstraps on the same edge. Derive it with
   [`resolve_rooting_outgroup()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_rooting_outgroup.md);
   do not name a terminal by hand.
 

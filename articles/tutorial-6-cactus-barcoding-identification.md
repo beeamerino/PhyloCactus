@@ -1,4 +1,4 @@
-# Tutorial 6: Identifying a Sample
+# Tutorial 6: Identifying a sample
 
 ## Abstract
 
@@ -48,15 +48,16 @@ file.edit(system.file("scripts", "tutorial-6-cactus-barcoding-identification.R",
 Every locus of the library is looked for in the sample and answered on
 its own, in one of three states:
 
-- **State 1, species.** `IdTaxa` names a species and its species
-  confidence reaches the species threshold of the locus (set in step 9
-  of Tutorial 5 from the validation queries whose species was absent
-  from the library).
+- **State 1, species.** `IdTaxa` (Murali *et al*., 2018) names a species
+  and its species confidence reaches the species threshold of the locus
+  (set in step 9 of Tutorial 5 from the validation queries whose species
+  was absent from the library).
 - **State 2, genus.** The genus confidence reaches 60. A species reached
   under the species threshold is kept as an alternative, never assigned,
   with reason `below_species_threshold`. `rbcL` answers at genus rank
   only in this version (reason `genus_only_locus`, argument
-  `genus_only_loci`): on the library of this version its species answers
+  `genus_only_loci`): in the identification of public records (Tutorial
+  6: single records, sets of records and plastomes) its species answers
   were right in 11 of 34.
 - **State 3, no answer**, with its reason: `no_overlap` (the locus is
   not in the sample), `short_overlap`, or `low_confidence`.
@@ -314,8 +315,8 @@ leakage rule per specimen cannot be applied to it (its report says so).
 
 ### Example 8. A genome assembly
 
-`GCA_024363205.1`, *Cereus fernambucensis* (NCBI Assembly, about 0.9
-Gb). The loci of the library are mapped onto the assembly with
+`GCA_024363205.1`, *Cereus fernambucensis* (NCBI Assembly, about 0.9 Gbp
+of sequence). The loci of the library are mapped onto the assembly with
 `minimap2` and cut with `samtools`.
 
 ``` r
@@ -340,18 +341,19 @@ rank (solid bar), coloured by state (dark blue, species; light blue,
 genus; grey, no answer), with the threshold as a dashed line. Below, the
 species of the named genus in the library and their sequences per locus.
 
-*Cereus* at genus rank from `pepC_like` (its best species at 61.5, under
-the species threshold of 78.8) and `phyC`. 12 other loci give no answer.
-`rpl32-trnL` hits two scaffolds with a low mapping quality, which the
-package reports. The best hit is kept. [Full
+*Cereus* at genus rank from `pepC_like` (its best species, *C.
+fernambucensis*, at 60.1, under the species threshold of 78.8) and
+`phyC`. 12 other loci give no answer. `rpl32-trnL` hits two scaffolds
+with a low mapping quality, which the package reports. The best hit is
+kept. [Full
 report](https://beeamerino.github.io/PhyloCactus/reports/GCA_024363205.1.html).
 
 ### Example 9. Paired Illumina reads
 
 `SRR26398994`, a genome skim of *Opuntia comonduensis* (ENA, about 0.56
-GB). The plastome and the nuclear ribosomal DNA are assembled with
-`fastp` and `GetOrganelle`, then identified locus by locus. The species
-is not in the library.
+GB of compressed reads). The plastome and the nuclear ribosomal DNA are
+assembled with `fastp` and `GetOrganelle`, then identified locus by
+locus. The species is not in the library.
 
 ``` r
 
@@ -405,7 +407,14 @@ every case, and most loci found give no answer.
 The rates below were measured with the library of this version, built
 from GenBank alone on 2026-10-13, with the species thresholds of step 9
 and `rbcL` at genus rank only. They belong to this library: as GenBank
-enriches it, they are measured again and are expected to change.
+enriches it, they are measured again and are expected to change. The
+first row of the first table below and the second table are written by
+the optional script `analysis-identification-rates.R`
+(`system.file("scripts", "analysis-identification-rates.R", package = "PhyloCactus")`),
+which reads the library of Tutorial 5 and writes
+`11_barcoding/12_identification_rates/`. The other rows, and the records
+left out of the mining below, come from measurements that the package
+does not distribute.
 
 The estimate to expect for a new sample comes from records that did not
 set the rules. Of 94 Sanger records from outside the library (named at
@@ -420,13 +429,15 @@ not at all, and 1 at a wrong species (example 4).
 The table below measures the library against its own records. The
 species thresholds of step 9 (the 0.95 quantile of the species
 confidence over the folds of this library) and the rule that `rbcL`
-answers at genus rank only (decided on these same queries, where 11 of
-34 of its species answers were right) were set on the library they are
-evaluated on, and the records of that library are the queries of the
-first row, so that row favours them. Read per answer and not per query,
-59 of the 207 species answers of the first row are wrong (28.5 %), at
-the mix of this measurement (2304 queries of species present, 2507 of
-species absent); the share changes with that mix.
+answers at genus rank only (decided on the identification of single
+records, sets of records and plastomes, where 11 of 34 of its species
+answers were right; 11 of 27 among the single records of the first row)
+were set on the library they are evaluated on, and the records of that
+library are the queries of the first row, so that row favours them. Read
+per answer and not per query, 59 of the 207 species answers of the first
+row are wrong (28.5 %), at the mix of this measurement (2304 queries of
+species present, 2507 of species absent); the share changes with that
+mix.
 
 Outcomes, in the order species correct / genus correct / no answer /
 conflict / wrong species / wrong genus (number of queries). A species is
@@ -494,8 +505,8 @@ is not, 59 of 207 at the mix of this measurement.
   online species-level taxonomic backbone for the family. *Willdenowia*,
   51(2), 251–270. <https://doi.org/10.3372/wi.51.51208>
 - Murali *et al*., 2018. IDTAXA: a novel approach for accurate taxonomic
-  classification of microbiome sequences. *Microbiome*, 6.
+  classification of microbiome sequences. *Microbiome*, 6, 140.
   <https://doi.org/10.1186/s40168-018-0521-5>
 
-[Continue to Tutorial 7: Core Pipeline Functions and Methodological
-Dictionary](https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html)
+[Continue to Tutorial 7: Core pipeline functions and methodological
+dictionary](https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html)

@@ -13,7 +13,7 @@ not lost to gene-name synonyms or mislabeled records."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,7 +30,7 @@ not lost to gene-name synonyms or mislabeled records."><meta property="og:image"
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -145,6 +145,14 @@ before one record per species is kept, so that the records of a partition span t
 A long record that does not overlap that extent is left out, and a marker with no record of 2000
 bases or fewer gets no FASTA file. Every long record, with what was done to it, is written to
 <code>TABLE_LONG_RECORDS_CUT_INGROUP.csv</code> in <code>out_dir</code>, and the log gives the counts.</p>
+<p>Each record of the cluster and marker FASTA files is named <code>Genus_species|accession</code>, so that the
+accession of the sequence travels with it to <code><a href="integrate_and_clean_markers.html">integrate_and_clean_markers()</a></code>, which reports it
+(from 0.5.6; up to 0.5.5 the header carried the species only and the accession reported for a
+species with more than one record of a marker was not necessarily the one in the FASTA). When a
+species has more than one record of a marker, the record kept is the first in this order: the
+cluster files of the marker sorted by name as text (<code>CLUSTER_10</code> before <code>CLUSTER_2</code>), and within
+a cluster the order of its records in the <code>phylotaR</code> object. The rule takes no account of length
+or quality; it is stated so that the choice can be reproduced.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

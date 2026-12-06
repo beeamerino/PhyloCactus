@@ -17,7 +17,7 @@ each smoothing value given, and reports the age of every calibrated node in each
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@ each smoothing value given, and reports the age of every calibrated node in each
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -121,7 +121,11 @@ configuration without <code>mrca</code> lines is accepted.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisibly, a data frame with one row per smoothing value and node (calibrated, then those
 of <code>nodes</code>):
-<code>smoothing</code>, <code>smoothing_used</code>, <code>node</code>, <code>age_ma</code>, <code>seconds</code> and <code>converged</code>.</p>
+<code>smoothing</code>, <code>smoothing_used</code> (read from the treePL log; <code>NA</code> when the log has no smoothing
+line), <code>node</code>, <code>age_ma</code> (<code>NA</code> unless <code>verified</code>), <code>seconds</code>, <code>converged</code> (a chronogram was
+written, read and found ultrametric), <code>verified</code> (<code>converged</code> and <code>smoothing_used</code> equal to
+<code>smoothing</code>) and <code>note</code> (why a row is not verified, and any warning of treePL or of the gradient
+check; empty otherwise).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -131,9 +135,14 @@ fixed-age calibration (<code>min</code> equal to <code>max</code>) that is one n
 says nothing about the ages the chronogram estimates. <code>nodes</code> adds those nodes: each is a set of
 terminals, and its age is that of their most recent common ancestor in each chronogram. A set
 holding every terminal gives the root.</p>
-<p>Each run is checked with the same verification applied everywhere else: the smoothing treePL
-reports in its log must match the smoothing requested. A run whose smoothing cannot be confirmed
-is reported as such and not tabulated as a result.</p>
+<p>Each run is checked as the chronograms of <code><a href="automate_treePL.html">automate_treePL()</a></code> are: the chronogram must exist, be
+read as a tree and be ultrametric (<code>.validate_treepl_output()</code>), the gradient stage is read from the
+log (<code>.check_treepl_convergence()</code>), and the smoothing treePL reports in its log must be the
+smoothing requested. A run that fails any of these is kept in the table as a row with
+<code>verified = FALSE</code>, no age (<code>age_ma</code> is <code>NA</code>) and the reason in <code>note</code>, and a warning names it
+(from 0.5.6; up to 0.5.5 a smoothing that differed from the request only warned and its ages
+were tabulated, a log without a smoothing line was tabulated without a word, and an error or a
+timeout of treePL was dropped).</p>
     </div>
 
     <div class="section level2">

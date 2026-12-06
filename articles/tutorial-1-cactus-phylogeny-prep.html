@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tutorial 1: Data Assembly and Preparation • PhyloCactus</title>
+<title>Tutorial 1: Data assembly and preparation • PhyloCactus</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Tutorial 1: Data Assembly and Preparation">
+<meta property="og:title" content="Tutorial 1: Data assembly and preparation">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul>
 </li>
@@ -64,11 +64,11 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 1: Data Assembly and Preparation</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 1: Data assembly and preparation</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-1-cactus-phylogeny-prep.Rmd" class="external-link"><code>vignettes/tutorial-1-cactus-phylogeny-prep.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-1-cactus-phylogeny-prep.Rmd</code></div>
@@ -101,11 +101,11 @@ supermatrix. The supermatrix and its partition scheme are the input of
 Tutorial 2.</p>
 </div>
 <div class="section level2">
-<h2 id="complete-pipeline-execution-workflow">Complete Pipeline Execution Workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
+<h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
 </h2>
 <p>The code below runs Modules 1 to 6 in order.</p>
 <div class="section level3">
-<h3 id="setup-creating-a-clean-workspace">Setup: Creating a Clean Workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
+<h3 id="setup-creating-a-clean-workspace">Setup: creating a clean workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
 </h3>
 <p>Create a dedicated folder for the outputs of the tutorial.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -123,13 +123,13 @@ Tutorial 2.</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-1-mine-orthologous-sequence-clusters-and-retrieve-metadata">Module 1: Mine Orthologous Sequence Clusters and Retrieve
-Metadata<a class="anchor" aria-label="anchor" href="#module-1-mine-orthologous-sequence-clusters-and-retrieve-metadata"></a>
+<h3 id="module-1-mine-orthologous-sequence-clusters-and-retrieve-metadata">Module 1: mine orthologous sequence clusters and retrieve
+metadata<a class="anchor" aria-label="anchor" href="#module-1-mine-orthologous-sequence-clusters-and-retrieve-metadata"></a>
 </h3>
 <p>The first module retrieves orthologous sequence clusters identified
 by <code>phylotaR</code>, which groups sequences by similarity and does
-not depend on the gene annotations of GenBank records (Wang <em>et
-al</em>., 2026).</p>
+not depend on the gene annotations of GenBank records (Bennett <em>et
+al</em>., 2018; Wang <em>et al</em>., 2026).</p>
 <p>For the default workflow, the ingroup is defined as the family
 <strong>Cactaceae</strong> (NCBI Taxonomy ID: <strong>3593</strong>).
 Outgroup sampling spans six genera across three families of the suborder
@@ -296,7 +296,7 @@ and are the input of the next module.</p>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-2-align-sequences-and-mask-low-confidence-regions">Module 2: Align Sequences and Mask Low Confidence Regions<a class="anchor" aria-label="anchor" href="#module-2-align-sequences-and-mask-low-confidence-regions"></a>
+<h3 id="module-2-align-sequences-and-mask-low-confidence-regions">Module 2: align sequences and mask low confidence regions<a class="anchor" aria-label="anchor" href="#module-2-align-sequences-and-mask-low-confidence-regions"></a>
 </h3>
 <p>A multiple sequence alignment is the hypothesis of positional
 homology on which all later analyses depend. Alignment errors propagate
@@ -326,10 +326,10 @@ same strand before <code>MAFFT</code> sees it. GenBank stores each
 record on whichever strand the submitter deposited, and
 <code>MAFFT</code> compares only the orientation it is given: a
 reverse-complemented accession is aligned anyway, and the resulting row
-carries no positional homology to the rest of the block. Nothing
-downstream detects this. The row simply looks like a very divergent
-sequence, or fails the occupancy filter of Module 5 and disappears
-without explanation.</p>
+carries no positional homology to the rest of the block. Nothing in
+Module 2 detects this (Module 4 compares the ingroup and outgroup
+pools). The row simply looks like a very divergent sequence, or fails
+the occupancy filter of Module 5 and disappears without explanation.</p>
 <p>In the reference dataset, the <code>matK</code> accessions of
 <em>Portulaca oleracea</em> and <em>P. pilosa</em> are deposited
 reversed, as are outgroup accessions of <code>atpI-atpH</code> and
@@ -390,14 +390,15 @@ forces reprocessing.</p>
 <p>Masking is applied to the ingroup, where each locus is represented by
 dozens to hundreds of sequences and <code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment</a></code>
 has enough signal to behave reliably. It is disabled for the outgroup
-(<code>mask_alignment_regions = FALSE</code>). With two to seven
-divergent accessions per locus, masking the outgroup separately defines
-a column set that the ingroup does not share and can reduce an outgroup
-alignment to a few base pairs. Those fragments then fail the occupancy
-filter in the joint realignment of Module 5 and are lost from the
-supermatrix, together with the characters needed to root the tree.
-Masking is therefore deferred to Module 5, where ingroup and outgroup
-are masked together against a single column set.</p>
+(<code>mask_alignment_regions = FALSE</code>). With one to a few dozen
+divergent accessions per locus (1 to 66 in the reference run), masking
+the outgroup separately defines a column set that the ingroup does not
+share and can reduce an outgroup alignment to a few base pairs. Those
+fragments then fail the occupancy filter in the joint realignment of
+Module 5 and are lost from the supermatrix, together with the characters
+needed to root the tree. Masking is therefore deferred to Module 5,
+where ingroup and outgroup are masked together against a single column
+set.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Align ingroup sequences and mask alignments using the automated batch pipeline</span></span>
 <span><span class="va">ingroup_alignment_manifest</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_alignment_pipeline.html">run_alignment_pipeline</a></span><span class="op">(</span></span>
@@ -429,8 +430,8 @@ are masked together against a single column set.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="op">!</span><span class="va">outgroup_alignment_manifest</span><span class="op">$</span><span class="va">masking_applied</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-3-evaluate-phylogenetic-signal-and-screen-ingroup-markers">Module 3: Evaluate Phylogenetic Signal and Screen Ingroup
-Markers<a class="anchor" aria-label="anchor" href="#module-3-evaluate-phylogenetic-signal-and-screen-ingroup-markers"></a>
+<h3 id="module-3-evaluate-phylogenetic-signal-and-screen-ingroup-markers">Module 3: evaluate phylogenetic signal and screen ingroup
+markers<a class="anchor" aria-label="anchor" href="#module-3-evaluate-phylogenetic-signal-and-screen-ingroup-markers"></a>
 </h3>
 <p>Although orthologous loci can be accurately aligned, not all
 contribute equally to phylogenetic inference. Differences in
@@ -448,14 +449,15 @@ function screens each locus with a regression of uncorrected p-distance
 against a Gamma-corrected K80 distance (Kimura, 1980; Jin &amp; Nei,
 1990) with a gamma shape of 1 (<code>gamma_shape</code>), and rejects
 loci whose slope falls below the retention threshold; the thresholds of
-0.3 and 0.5 were set with that shape. The function then removes, in each
-locus, every sequence whose mean maximum-likelihood distance to the
-other sequences of the locus (<code><a href="https://klausvigo.github.io/phangorn/reference/dist.hamming.html" class="external-link">phangorn::dist.ml</a></code>) is above
-Q3 + 1.5 IQR of those means (<code>detect_outlier_sequences()</code>).
-In the reference run it removed 290 sequences from the 14 loci retained
-(<code>rbcL</code> 52, <code>psbA-trnH</code> 39, <code>trnS-trnG</code>
-33, <code>ITS</code> 29, <code>trnQ-rps16</code> 29, <code>rpL16</code>
-27, and 81 in the other eight), under 250 species of 66 genera, most in
+0.3 and 0.5 (0.3 to flag a locus, 0.5 to keep it) were set with that
+shape. The function then removes, in each locus, every sequence whose
+mean maximum-likelihood distance to the other sequences of the locus
+(<code><a href="https://klausvigo.github.io/phangorn/reference/dist.hamming.html" class="external-link">phangorn::dist.ml</a></code>) is above Q3 + 1.5 IQR of those means
+(<code>detect_outlier_sequences()</code>). In the reference run it
+removed 290 sequences from the 14 loci retained (<code>rbcL</code> 52,
+<code>psbA-trnH</code> 39, <code>trnS-trnG</code> 33, <code>ITS</code>
+29, <code>trnQ-rps16</code> 29, <code>rpL16</code> 27, and 81 in the
+other eight), under 250 species of 66 genera, most in
 <em>Echinocereus</em> (35), <em>Gymnocalycium</em> (21),
 <em>Mammillaria</em> (20), <em>Epithelantha</em> (15) and
 <em>Opuntia</em> (15). The removed sequences are listed in
@@ -484,7 +486,7 @@ in Module 4.</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-4-integrate-and-decouple-ingroup-and-outgroup-markers">Module 4: Integrate and Decouple Ingroup and Outgroup Markers<a class="anchor" aria-label="anchor" href="#module-4-integrate-and-decouple-ingroup-and-outgroup-markers"></a>
+<h3 id="module-4-integrate-and-decouple-ingroup-and-outgroup-markers">Module 4: integrate and decouple ingroup and outgroup markers<a class="anchor" aria-label="anchor" href="#module-4-integrate-and-decouple-ingroup-and-outgroup-markers"></a>
 </h3>
 <p>The previous modules retrieve, align and evaluate ingroup and
 outgroup sequences separately. Before concatenation, the two datasets
@@ -525,12 +527,11 @@ synthesis and curation table suite:
 <ul>
 <li>
 <code>TABLE_taxonomic_backbone_molecular_matrix.csv</code>: Master
-taxonomic matrix anchored to all accepted species in the checklist.
-Features dynamic GenBank accession columns
-(<code>sid_&lt;marker&gt;</code>), Caryophyllales.org UUIDs, and
-standardized placeholder columns for phylogenetic inclusion
-(<code>retained_in_phylogeny</code>) and conservation status
-(<code>iucn_redlist_category</code>).</li>
+taxonomic matrix anchored to all accepted species in the checklist. Has
+GenBank accession columns (<code>sid_&lt;marker&gt;</code>),
+Caryophyllales.org UUIDs, and standardized placeholder columns for
+phylogenetic inclusion (<code>retained_in_phylogeny</code>) and
+conservation status (<code>iucn_redlist_category</code>).</li>
 <li>
 <code>TABLE_dataset_species_summary.csv</code>: Global dataset-level
 synthesis reporting total species in the checklist, raw GenBank species
@@ -594,10 +595,15 @@ log (<code>LOG_clean_integration_summary.txt</code>).</li>
 coverage alone. Its outgroup sample is large (53 sequences, of 52
 <em>Portulaca</em> species and one <em>Talinopsis</em>, against 57
 ingroup sequences), but the two sets are not the same region: 0.062 of
-the outgroup 20-mers occur in the ingroup sequences, all of them on the
-opposite strand and none on the same one, against 0.27 to 0.58 for
-<code>trnL_trnF</code>, <code>matK</code> and <code>rbcL</code>. The
-median length is 666 bp in the ingroup and 1347 bp in the outgroup.</p>
+the outgroup 20-mers occur in the unmasked ingroup sequences, all of
+them on the opposite strand and none on the same one, against 0.27 to
+0.58 for <code>trnL_trnF</code>, <code>matK</code> and
+<code>rbcL</code>. Since <code>trnT-psbD</code> fails Module 3,
+<code>homology_check</code> does not report it; the value is the same
+measure applied to the alignments of Module 2,
+<code>PhyloCactus:::.marker_homology_share("2_MAFFT_Cactaceae/alignments/ALN_clean_input_trnT-psbD.fasta", "2_MAFFT_Outgroup/alignments/ALN_masked_final_trnT-psbD.fasta")</code>,
+and it is 0.043 on the masked ingroup alignment. The median length is
+666 bp in the ingroup and 1347 bp in the outgroup.</p>
 <p><code>homology_check</code> detects this case, which neither counts
 nor a coverage table can show. For each marker present on both sides, it
 measures the fraction of outgroup k-mers that occur in the ingroup
@@ -607,10 +613,10 @@ for the markers below both thresholds. The measure is alignment-free, so
 a low value cannot be corrected by a better alignment: it separates
 sequences that are difficult to align from sequences of different
 regions. It does not block, because a low value on a fast-evolving locus
-calls for inspection and does not by itself establish non-homology.</p>
+calls for inspection and is reported, not used to exclude.</p>
 </div>
 <div class="section level3">
-<h3 id="module-5-joint-realignment-of-curated-markers">Module 5: Joint Realignment of Curated Markers<a class="anchor" aria-label="anchor" href="#module-5-joint-realignment-of-curated-markers"></a>
+<h3 id="module-5-joint-realignment-of-curated-markers">Module 5: joint realignment of curated markers<a class="anchor" aria-label="anchor" href="#module-5-joint-realignment-of-curated-markers"></a>
 </h3>
 <p>Ingroup and outgroup markers were aligned separately in Module 2, and
 concatenating separate alignments can shift indel boundaries at the
@@ -618,9 +624,9 @@ junction between divergent lineages and bias branch lengths.</p>
 <p>The <code><a href="../reference/run_joint_realignment.html">run_joint_realignment()</a></code> function executes multiple
 sequence alignment using <code>MAFFT</code> on the joint marker FASTA
 files, followed by alignment quality masking with <code>DECIPHER</code>.
-This establishes positional homology across the complete taxonomic
-sampling before supermatrix assembly, and it is the single point at
-which masking is applied to the outgroup.</p>
+This sets the hypothesis of positional homology for the complete
+taxonomic sampling before supermatrix assembly, and it is the single
+point at which masking is applied to the outgroup.</p>
 <p>This module also applies a per-sequence occupancy filter
 (<code>min_non_gap_fraction</code>, <code>max_missing_fraction</code>).
 Sequences that arrive as short fragments fail the filter and disappear
@@ -657,7 +663,7 @@ keeps them without that cost.</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-6-construct-the-multilocus-supermatrix">Module 6: Construct the Multilocus Supermatrix<a class="anchor" aria-label="anchor" href="#module-6-construct-the-multilocus-supermatrix"></a>
+<h3 id="module-6-construct-the-multilocus-supermatrix">Module 6: construct the multilocus supermatrix<a class="anchor" aria-label="anchor" href="#module-6-construct-the-multilocus-supermatrix"></a>
 </h3>
 <p>The curated and realigned loci are concatenated into a multilocus
 supermatrix for partitioned maximum-likelihood inference.</p>
@@ -724,13 +730,17 @@ step.</p>
 <code>RAxML-NG</code>, estimates branch support, and dates the tree by
 penalized likelihood with <code>treePL</code>.</p>
 <p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html">Continue
-to Tutorial 2: Phylogenetic Inference and Divergence Time
-Estimation</a></p>
+to Tutorial 2: Phylogenetic inference and divergence time
+estimation</a></p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
+<li>Bennett <em>et al</em>., 2018. phylotaR: an automated pipeline for
+retrieving orthologous DNA sequences from GenBank in R. <em>Life</em>,
+8(2), 20. <a href="https://doi.org/10.3390/life8020020" class="external-link uri">https://doi.org/10.3390/life8020020</a>
+</li>
 <li>Guerrero <em>et al</em>., 2019. Phylogenetic relationships and
 evolutionary trends in the cactus family. <em>Journal of Heredity</em>,
 110(1), 4–21. <a href="https://doi.org/10.1093/jhered/esy064" class="external-link uri">https://doi.org/10.1093/jhered/esy064</a>

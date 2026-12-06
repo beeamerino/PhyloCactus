@@ -1,8 +1,8 @@
 # Standardized IUCN Category Color Scale for ggplot2
 
-Applies a standardized, publication-grade hex color palette representing
-official IUCN Red List threat categories (EX, EW, CR, EN, VU, NT, LC,
-DD, NE) onto `ggplot2` comparative phylogenetic graphics.
+Applies the conventional colours of the IUCN Red List categories (EX,
+EW, CR, EN, VU, NT, LC, DD, NE) onto `ggplot2` comparative phylogenetic
+graphics.
 
 ## Usage
 

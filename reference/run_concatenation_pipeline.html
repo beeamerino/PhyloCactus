@@ -17,7 +17,7 @@ PartitionFinder2 and MrBayes are exported separately under their program names."
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@ PartitionFinder2 and MrBayes are exported separately under their program names."
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -107,7 +107,9 @@ Defaults to <code>NULL</code>.</p></dd>
 (<code>TABLE_sequence_registry_with_acceptance.csv</code>), read for the acceptance status and accession of
 each terminal in the species-marker summary. <code>NULL</code> (default) looks for it where the tutorials
 write it, <code>4_Cleaned/tables/</code> or <code>4_Cleaned/</code> two levels above <code>input_dir</code>; without it the
-summary has no status or accession columns.</p>
+summary has no status or accession columns. The accession of a species and marker is that of the
+record the registry marks <code>exported</code> (0.5.6); a registry written before 0.5.6 has no such column,
+and its accession is then the alphabetically first of the species and marker, with a warning.</p>
 <p>Terminal labels are the species names with every character other than a letter or a digit
 turned into an underscore, so a hyphenated epithet is written with an underscore
 (<code>Opuntia_ficus_indica</code>), the convention of <code><a href="standardize_taxon.html">standardize_taxon()</a></code>, of the constraint table and of

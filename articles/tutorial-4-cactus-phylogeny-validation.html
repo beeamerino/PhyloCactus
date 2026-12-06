@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tutorial 4: Phylogenetic Validation and Comparative Analyses • PhyloCactus</title>
+<title>Tutorial 4: Phylogenetic validation and comparative analyses • PhyloCactus</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Tutorial 4: Phylogenetic Validation and Comparative Analyses">
+<meta property="og:title" content="Tutorial 4: Phylogenetic validation and comparative analyses">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul>
 </li>
@@ -64,11 +64,11 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 4: Phylogenetic Validation and Comparative Analyses</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 4: Phylogenetic validation and comparative analyses</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-4-cactus-phylogeny-validation.Rmd" class="external-link"><code>vignettes/tutorial-4-cactus-phylogeny-validation.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-4-cactus-phylogeny-validation.Rmd</code></div>
@@ -97,13 +97,13 @@ based on hundreds of nuclear genes.</p>
 multidimensional scaling (MDS).</p>
 </div>
 <div class="section level2">
-<h2 id="complete-pipeline-execution-workflow">Complete Pipeline Execution Workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
+<h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
 </h2>
 <div class="section level3">
-<h3 id="module-13-comparison-with-published-phylogenies">Module 13: Comparison with Published Phylogenies<a class="anchor" aria-label="anchor" href="#module-13-comparison-with-published-phylogenies"></a>
+<h3 id="module-13-comparison-with-published-phylogenies">Module 13: comparison with published phylogenies<a class="anchor" aria-label="anchor" href="#module-13-comparison-with-published-phylogenies"></a>
 </h3>
 <div class="section level4">
-<h4 id="reference-trees">Reference Trees<a class="anchor" aria-label="anchor" href="#reference-trees"></a>
+<h4 id="reference-trees">Reference trees<a class="anchor" aria-label="anchor" href="#reference-trees"></a>
 </h4>
 <p>The five reference trees are those of Amaral <em>et al</em>. (2022),
 Thompson <em>et al</em>. (2024), Zuntini <em>et al</em>. (2024) and
@@ -234,7 +234,7 @@ the checklist accepts.</p>
 <span><span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/write.tree.html" class="external-link">write.tree</a></span><span class="op">(</span><span class="va">cactaceae</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PHYLOCACTUS_REFERENCE_TREES"</span><span class="op">)</span>, <span class="st">"reference_carruthers_2026.tree"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
-<h4 id="species-tree-from-the-gene-trees-of-de-vos-et-al--2025">Species Tree from the Gene Trees of de Vos <em>et al</em>.
+<h4 id="species-tree-from-the-gene-trees-of-de-vos-et-al--2025">Species tree from the gene trees of de Vos <em>et al</em>.
 (2025)<a class="anchor" aria-label="anchor" href="#species-tree-from-the-gene-trees-of-de-vos-et-al--2025"></a>
 </h4>
 <p>Gene trees estimated from multilocus and target-capture data often
@@ -343,7 +343,7 @@ to keep them.</p>
 </div>
 </div>
 <div class="section level3">
-<h3 id="topological-comparison">Topological Comparison<a class="anchor" aria-label="anchor" href="#topological-comparison"></a>
+<h3 id="topological-comparison">Topological comparison<a class="anchor" aria-label="anchor" href="#topological-comparison"></a>
 </h3>
 <p>The focal tree is the chronogram from Module 10, whose topology is
 that of the maximum-likelihood tree (all 1205 bipartitions shared).
@@ -616,15 +616,16 @@ source of this package too, aligned with <code>MAFFT</code>,
 concatenated and analysed with <code>IQ-TREE</code> 2.1 under
 constraints on core Cactoideae and on Cacteae, with five outgroup
 species. The tree used here is that of their matrix with up to 80 %
-missing data (<code>Tree_80MD.tre</code>, 921 species after their
-filtering), chosen by the authors among matrices with 40, 60 and 80 %
-missing data. Its supports are ultrafast bootstrap values of
-<code>IQ-TREE</code> 2, which are not on the scale of the standard
-bootstrap. It shares its source of data with the focal tree and is not
-an independent test of it. The tree of Carruthers <em>et al</em>. (2026)
-grafts species-level trees onto the dated backbone of Zuntini <em>et
-al</em>. (2024). Each species-level tree was inferred with
-<code>RAxML</code> 8.2.12 from GenBank sequences assembled with
+missing data (<code>Tree_80MD.tre</code>, 908 terminals, five of them
+outgroups; the final dataset of 921 species reported by the authors is
+that tree crossed with occurrence records), chosen by the authors among
+matrices with 40, 60 and 80 % missing data. Its supports are ultrafast
+bootstrap values of <code>IQ-TREE</code> 2, which are not on the scale
+of the standard bootstrap. It shares its source of data with the focal
+tree and is not an independent test of it. The tree of Carruthers <em>et
+al</em>. (2026) grafts species-level trees onto the dated backbone of
+Zuntini <em>et al</em>. (2024). Each species-level tree was inferred
+with <code>RAxML</code> 8.2.12 from GenBank sequences assembled with
 <code>PyPHLAWD</code>, under a topological constraint built from the
 NCBI taxonomy. The monophyly of the genera in that tree follows from the
 constraint, and its sequences come from GenBank, as those of the focal
@@ -780,7 +781,7 @@ The distances summarize overall agreement between topologies; they do
 not identify which clades are in conflict.</p>
 </div>
 <div class="section level3">
-<h3 id="monophyly-of-the-genera">Monophyly of the Genera<a class="anchor" aria-label="anchor" href="#monophyly-of-the-genera"></a>
+<h3 id="monophyly-of-the-genera">Monophyly of the genera<a class="anchor" aria-label="anchor" href="#monophyly-of-the-genera"></a>
 </h3>
 <p>Of the 102 genera of Cactaceae with two species or more in the tree,
 39 are not monophyletic in the maximum-likelihood tree of the reference
@@ -800,18 +801,18 @@ species of another accepted genus inside the genus, or a few of its
 species inside another: <em>Pachycereus</em> with <em>Carnegiea</em>
 (FBP 97, a clade of two terminals), <em>Eriosyce</em> with
 <em>Rimacactus</em> (96), <em>Cephalocereus</em> and
-<em>Lophocereus</em> with each other (89 and 72), <em>Espostoa</em> with
-<em>Rauhocereus</em> (87), <em>Rapicactus</em> and <em>Acharagma</em>
-with each other (87 and 85), <em>Homalocephala</em> with
-<em>Astrophytum</em> and <em>Echinocactus</em> (85), <em>Lophophora</em>
-with <em>Obregonia</em> (72), <em>Matucana</em> with
-<em>Borzicactus</em> (71), and <em>Echinopsis</em> and
-<em>Chamaecereus</em> with each other (70). In this tree each conflict
-rests on few terminals, and this table does not separate a question of
-generic delimitation from the identification of the sequenced vouchers
-or from the composite terminals of Tutorial 1. Without the 214
-single-locus terminals, 32 genera stay non-monophyletic, 4 become
-monophyletic (<em>Homalocephala</em>, <em>Cochemiea</em>,
+<em>Lophocereus</em> with each other (two clades, FBP 89 and 72),
+<em>Espostoa</em> with <em>Rauhocereus</em> (87), <em>Rapicactus</em>
+and <em>Acharagma</em> with each other (two clades, FBP 87 and 85),
+<em>Homalocephala</em> with <em>Astrophytum</em> and
+<em>Echinocactus</em> (85), <em>Lophophora</em> with <em>Obregonia</em>
+(72), <em>Matucana</em> with <em>Borzicactus</em> (71), and
+<em>Echinopsis</em> and <em>Chamaecereus</em> with each other (70). In
+this tree each conflict rests on few terminals, and this table does not
+separate a question of generic delimitation from the identification of
+the sequenced vouchers or from the composite terminals of Tutorial 1.
+Without the 214 single-locus terminals, 32 genera stay non-monophyletic,
+4 become monophyletic (<em>Homalocephala</em>, <em>Cochemiea</em>,
 <em>Parodia</em>, <em>Rebutia</em>) and 3 keep fewer than two
 species.</p>
 <p>“Fragments” counts the maximal clades made only of species of the
@@ -1272,7 +1273,7 @@ data, figures, and comparison with published phylogenies.</p>
 species apart, and identifies a sample against it (Tutorials 5 and
 6).</p>
 <p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html">Continue
-to Tutorial 5: Molecular Identification of Cacti (DNA Barcoding)</a></p>
+to Tutorial 5: Molecular identification of cacti (DNA barcoding)</a></p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

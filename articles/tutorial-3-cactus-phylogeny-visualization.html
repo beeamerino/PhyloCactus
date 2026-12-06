@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tutorial 3: Visualization and Metadata Integration • PhyloCactus</title>
+<title>Tutorial 3: Visualization and metadata integration • PhyloCactus</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Tutorial 3: Visualization and Metadata Integration">
+<meta property="og:title" content="Tutorial 3: Visualization and metadata integration">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/tutorial-3-cactus-phylogeny-visualization.html">3. Visualization &amp; IUCN Summary</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-4-cactus-phylogeny-validation.html">4. Phylogenetic Validation</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-5-cactus-phylogeny-barcoding.html">5. DNA Barcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a Sample</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-6-cactus-barcoding-identification.html">6. Identifying a sample</a></li>
     <li><a class="dropdown-item" href="../articles/tutorial-7-cactus-phylogeny-functions.html">7. Core Functions Dictionary</a></li>
   </ul>
 </li>
@@ -64,11 +64,11 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 3: Visualization and Metadata Integration</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 3: Visualization and metadata integration</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-3-cactus-phylogeny-visualization.Rmd" class="external-link"><code>vignettes/tutorial-3-cactus-phylogeny-visualization.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-3-cactus-phylogeny-visualization.Rmd</code></div>
@@ -103,13 +103,14 @@ tree and the chronogram, the species accounting across pipeline stages,
 and summaries of IUCN categories, endemism, threats and habitats.</p>
 </div>
 <div class="section level2">
-<h2 id="complete-pipeline-execution-workflow">Complete Pipeline Execution Workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
+<h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
 </h2>
 <div class="section level3">
-<h3 id="setup-creating-a-clean-workspace">Setup: Creating a Clean Workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
+<h3 id="setup-creating-a-clean-workspace">Setup: creating a clean workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
 </h3>
 <p>Install the required packages before running this module. IUCN
-queries use the <code>rredlist</code> package.</p>
+queries use the <code>rredlist</code> package (Gearty &amp; Chamberlain,
+2025).</p>
 <p>To install the required dependencies:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">required_pkgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dplyr"</span>, <span class="st">"tidyr"</span>, <span class="st">"stringr"</span>, <span class="st">"readr"</span>, <span class="st">"ggplot2"</span>, <span class="st">"forcats"</span>, <span class="st">"purrr"</span>, <span class="st">"scales"</span>, <span class="st">"ggrepel"</span>, <span class="st">"rredlist"</span><span class="op">)</span></span>
@@ -122,7 +123,7 @@ registration page, then store the token in <code>.Renviron</code>
 <code>IUCN_REDLIST_KEY="your_api_key"</code>, and finally restart R.</p>
 </div>
 <div class="section level3">
-<h3 id="data-setup-and-preprocessing">Data Setup and Preprocessing<a class="anchor" aria-label="anchor" href="#data-setup-and-preprocessing"></a>
+<h3 id="data-setup-and-preprocessing">Data setup and preprocessing<a class="anchor" aria-label="anchor" href="#data-setup-and-preprocessing"></a>
 </h3>
 <p>To run the module as a script, copy the executable script to the
 tutorial directory:</p>
@@ -137,13 +138,13 @@ tutorial directory:</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-11-taxonomic-reconciliation-and-iucn-metadata-enrichment">Module 11: Taxonomic Reconciliation and IUCN Metadata
-Enrichment<a class="anchor" aria-label="anchor" href="#module-11-taxonomic-reconciliation-and-iucn-metadata-enrichment"></a>
+<h3 id="module-11-taxonomic-reconciliation-and-iucn-metadata-enrichment">Module 11: taxonomic reconciliation and IUCN metadata
+enrichment<a class="anchor" aria-label="anchor" href="#module-11-taxonomic-reconciliation-and-iucn-metadata-enrichment"></a>
 </h3>
 <p>This module requires the outputs of <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html">Tutorial
-2: Phylogenetic Inference and Divergence Time Estimation</a>.</p>
+2: Phylogenetic inference and divergence time estimation</a>.</p>
 <div class="section level4">
-<h4 id="species-record">Species Record<a class="anchor" aria-label="anchor" href="#species-record"></a>
+<h4 id="species-record">Species record<a class="anchor" aria-label="anchor" href="#species-record"></a>
 </h4>
 <p>The species record links each accepted species to its molecular
 sampling, its placement in the tree and its IUCN Red List category. With
@@ -307,7 +308,7 @@ listed as threatened (CR, EN or VU) by the IUCN Red List.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">species_clean</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
-<h4 id="iucn-metadata-enrichment">IUCN Metadata Enrichment<a class="anchor" aria-label="anchor" href="#iucn-metadata-enrichment"></a>
+<h4 id="iucn-metadata-enrichment">IUCN metadata enrichment<a class="anchor" aria-label="anchor" href="#iucn-metadata-enrichment"></a>
 </h4>
 <p><code><a href="../reference/get_iucn_data.html">get_iucn_data()</a></code> retrieves the latest IUCN assessment of
 one species through the <code>rredlist</code> interface to the IUCN Red
@@ -358,7 +359,7 @@ between Red List versions. The reference run used Red List version
 </div>
 </div>
 <div class="section level3">
-<h3 id="module-12-figures-and-summary-tables">Module 12: Figures and Summary Tables<a class="anchor" aria-label="anchor" href="#module-12-figures-and-summary-tables"></a>
+<h3 id="module-12-figures-and-summary-tables">Module 12: figures and summary tables<a class="anchor" aria-label="anchor" href="#module-12-figures-and-summary-tables"></a>
 </h3>
 <p>Module 12 generates seventeen figures:</p>
 <ol style="list-style-type: decimal">
@@ -679,7 +680,9 @@ of Opuntioideae, Notocacteae, Rhipsalideae and <em>Copiapoa</em>), sit
 on constrained nodes, so their monophyly is an assumption of the
 analysis and not a result of it. The other 12 were estimated from the
 data, with FBP from 100 (<em>Eulychnia</em>, <em>Austrocactus</em>) to 1
-(<em>Ferocactus</em>). Five of the groups of Cacteae and
+(<em>Ferocactus</em>). A name of two genera joined by a comma
+(<em>Eulychnia</em>, <em>Austrocactus</em>; <em>Astrophytum</em>,
+<em>Echinocactus</em>) is one group. Five of the groups of Cacteae and
 <em>Eulychnia</em>, <em>Austrocactus</em> take the names of lineages in
 Figure 2 of Guerrero <em>et al</em>. (2019); their membership is that of
 the clades of this tree. Of the 1,171 nodes estimated from the data, 840
@@ -848,8 +851,11 @@ Figure 6 at the three upper levels and, at the finest level, the 28
 genera, tribes, subtribes and informal clades of three or more terminals
 that are monophyletic in the tree, named as in Figure 6. One group of
 <code>cactus_constraints.csv</code> is not monophyletic in the tree and
-carries no bar: <em>Armatocereus</em>, the two species of the genus
-outside the clade <em>Leptocereus</em>, <em>Armatocereus</em>.</p>
+carries no bar: the group <em>Armatocereus</em>, which holds two species
+of the genus (<em>A. godingianus</em> and <em>A. procerus</em>); its
+other three species are in the group <em>Leptocereus</em>,
+<em>Armatocereus</em>. The genus as a whole (five species) falls in
+three fragments of the tree (Tutorial 4).</p>
 <p>The annotated <code>treedata</code> object can be exported in NEXUS
 format for FigTree or similar programs:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -1311,7 +1317,7 @@ and the figures of the dataset, the tree and the chronogram.</p>
 using Robinson-Foulds distances and multidimensional scaling of tree
 space.</p>
 <p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-phylogeny-validation.html">Continue
-to Tutorial 4: Phylogenetic Validation and Comparative Analyses</a></p>
+to Tutorial 4: Phylogenetic validation and comparative analyses</a></p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -1334,6 +1340,9 @@ Version 2026-1. Accessed 2026-10-15. <a href="https://www.iucnredlist.org" class
 <li>Korotkova <em>et al</em>., 2021. Cactaceae at Caryophyllales.org – a
 dynamic online species-level taxonomic backbone for the family.
 <em>Willdenowia</em>, 51(2), 251–270. <a href="https://doi.org/10.3372/wi.51.51208" class="external-link uri">https://doi.org/10.3372/wi.51.51208</a>
+</li>
+<li>Zuntini <em>et al</em>., 2024. Phylogenomics and the rise of the
+angiosperms. <em>Nature</em>, 629(8013), 843–850. <a href="https://doi.org/10.1038/s41586-024-07324-0" class="external-link uri">https://doi.org/10.1038/s41586-024-07324-0</a>
 </li>
 </ul>
 </div>

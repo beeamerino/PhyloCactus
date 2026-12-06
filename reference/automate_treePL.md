@@ -111,23 +111,36 @@ automate_treePL(
   default is offered because a clade-level rooting set depends on what
   the supermatrix sampled and cannot be a package constant.
 
-  **Why a clade and not a terminal.** Rooting is imposed after the
-  search: `RAxML-NG` returns an unrooted topology and the root is placed
-  on a chosen edge. Naming a single terminal of a sampled outgroup clade
-  places the root *inside* that clade, leaving it paraphyletic in the
-  final tree and collapsing its crown node onto the root. Any
-  calibration addressed by the MRCA of that clade then lands on the root
-  instead of on the node it was written for. Supplying the whole clade
-  places the root on its stem edge, which is the intended edge. Rooting
-  is performed by
-  [`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md),
-  which also handles the basal polytomy `RAxML-NG` writes.
+  **Which trees this roots.** A tree that arrives rooted is dated with
+  its own root, and a message says that `outgroup` is not applied to it.
+  The wrappers of `RAxML-NG` in this package pass their own `outgroup`
+  to `--outgroup`, and `RAxML-NG` then writes the maximum-likelihood
+  tree and every replicate rooted at the midpoint of the outgroup stem;
+  so were the trees of the reference run written, and this argument was
+  not applied to them. It roots the trees that arrive unrooted (written
+  without `--outgroup`, or by another program), through
+  [`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md).
 
-  Bootstrap replicates are handled with the intersection of this set and
-  each replicate's tip labels, so a replicate missing some terminals is
-  still rooted; only a replicate missing all of them is an error. A
-  maximum-likelihood tree that is already rooted is dated with its own
-  root, and a message says that `outgroup` is not applied to it.
+  **Why a clade and not a terminal.** The root is an outgroup decision
+  placed on a chosen edge of a topology the search has already chosen.
+  Naming a single terminal of a sampled outgroup clade places the root
+  *inside* that clade, leaving it paraphyletic in the final tree and
+  collapsing its crown node onto the root. Any calibration addressed by
+  the MRCA of that clade then lands on the root instead of on the node
+  it was written for. Supplying the whole clade places the root on its
+  stem edge, which is the intended edge. Rooting is performed by
+  [`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md),
+  which also handles the basal polytomy of an unrooted `RAxML-NG` tree
+  and places the root at the midpoint of the outgroup stem: each edge at
+  the root gets half of the stem, as in the trees `RAxML-NG` writes with
+  `--outgroup`. Up to 0.5.5 the outgroup side got length 0, and `treePL`
+  then dated the outgroup crown at the age of the root, the collapse
+  that rooting on a clade is meant to avoid.
+
+  Unrooted bootstrap replicates are rooted with the intersection of this
+  set and each replicate's tip labels, so a replicate missing some
+  terminals is still rooted; only a replicate missing all of them is an
+  error.
 
   **Topological assumption.** Placing the root on the outgroup lineage
   (Talinaceae or Portulacaceae) establishes the basal split for dating.

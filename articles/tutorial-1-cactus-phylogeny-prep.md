@@ -1,4 +1,4 @@
-# Tutorial 1: Data Assembly and Preparation
+# Tutorial 1: Data assembly and preparation
 
 ## Abstract
 
@@ -23,11 +23,11 @@ saturation screen, and concatenation of the curated loci into a
 partitioned supermatrix. The supermatrix and its partition scheme are
 the input of Tutorial 2.
 
-## Complete Pipeline Execution Workflow
+## Complete pipeline execution workflow
 
 The code below runs Modules 1 to 6 in order.
 
-### Setup: Creating a Clean Workspace
+### Setup: creating a clean workspace
 
 Create a dedicated folder for the outputs of the tutorial.
 
@@ -47,11 +47,12 @@ file.copy(
 )
 ```
 
-### Module 1: Mine Orthologous Sequence Clusters and Retrieve Metadata
+### Module 1: mine orthologous sequence clusters and retrieve metadata
 
 The first module retrieves orthologous sequence clusters identified by
 `phylotaR`, which groups sequences by similarity and does not depend on
-the gene annotations of GenBank records (Wang *et al*., 2026).
+the gene annotations of GenBank records (Bennett *et al*., 2018; Wang
+*et al*., 2026).
 
 For the default workflow, the ingroup is defined as the family
 **Cactaceae** (NCBI Taxonomy ID: **3593**). Outgroup sampling spans six
@@ -222,7 +223,7 @@ if (file.exists(checklist_path)) {
 }
 ```
 
-### Module 2: Align Sequences and Mask Low Confidence Regions
+### Module 2: align sequences and mask low confidence regions
 
 A multiple sequence alignment is the hypothesis of positional homology
 on which all later analyses depend. Alignment errors propagate to branch
@@ -255,9 +256,10 @@ before `MAFFT` sees it. GenBank stores each record on whichever strand
 the submitter deposited, and `MAFFT` compares only the orientation it is
 given: a reverse-complemented accession is aligned anyway, and the
 resulting row carries no positional homology to the rest of the block.
-Nothing downstream detects this. The row simply looks like a very
-divergent sequence, or fails the occupancy filter of Module 5 and
-disappears without explanation.
+Nothing in Module 2 detects this (Module 4 compares the ingroup and
+outgroup pools). The row simply looks like a very divergent sequence, or
+fails the occupancy filter of Module 5 and disappears without
+explanation.
 
 In the reference dataset, the `matK` accessions of *Portulaca oleracea*
 and *P. pilosa* are deposited reversed, as are outgroup accessions of
@@ -316,14 +318,15 @@ Masking is applied to the ingroup, where each locus is represented by
 dozens to hundreds of sequences and
 [`DECIPHER::MaskAlignment`](https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html)
 has enough signal to behave reliably. It is disabled for the outgroup
-(`mask_alignment_regions = FALSE`). With two to seven divergent
-accessions per locus, masking the outgroup separately defines a column
-set that the ingroup does not share and can reduce an outgroup alignment
-to a few base pairs. Those fragments then fail the occupancy filter in
-the joint realignment of Module 5 and are lost from the supermatrix,
-together with the characters needed to root the tree. Masking is
-therefore deferred to Module 5, where ingroup and outgroup are masked
-together against a single column set.
+(`mask_alignment_regions = FALSE`). With one to a few dozen divergent
+accessions per locus (1 to 66 in the reference run), masking the
+outgroup separately defines a column set that the ingroup does not share
+and can reduce an outgroup alignment to a few base pairs. Those
+fragments then fail the occupancy filter in the joint realignment of
+Module 5 and are lost from the supermatrix, together with the characters
+needed to root the tree. Masking is therefore deferred to Module 5,
+where ingroup and outgroup are masked together against a single column
+set.
 
 ``` r
 
@@ -357,7 +360,7 @@ print(outgroup_alignment_manifest[, c("marker", "masking_applied", "status")])
 stopifnot(all(!outgroup_alignment_manifest$masking_applied))
 ```
 
-### Module 3: Evaluate Phylogenetic Signal and Screen Ingroup Markers
+### Module 3: evaluate phylogenetic signal and screen ingroup markers
 
 Although orthologous loci can be accurately aligned, not all contribute
 equally to phylogenetic inference. Differences in evolutionary rate,
@@ -377,9 +380,10 @@ underlying phylogenetic signal. The function screens each locus with a
 regression of uncorrected p-distance against a Gamma-corrected K80
 distance (Kimura, 1980; Jin & Nei, 1990) with a gamma shape of 1
 (`gamma_shape`), and rejects loci whose slope falls below the retention
-threshold; the thresholds of 0.3 and 0.5 were set with that shape. The
-function then removes, in each locus, every sequence whose mean
-maximum-likelihood distance to the other sequences of the locus
+threshold; the thresholds of 0.3 and 0.5 (0.3 to flag a locus, 0.5 to
+keep it) were set with that shape. The function then removes, in each
+locus, every sequence whose mean maximum-likelihood distance to the
+other sequences of the locus
 ([`phangorn::dist.ml`](https://klausvigo.github.io/phangorn/reference/dist.hamming.html))
 is above Q3 + 1.5 IQR of those means (`detect_outlier_sequences()`). In
 the reference run it removed 290 sequences from the 14 loci retained
@@ -415,7 +419,7 @@ screening_summary <- run_marker_screening(
 )
 ```
 
-### Module 4: Integrate and Decouple Ingroup and Outgroup Markers
+### Module 4: integrate and decouple ingroup and outgroup markers
 
 The previous modules retrieve, align and evaluate ingroup and outgroup
 sequences separately. Before concatenation, the two datasets are curated
@@ -449,11 +453,11 @@ writes its outputs to separate subdirectories:
 4.  `4_Cleaned/tables`: Contains the complete taxonomic synthesis and
     curation table suite:
     - `TABLE_taxonomic_backbone_molecular_matrix.csv`: Master taxonomic
-      matrix anchored to all accepted species in the checklist. Features
-      dynamic GenBank accession columns (`sid_<marker>`),
-      Caryophyllales.org UUIDs, and standardized placeholder columns for
-      phylogenetic inclusion (`retained_in_phylogeny`) and conservation
-      status (`iucn_redlist_category`).
+      matrix anchored to all accepted species in the checklist. Has
+      GenBank accession columns (`sid_<marker>`), Caryophyllales.org
+      UUIDs, and standardized placeholder columns for phylogenetic
+      inclusion (`retained_in_phylogeny`) and conservation status
+      (`iucn_redlist_category`).
     - `TABLE_dataset_species_summary.csv`: Global dataset-level
       synthesis reporting total species in the checklist, raw GenBank
       species recovered, accepted vs. rejected species counts, outgroups
@@ -510,10 +514,14 @@ integrate_and_clean_markers(
 `trnT-psbD` shows why a locus is not readmitted on coverage alone. Its
 outgroup sample is large (53 sequences, of 52 *Portulaca* species and
 one *Talinopsis*, against 57 ingroup sequences), but the two sets are
-not the same region: 0.062 of the outgroup 20-mers occur in the ingroup
-sequences, all of them on the opposite strand and none on the same one,
-against 0.27 to 0.58 for `trnL_trnF`, `matK` and `rbcL`. The median
-length is 666 bp in the ingroup and 1347 bp in the outgroup.
+not the same region: 0.062 of the outgroup 20-mers occur in the unmasked
+ingroup sequences, all of them on the opposite strand and none on the
+same one, against 0.27 to 0.58 for `trnL_trnF`, `matK` and `rbcL`. Since
+`trnT-psbD` fails Module 3, `homology_check` does not report it; the
+value is the same measure applied to the alignments of Module 2,
+`PhyloCactus:::.marker_homology_share("2_MAFFT_Cactaceae/alignments/ALN_clean_input_trnT-psbD.fasta", "2_MAFFT_Outgroup/alignments/ALN_masked_final_trnT-psbD.fasta")`,
+and it is 0.043 on the masked ingroup alignment. The median length is
+666 bp in the ingroup and 1347 bp in the outgroup.
 
 `homology_check` detects this case, which neither counts nor a coverage
 table can show. For each marker present on both sides, it measures the
@@ -523,10 +531,10 @@ and warns for the markers below both thresholds. The measure is
 alignment-free, so a low value cannot be corrected by a better
 alignment: it separates sequences that are difficult to align from
 sequences of different regions. It does not block, because a low value
-on a fast-evolving locus calls for inspection and does not by itself
-establish non-homology.
+on a fast-evolving locus calls for inspection and is reported, not used
+to exclude.
 
-### Module 5: Joint Realignment of Curated Markers
+### Module 5: joint realignment of curated markers
 
 Ingroup and outgroup markers were aligned separately in Module 2, and
 concatenating separate alignments can shift indel boundaries at the
@@ -536,9 +544,9 @@ The
 [`run_joint_realignment()`](https://beeamerino.github.io/PhyloCactus/reference/run_joint_realignment.md)
 function executes multiple sequence alignment using `MAFFT` on the joint
 marker FASTA files, followed by alignment quality masking with
-`DECIPHER`. This establishes positional homology across the complete
-taxonomic sampling before supermatrix assembly, and it is the single
-point at which masking is applied to the outgroup.
+`DECIPHER`. This sets the hypothesis of positional homology for the
+complete taxonomic sampling before supermatrix assembly, and it is the
+single point at which masking is applied to the outgroup.
 
 This module also applies a per-sequence occupancy filter
 (`min_non_gap_fraction`, `max_missing_fraction`). Sequences that arrive
@@ -578,7 +586,7 @@ run_joint_realignment(
 )
 ```
 
-### Module 6: Construct the Multilocus Supermatrix
+### Module 6: construct the multilocus supermatrix
 
 The curated and realigned loci are concatenated into a multilocus
 supermatrix for partitioned maximum-likelihood inference.
@@ -649,11 +657,14 @@ Tutorial 2 infers the maximum-likelihood phylogeny with `RAxML-NG`,
 estimates branch support, and dates the tree by penalized likelihood
 with `treePL`.
 
-[Continue to Tutorial 2: Phylogenetic Inference and Divergence Time
-Estimation](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html)
+[Continue to Tutorial 2: Phylogenetic inference and divergence time
+estimation](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html)
 
 ## References
 
+- Bennett *et al*., 2018. phylotaR: an automated pipeline for retrieving
+  orthologous DNA sequences from GenBank in R. *Life*, 8(2), 20.
+  <https://doi.org/10.3390/life8020020>
 - Guerrero *et al*., 2019. Phylogenetic relationships and evolutionary
   trends in the cactus family. *Journal of Heredity*, 110(1), 4–21.
   <https://doi.org/10.1093/jhered/esy064>
