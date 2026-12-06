@@ -421,6 +421,14 @@ Bioinformatics</em>
 </table>
 </div>
 <div class="section level2">
+<h2 id="package-structure">Package structure<a class="anchor" aria-label="anchor" href="#package-structure"></a>
+</h2>
+<p>Each function performs one analytical task, and its outputs are the
+documented inputs of the next module. Individual modules can therefore
+be used in other workflows, analyses can be resumed from intermediate
+stages, and each stage writes its own log files.</p>
+</div>
+<div class="section level2">
 <h2 id="typical-output-structure">Typical output structure<a class="anchor" aria-label="anchor" href="#typical-output-structure"></a>
 </h2>
 <p>Each module writes to its own numbered directory: FASTA files,

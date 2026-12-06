@@ -149,7 +149,7 @@ used.
 - Guerrero *et al*., 2019. Phylogenetic relationships and evolutionary
   trends in the cactus family. *Journal of Heredity*, 110(1), 4–21.
   <https://doi.org/10.1093/jhered/esy064>
-- Hernández-Hernández *et al*., 2014. Beyond aridification: Multiple
+- Hernández-Hernández *et al*., 2014. Beyond aridification: multiple
   explanations for the elevated diversification of cacti in the New
   World Succulent Biome. *New Phytologist*, 202(4), 1382–1397.
   <https://doi.org/10.1111/nph.12752>
@@ -178,7 +178,7 @@ used.
 - Korotkova *et al*., 2021. Cactaceae at Caryophyllales.org – a dynamic
   online species-level taxonomic backbone for the family. *Willdenowia*,
   51(2), 251–270. <https://doi.org/10.3372/wi.51.51208>
-- Kozlov *et al*., 2019. RAxML-NG: A fast, scalable and user-friendly
+- Kozlov *et al*., 2019. RAxML-NG: a fast, scalable and user-friendly
   tool for maximum likelihood phylogenetic inference. *Bioinformatics*,
   35(21), 4453–4455. <https://doi.org/10.1093/bioinformatics/btz305>
 - Lemoine *et al*., 2018. Renewing Felsenstein’s phylogenetic bootstrap
@@ -202,8 +202,8 @@ used.
 - Robinson & Foulds, 1981. Comparison of phylogenetic trees.
   *Mathematical Biosciences*, 53(1-2), 131–147.
   <https://doi.org/10.1016/0025-5564(81)90043-2>
-- Sanderson, 2002. Estimating Absolute Rates of Molecular Evolution and
-  Divergence Times: A Penalized Likelihood Approach. *Molecular Biology
+- Sanderson, 2002. Estimating absolute rates of molecular evolution and
+  divergence times: a penalized likelihood approach. *Molecular Biology
   and Evolution*, 19(1), 101–109.
   <https://doi.org/10.1093/oxfordjournals.molbev.a003974>
 - Smith, 2020. Information theoretic generalized Robinson–Foulds metrics
