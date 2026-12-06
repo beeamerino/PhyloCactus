@@ -184,6 +184,6 @@ executable.
 generate_temporal_bootstrap_script("supermatrix.phy", "partitions.txt", "best.tree",
                                    base_seed = 87786, output_dir = tempdir(),
                                    cluster_mail_user = "")
-#> Generated temporal bootstrap HPC SLURM script: /tmp/RtmpHu43yW/cactus_temporal_bs/run_temporal_bs.sh
-#> [1] "/tmp/RtmpHu43yW/cactus_temporal_bs/run_temporal_bs.sh"
+#> Generated temporal bootstrap HPC SLURM script: /tmp/RtmpYrsK8r/cactus_temporal_bs/run_temporal_bs.sh
+#> [1] "/tmp/RtmpYrsK8r/cactus_temporal_bs/run_temporal_bs.sh"
 ```

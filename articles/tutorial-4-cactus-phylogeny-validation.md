@@ -255,12 +255,17 @@ references by distance does not change in any set. Tutorial 2 weighs the
 constrained bipartitions absent from each reference by the support of
 the reference clades that contradict them: the two nuclear trees
 contradict none at the level of a tribe with support, while Amaral *et
-al*. (2022) contradicts two relationships at that level with support,
-Tephrocacteae with Opuntieae (ultrafast bootstrap 100) and core
-Cactoideae I with II (99), and places Rhipsalideae outside the rest of
-core Cactoideae at ultrafast bootstrap 87, below the 95 at which the
-documentation of `IQ-TREE` advises relying on that measure (Minh *et
-al*., 2013; Hoang *et al*., 2018).
+al*. (2022) contradicts one relationship at that level with support, the
+relationships among the tribes of Opuntioideae (Tephrocacteae with
+Opuntieae, ultrafast bootstrap 100), places *Frailea*, *Copiapoa* and
+*Calymmanthium* inside the clade of core Cactoideae I and II at 64, and
+places Rhipsalideae outside the rest of core Cactoideae at ultrafast
+bootstrap 87, below the 95 at which the documentation of `IQ-TREE`
+advises relying on that measure (Minh *et al*., 2013; Hoang *et al*.,
+2018). Amaral *et al*. (2022) inferred their tree under constraints of
+their own, on the main clades of Cactoideae (core Cactoideae I and II,
+and tribe Cacteae), so their supports on or next to those nodes are not
+independent evidence either.
 
 | Set | Reference | Shared terminals | Imposed and in the reference | RF | RF without the constrained bipartitions |
 |----|----|----|----|----|----|

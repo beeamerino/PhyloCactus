@@ -695,18 +695,10 @@ supermatrix. The excluded names are written to the run log and to
 no alignment raises a warning, so a misspelled name cannot leave a locus
 in the matrix unnoticed.</p>
 <p>Set <code>exclude_markers = NULL</code> to build the full matrix.
-<code>phyC</code> is excluded below. Its cleaned alignment holds 25
-outgroup terminals (16 Anacampserotaceae, 8 Portulacaceae and one
-Talinaceae) against 167 ingroup terminals (counted in
-<code>5_MAFFT_Cleaned/aligned_markers/phyC.fasta</code>), but only 0.196
-of the outgroup 20-mers occur in the ingroup sequences
-(<code>TABLE_marker_homology_check.csv</code>, verdict “low”; 0.27 to
-0.58 for <code>trnL_trnF</code>, <code>matK</code> and
-<code>rbcL</code>), so it is not established that its outgroup sequences
-are the same region as its ingroup sequences. The exclusion is a
-property of this matrix; <code>phyC</code> remains the more
-discriminating of the two nuclear markers for molecular identification
-(Module 14).</p>
+<code>phyC</code> is left out of the matrix below by the author’s choice
+for this analysis. The exclusion is a property of this matrix;
+<code>phyC</code> remains the more discriminating of the two nuclear
+markers for molecular identification (Module 14).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/run_concatenation_pipeline.html">run_concatenation_pipeline</a></span><span class="op">(</span></span>
 <span>  input_dir <span class="op">=</span> <span class="st">"5_MAFFT_Cleaned/aligned_markers"</span>,</span>
