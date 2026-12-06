@@ -234,14 +234,9 @@ run_joint_realignment(
 # exclusions are echoed to the run log and written to logs_and_qc/TABLE_markers_excluded.csv,
 # and a name matching no alignment warns instead of passing silently.
 #
-# phyC is excluded. Its cleaned alignment holds 25 outgroup terminals (16 Anacampserotaceae,
-# 8 Portulacaceae and one Talinaceae) against 167 ingroup terminals, but only 0.196 of the outgroup
-# 20-mers occur in the ingroup sequences (TABLE_marker_homology_check.csv, verdict "low"; 0.27 to
-# 0.58 for trnL_trnF, matK and rbcL), so it is not established that its outgroup sequences are the
-# same region as its ingroup sequences. In a matrix built to date the ACP clade, such a locus
-# supplies characters of uncertain homology to the divergences among the three families. The
-# exclusion is a property of this matrix; phyC remains the more discriminating of the two nuclear
-# markers for molecular identification (Module 14).
+# phyC is left out of the matrix by the author's choice for this analysis. The exclusion is a
+# property of this matrix; phyC remains the more discriminating of the two nuclear markers for
+# molecular identification (Module 14).
 # Set exclude_markers = NULL to build the full matrix.
 #
 # outgroup_pattern is a named vector, not a single expression, so the coverage report resolves the
