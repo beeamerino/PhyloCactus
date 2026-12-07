@@ -220,3 +220,18 @@ test_that("root_on_clade() splits the outgroup stem at its midpoint (P1-02, 0.5.
   k1 <- which(one$edge[, 1] == ape::Ntip(one) + 1L)
   expect_equal(unname(one$edge.length[k1]), c(0.15, 0.15))
 })
+
+test_that("root_on_clade() returns a tree already rooted on the outgroup unchanged (0.5.7)", {
+  tr <- ape::read.tree(text = "((Portulaca_a:0.1,Portulaca_b:0.1):0.1,((A:1,B:1):0.5,C:1):0.3);")
+  og <- c("Portulaca_a", "Portulaca_b")
+  out <- root_on_clade(tr, og)
+  expect_identical(out, tr)
+  k <- which(out$edge[, 1] == ape::Ntip(out) + 1L)
+  expect_equal(sort(out$edge.length[k]), c(0.1, 0.3))
+  # A tree rooted elsewhere is still re-rooted and its stem split
+  tr2 <- ape::read.tree(text = "(((Portulaca_a:0.1,Portulaca_b:0.1):0.4,C:1):0.2,(A:1,B:1):0.2);")
+  out2 <- root_on_clade(tr2, og)
+  expect_true(ape::is.monophyletic(out2, og))
+  k2 <- which(out2$edge[, 1] == ape::Ntip(out2) + 1L)
+  expect_equal(out2$edge.length[k2][1], out2$edge.length[k2][2])
+})

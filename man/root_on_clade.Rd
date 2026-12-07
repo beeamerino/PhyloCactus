@@ -14,7 +14,7 @@ root_on_clade(phy, outgroup)
 }
 \value{
 The rooted \code{phylo}, with the outgroup stem split equally between the two edges at the
-root. Errors, via \code{ape::root()}, when the terminals are not a clade of the unrooted topology.
+root, or \code{phy} unchanged when it is already rooted on the outgroup. Errors, via \code{ape::root()}, when the terminals are not a clade of the unrooted topology.
 }
 \description{
 Roots a tree that arrives unrooted. The trees of the reference run did not: \code{RAxML-NG}, called with
@@ -46,6 +46,11 @@ crown at the age of the root (on a simulated 30-tip tree with a true root of 50 
 crown of 20, \code{treePL} returned a root of 71.5 and an outgroup crown of 70.9). Both edges at the
 root of the returned tree have half the length of the stem, the convention of the trees \code{RAxML-NG}
 writes rooted. A position other than the midpoint is set by editing those two edge lengths.
+
+A tree already rooted on the outgroup, whose root separates exactly the rooting terminals present
+from all the others, is returned unchanged, with the lengths of its two root edges as they are
+(from 0.5.7). The trees \code{RAxML-NG} writes with \code{--outgroup} arrive this way, so the split applies
+only to a root this function places.
 
 The search cannot place the root. Under time-reversible substitution models the likelihood is
 identical for every rooting of the same unrooted topology (Felsenstein 1981), so the data carry no

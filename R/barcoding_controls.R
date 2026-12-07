@@ -45,9 +45,9 @@
 #'
 #' The accuracy with permuted labels must fall to the base rate. The threshold is the base rate plus
 #' three standard deviations of the permutation distribution, and what is published is the whole
-#' distribution, never a single value. The column `leakage` says whether the mean permuted accuracy is
-#' above the threshold. Despite its name it cannot see a query leaking into its own training set: the
-#' copy there carries a permuted label too, so the permuted accuracy stays at chance (audit of
+#' distribution, never a single value. The column `above_threshold` (named `leakage` up to 0.5.6) says
+#' whether the mean permuted accuracy is above the threshold. It cannot see a query leaking into its own
+#' training set: the copy there carries a permuted label too, so the permuted accuracy stays at chance (audit of
 #' 2026-12-04, P2-01). Leakage of accessions is excluded by the check of `build_barcoding_folds()`.
 #' The threshold is also lenient: the chance accuracy of a nearest neighbour under permutation is near
 #' the sum of the squared shares of the classes, lower than the base rate.
@@ -57,7 +57,7 @@
   sd_perm <- if (length(accuracies) > 1L) stats::sd(accuracies) else 0
   threshold <- base_rate + 3 * sd_perm
   data.frame(permutations = length(accuracies), mean = mean(accuracies), sd = sd_perm,
-             base_rate = base_rate, threshold = threshold, leakage = mean(accuracies) > threshold,
+             base_rate = base_rate, threshold = threshold, above_threshold = mean(accuracies) > threshold,
              stringsAsFactors = FALSE)
 }
 
@@ -74,7 +74,7 @@
 #' record under a permuted label too, and the permuted accuracy would stay at chance. Leakage of
 #' accessions between training and evaluation is excluded by the check that [build_barcoding_folds()]
 #' applies to every fold, which stops when a training set shares an accession with its evaluation set
-#' or, in scheme G, holds the species left out. The column `leakage` of the verdict table records whether
+#' or, in scheme G, holds the species left out. The column `above_threshold` of the verdict table (named `leakage` up to 0.5.6) records whether
 #' the mean permuted accuracy is above the base rate plus three standard deviations, a lenient threshold,
 #' since the chance accuracy of a nearest neighbour under permutation is near the sum of the squared
 #' shares of the classes. Written as one row per permutation plus its verdict.
@@ -524,7 +524,7 @@ run_barcoding_controls <- function(library_dir = file.path("11_barcoding", "4_li
   cat("  Method:                ", method, "\n")
   if (!is.null(out[["cn1_verdict"]])) {
     cat("  Label permutation ('CN1'): ", nrow(out$cn1_verdict), " locus-scheme pairs, permuted accuracy above the threshold in ",
-        sum(out$cn1_verdict$leakage), "\n", sep = "")
+        sum(out$cn1_verdict$above_threshold), "\n", sep = "")
   }
   # `[[` and not `$`: `$` matches partially, and with IdTaxa `out$cn2` found `cn2_queries_idtaxa`
   cn2 <- out[["cn2"]]

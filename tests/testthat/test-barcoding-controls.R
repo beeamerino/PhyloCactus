@@ -109,8 +109,8 @@ test_that("CN1 declares leakage when the permuted accuracy does not fall, and no
   with_leak <- .bc_cn1_verdict(c(0.98, 0.99, 1.00, 0.97, 0.99, 1.00, 0.98, 0.99, 0.98, 1.00),
                               base_rate = 1 / 3)
 
-  expect_false(cleaned$leakage)
-  expect_true(with_leak$leakage)
+  expect_false(cleaned$above_threshold)
+  expect_true(with_leak$above_threshold)
   expect_equal(cleaned$permutations, 10L)
   # The threshold is the rule of the plan, written out: base rate plus three standard deviations
   expect_equal(cleaned$threshold, 1 / 3 + 3 * stats::sd(c(0.34, 0.30, 0.36, 0.33, 0.31, 0.35, 0.32, 0.34, 0.33, 0.30)))
@@ -131,10 +131,10 @@ test_that("CN1 writes one row per permutation and its verdict, with the base rat
 
   expect_setequal(unique(p$permutation), 1:5)
   expect_true(all(c("locus", "scheme", "method", "permutation", "accuracy", "base_rate") %in% names(p)))
-  expect_true(all(c("mean", "sd", "threshold", "leakage", "base_rate", "permutations") %in% names(v)))
+  expect_true(all(c("mean", "sd", "threshold", "above_threshold", "base_rate", "permutations") %in% names(v)))
   expect_equal(nrow(p), nrow(v) * 5L)
   # The folds of this fixture have no leakage
-  expect_false(any(v$leakage))
+  expect_false(any(v$above_threshold))
   # And not a single column carries the accuracy with the true labels: that is Phase 6
   expect_false(any(grepl("true|real|honest", names(v), ignore.case = TRUE)))
 })

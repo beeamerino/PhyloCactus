@@ -79,6 +79,11 @@ rescale_tree <- function(tree, factor = 100){
 #' root of the returned tree have half the length of the stem, the convention of the trees `RAxML-NG`
 #' writes rooted. A position other than the midpoint is set by editing those two edge lengths.
 #'
+#' A tree already rooted on the outgroup, whose root separates exactly the rooting terminals present
+#' from all the others, is returned unchanged, with the lengths of its two root edges as they are
+#' (from 0.5.7). The trees `RAxML-NG` writes with `--outgroup` arrive this way, so the split applies
+#' only to a root this function places.
+#'
 #' The search cannot place the root. Under time-reversible substitution models the likelihood is
 #' identical for every rooting of the same unrooted topology (Felsenstein 1981), so the data carry no
 #' information about its position: `--outgroup` of `RAxML-NG` and this function both apply an outgroup
@@ -88,7 +93,7 @@ rescale_tree <- function(tree, factor = 100){
 #' @param outgroup Character vector of rooting terminals, typically from
 #'   `resolve_rooting_outgroup()`.
 #' @return The rooted `phylo`, with the outgroup stem split equally between the two edges at the
-#'   root. Errors, via `ape::root()`, when the terminals are not a clade of the unrooted topology.
+#'   root, or `phy` unchanged when it is already rooted on the outgroup. Errors, via `ape::root()`, when the terminals are not a clade of the unrooted topology.
 #' @examples
 #' tr <- ape::read.tree(text = "((A:1,B:1):1,Portulaca_fulgens:1,Portulaca_oleracea:1);")
 #' rooted <- root_on_clade(tr, c("Portulaca_fulgens", "Portulaca_oleracea"))
@@ -99,6 +104,8 @@ root_on_clade <- function(phy, outgroup) {
   if (length(outgroup) == 0L) {
     stop("None of the rooting terminals are present in the tree.", call. = FALSE)
   }
+  # A tree already rooted on these terminals keeps its root and its root edge lengths (0.5.7).
+  if (.rooted_on(phy, outgroup)) return(phy)
   if (length(outgroup) == 1L) {
     return(.split_root_stem(ape::root(phy, outgroup = outgroup, resolve.root = TRUE)))
   }
@@ -117,6 +124,19 @@ root_on_clade <- function(phy, outgroup) {
   # errors in that case with a clear message, and letting it propagate is better than inventing a
   # fallback root placement that no calibration could rely on.
   .split_root_stem(ape::root(phy, outgroup = outgroup, resolve.root = TRUE))
+}
+
+#' Whether the root of a tree separates exactly the given terminals from the others
+#' @noRd
+.rooted_on <- function(phy, tips) {
+  if (!ape::is.rooted(phy)) return(FALSE)
+  root <- ape::Ntip(phy) + 1L
+  kids <- phy$edge[phy$edge[, 1] == root, 2]
+  if (length(kids) != 2L) return(FALSE)
+  sides <- lapply(kids, function(k) {
+    if (k <= ape::Ntip(phy)) phy$tip.label[k] else ape::extract.clade(phy, k)$tip.label
+  })
+  any(vapply(sides, function(s) setequal(s, tips), logical(1)))
 }
 
 #' Split the stem at the root of a tree rooted by ape::root(resolve.root = TRUE)

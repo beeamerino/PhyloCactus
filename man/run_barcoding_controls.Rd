@@ -81,7 +81,7 @@ set. It is not a test of leakage: a query whose own record were in its training 
 record under a permuted label too, and the permuted accuracy would stay at chance. Leakage of
 accessions between training and evaluation is excluded by the check that \code{\link[=build_barcoding_folds]{build_barcoding_folds()}}
 applies to every fold, which stops when a training set shares an accession with its evaluation set
-or, in scheme G, holds the species left out. The column \code{leakage} of the verdict table records whether
+or, in scheme G, holds the species left out. The column \code{above_threshold} of the verdict table (named \code{leakage} up to 0.5.6) records whether
 the mean permuted accuracy is above the base rate plus three standard deviations, a lenient threshold,
 since the chance accuracy of a nearest neighbour under permutation is near the sum of the squared
 shares of the classes. Written as one row per permutation plus its verdict.
