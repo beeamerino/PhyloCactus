@@ -1,5 +1,24 @@
 # Changelog
 
+## PhyloCactus 0.5.7
+
+Two changes to the code left open by the pre-submission audit of 4
+December 2026. No data, tree, chronogram or identification answer
+changes, and the article continues to describe 0.5.6.
+
+- [`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md)
+  returns a tree already rooted on the outgroup unchanged, with the
+  lengths of its two root edges as they are; the stem is split at its
+  midpoint only when the function places the root. The trees `RAxML-NG`
+  writes with `--outgroup` arrive rooted this way, so the reference run
+  is unaffected.
+- The column `leakage` of the verdict table of the label permutation
+  ([`run_barcoding_controls()`](https://beeamerino.github.io/PhyloCactus/reference/run_barcoding_controls.md),
+  `TABLE_barcoding_cn1_verdict.csv`) is now `above_threshold`: it
+  records whether the mean permuted accuracy is above the base rate plus
+  three standard deviations, and it is not a test of leakage (P2-01).
+  Tables written by earlier versions keep the old name.
+
 ## PhyloCactus 0.5.6
 
 This version fixes the findings of the pre-submission audit of 4
