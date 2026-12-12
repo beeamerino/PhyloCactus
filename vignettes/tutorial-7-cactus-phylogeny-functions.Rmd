@@ -39,7 +39,8 @@ The functions below are grouped by the stage of the workflow in which they run.
 |:---|:---|:---|
 | `run_alignment_pipeline()` | Aligns each locus with `MAFFT` and masks poorly aligned columns with `DECIPHER::MaskAlignment()`. | Katoh & Standley (2013); Wright (2024) |
 | `run_marker_screening()` | Screens each locus alignment for coverage, length and substitution saturation, by regressing uncorrected p-distance against the gamma-corrected K80 distance, with a gamma shape of 1 (`gamma_shape`). The slope thresholds (0.3 to flag, 0.5 to keep) were set with that shape. The slope threshold below which a locus is rejected is a `PhyloCactus` criterion, not a published saturation test; the references cover the distance model only. | Kimura (1980); Jin & Nei (1990) |
-| `clean_taxonomic_names()` | Keeps the sequences whose name is in the checklist of Cactaceae, ignoring differences in spaces, hyphens and underscores, and renames them to the spelling of the checklist. | Korotkova et al. (2021) |
+| `clean_taxonomic_names()` | Keeps the sequences whose name matches the checklist of Cactaceae, ignoring differences in spaces, hyphens and underscores, renames them to the checklist spelling, retains one sequence per accepted name (`on_missing = "drop"` by default, without synonym or approximate matching), and writes `<marker>_clean_names_provenance.json` and `<marker>_clean_names_dropped_or_flagged.csv`. | Korotkova et al. (2021) |
+| `integrate_and_clean_markers()` | Joins filtered ingroup and outgroup alignments to their accession metadata, standardizes ingroup names against the checklist, writes `TABLE_checklist_provenance.json` and the sequence registries, and exports decoupled ingroup, outgroup and joint FASTA alignments. | |
 | `run_joint_realignment()` | Realigns each locus with `MAFFT` after the ingroup and outgroup sequences are combined. | Katoh & Standley (2013) |
 
 ### Supermatrix
@@ -81,7 +82,7 @@ The functions below are grouped by the stage of the workflow in which they run.
 
 | Function | Description | Reference |
 |:---|:---|:---|
-| `assemble_barcoding_dataset()` | Names the clusters of the `phylotaR` mining of the phylogeny by locus, cuts records over 2000 bases to the extent of the shorter records of their locus, reconciles every name against the checklist and, optionally, adds the user's own sequences. | Bennett et al. (2018) |
+| `assemble_barcoding_dataset()` | Names the clusters of the `phylotaR` mining of the phylogeny by locus, cuts records over 2000 bases to the extent of the shorter records of their locus, reconciles every name against the checklist (`on_missing = "drop"` by default), writes `TABLE_barcoding_checklist_provenance.json` and `TABLE_barcoding_dropped_or_flagged.csv`, and optionally adds the user's own sequences. | Bennett et al. (2018) |
 | `curate_barcoding_markers()` | Aligns each locus with `MAFFT`, puts every sequence on one strand and masks poorly aligned columns, with the parameters of the phylogeny's ingroup. | Katoh & Standley (2013); Wright (2024) |
 | `screen_barcoding_markers()` | Decides which loci enter the library by the number of species with two or more sequences, and flags saturation and possible paralogy without excluding. | |
 | `finalize_barcoding_library()` | Excludes and declares non-homologous sequences, collapses identical sequences of one species and writes the library, one alignment per locus. | |

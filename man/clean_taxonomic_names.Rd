@@ -8,7 +8,8 @@ clean_taxonomic_names(
   raw_input_fasta,
   checklist_path,
   output_clean_dir,
-  force_process = FALSE
+  force_process = FALSE,
+  on_missing = c("drop", "flag")
 )
 }
 \arguments{
@@ -16,25 +17,51 @@ clean_taxonomic_names(
 
 \item{checklist_path}{Character. Path to accepted taxonomic checklist CSV or Excel file.}
 
-\item{output_clean_dir}{Character. Directory path where standardized FASTA sequence output will be saved.}
+\item{output_clean_dir}{Character. Directory path where standardized FASTA sequence output and audit files will be saved.}
 
-\item{force_process}{Logical. Force reprocessing if output cached file exists? Defaults to \code{FALSE}.}
+\item{force_process}{Logical. Force reprocessing if output cached files exist? Defaults to \code{FALSE}.}
+
+\item{on_missing}{Character. Action for records whose name is absent from the checklist: \code{"drop"}
+(default) excludes them and records \code{"dropped"}, whereas \code{"flag"} retains them under their
+original name field and records \code{"flagged"}.}
 }
 \value{
 Character string path to the generated FASTA file with standardized species binomials.
 }
 \description{
-Reconciles sequence names with an accepted checklist (e.g., the Caryophyllales.org checklist; Korotkova et al., 2021).
-Keeps the sequences whose name matches a name in the checklist, ignoring differences in spaces,
-hyphens and underscores, renames them to the spelling of the checklist, and keeps one sequence
-per name. Sequences whose name is not in the checklist are dropped.
+Reconciles sequence names with an accepted checklist (for example the Caryophyllales.org checklist;
+Korotkova \emph{et al}. 2021). Keeps the sequences whose name matches a name in the checklist, ignoring
+differences in spaces, hyphens and underscores, renames them to the spelling of the checklist, and
+retains the first sequence in input order per accepted name. Synonyms and approximate matches are
+not resolved. By default (\code{on_missing = "drop"}), sequences whose name is not in the checklist are
+dropped; with \code{on_missing = "flag"}, unmatched sequences are retained under their original name
+field and flagged in the accession report.
+}
+\details{
+Alongside \verb{<marker>_clean_names.fasta}, every run writes two audit files in \code{output_clean_dir}:
+\verb{<marker>_clean_names_provenance.json} (checklist file name, export date, \code{checklist_md5}, number
+of checklist names read, \code{PhyloCactus} version and ISO-8601 run timestamp) and
+\verb{<marker>_clean_names_dropped_or_flagged.csv} (\code{accession}, \code{original_name}, \code{reason}, \code{locus},
+\code{action} and \code{selection_criterion}), classifying each unmatched or deduplicated record as
+\code{"provisional_name"} (open nomenclature such as \code{sp.}, \code{spp.}, \code{aff.}, \code{cf.}, \code{hybr.}, hybrid
+formulas or alphanumeric isolate codes), \code{"not_in_checklist"} (binomials or trinomials absent from
+the accepted checklist) or \code{"duplicate_name"} (subsequent records of an already represented name,
+with the selection criterion recorded). When no record is dropped or flagged, an empty CSV with
+the same header is written.
 }
 \examples{
 \dontrun{
 clean_taxonomic_names(
   raw_input_fasta = "marker_rbcl.fasta",
-  checklist_path = "CactaceaeFullList_2026_07_01_Beatriz_Merino.xlsx",
+  checklist_path = phylocactus_checklist(),
   output_clean_dir = "cleaned_names"
 )
 }
+}
+\references{
+Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A., Gómez-Hinostrosa, C., Guerrero, P. C.,
+Hernández, H. M., Kohlbecker, A., Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D.,
+Nyffeler, R., Sánchez, D., Schlumpberger, B. O., & Berendsohn, W. G. (2021). Cactaceae at
+Caryophyllales.org – a dynamic online species-level taxonomic backbone for the family.
+\emph{Willdenowia}, 51(2), 251-270. \doi{10.3372/wi.51.51208}
 }

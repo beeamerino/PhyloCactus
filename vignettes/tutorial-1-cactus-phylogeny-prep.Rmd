@@ -229,6 +229,7 @@ So that outgroup divergence does not inflate the informativeness metrics of the 
     - `TABLE_marker_metrics_ingroup.csv`, `TABLE_marker_metrics_outgroup.csv`, `TABLE_marker_metrics_joint.csv`: Decoupled molecular alignment metrics (length, gaps, GC content, variable sites, parsimony informative sites) calculated independently for the accepted ingroup, outgroups, and joint datasets.
     - `TABLE_marker_summary.csv`: Per-marker comparative summary calculating the parsimony informative site inflation ratio (`pis_inflation_ratio = pis_joint / pis_ingroup`) and taxon retention percentages.
     - `TABLE_species_marker_sid_matrix.csv`, `TABLE_sequence_registry_with_acceptance.csv`, `TABLE_duplicate_resolution_species_marker.csv`: Full sequence-level traceability and deduplication audit registries.
+    - `TABLE_checklist_provenance.json`: Per-run checklist provenance record (`checklist_file`, `checklist_export_date`, `checklist_md5`, `n_checklist_names`, `package_version`, and `run_timestamp`).
 5.  `4_Cleaned/logs`: Contains the integration and curation log (`LOG_clean_integration_summary.txt`).
 
 ```{r, eval = FALSE}

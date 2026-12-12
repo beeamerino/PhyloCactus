@@ -195,3 +195,143 @@ test_that("the table of discarded names keeps its three columns when nothing is 
   expect_equal(d$accessions[d$genbank_name == "Cereus_y"], 1L)
   expect_false("Cereus_z" %in% d$genbank_name)
 })
+
+test_that(".bc_dropped_or_flagged() classifies provisional_name, not_in_checklist and duplicate_name while keeping species replicates", {
+  expect_identical(eval(formals(assemble_barcoding_dataset)$on_missing)[1], "drop")
+
+  checklist_names <- c("Opuntia ficus-indica", "Eriosyce odieri", "Mammillaria polyedra")
+  records <- data.frame(
+    cluster_id = c(10L, 10L, 12L, 10L, 10L, 10L, 15L),
+    sid = c("S1.1", "S2.1", "S1.1", "MF167077.1", "OR826375.1", "KJ000010.1", "PP000001.1"),
+    locus = c("matK", "matK", "matK", "matK", "matK", "matK", "rbcL"),
+    genbank_name = c(
+      "Opuntia_ficus-indica",
+      "Opuntia_ficus-indica",
+      "Opuntia_ficus-indica",
+      "Eriosyce_sp_PB-2018a",
+      "Eriosyce_aff_odieri_HMVB-2023a",
+      "Copiapoa_cinerea_x_Copiapoa_gigantea",
+      "Eriosyce_choapensis"
+    ),
+    stringsAsFactors = FALSE
+  )
+
+  res <- .bc_dropped_or_flagged(records, checklist_path = checklist_names, on_missing = "drop")
+  # Two distinct accessions (S1.1 and S2.1) of Opuntia_ficus-indica are BOTH kept for barcoding replication
+  expect_setequal(res$retained$sid, c("S1.1", "S2.1"))
+  expect_equal(nrow(res$retained), 2L)
+
+  rep_df <- res$report
+  expect_identical(
+    names(rep_df),
+    c("accession", "original_name", "reason", "locus", "action", "selection_criterion")
+  )
+  expect_equal(nrow(rep_df), 5L)
+  expect_identical(unique(rep_df$action), "dropped")
+
+  by_acc <- stats::setNames(rep_df$reason, rep_df$accession)
+  expect_identical(unname(by_acc["S1.1"]), "duplicate_name")
+  expect_identical(unname(by_acc["MF167077.1"]), "provisional_name")
+  expect_identical(unname(by_acc["OR826375.1"]), "provisional_name")
+  expect_identical(unname(by_acc["KJ000010.1"]), "provisional_name")
+  expect_identical(unname(by_acc["PP000001.1"]), "not_in_checklist")
+  expect_match(rep_df$selection_criterion[rep_df$accession == "S1.1"],
+               "first_cluster_in_locus_retained (cluster_id=10)", fixed = TRUE)
+
+  # on_missing = "flag" retains unmatched accessions while still dropping duplicate (locus, sid)
+  res_flag <- .bc_dropped_or_flagged(records, checklist_path = checklist_names, on_missing = "flag")
+  expect_equal(nrow(res_flag$retained), 6L)
+  expect_identical(res_flag$report$action[res_flag$report$accession == "S1.1"], "dropped")
+  expect_true(all(res_flag$report$action[res_flag$report$accession != "S1.1"] == "flagged"))
+
+  # Zero dropped/flagged records still return the canonical 6-column zero-row table
+  clean_only <- records[1:2, , drop = FALSE]
+  res_zero <- .bc_dropped_or_flagged(clean_only, checklist_path = checklist_names, on_missing = "drop")
+  expect_equal(nrow(res_zero$report), 0L)
+  expect_identical(
+    names(res_zero$report),
+    c("accession", "original_name", "reason", "locus", "action", "selection_criterion")
+  )
+})
+
+test_that(".write_checklist_provenance_json() records reference export date and md5 consistently", {
+  tmp <- withr::local_tempdir()
+  syn <- testthat::test_path("testdata", "checklist_synthetic.xlsx")
+  skip_if(!file.exists(syn), "synthetic checklist not found")
+
+  nm <- .bc_read_checklist_names(syn)
+  json_path <- file.path(tmp, "TABLE_barcoding_checklist_provenance.json")
+  rec <- .write_checklist_provenance_json(json_path, checklist_path = syn, n_checklist_names = length(nm))
+
+  expect_true(file.exists(json_path))
+  expect_identical(rec$checklist_file, "checklist_synthetic.xlsx")
+  expect_identical(rec$checklist_md5, unname(tools::md5sum(syn)))
+  expect_equal(rec$n_checklist_names, length(nm))
+  expect_identical(rec$package_version, as.character(utils::packageVersion("PhyloCactus")))
+  expect_identical(.checklist_export_date_from_file("any_name.xlsx", .phylocactus_checklist_md5), "2026-07-01")
+
+  if (requireNamespace("jsonlite", quietly = TRUE)) {
+    parsed <- jsonlite::fromJSON(json_path)
+    expect_identical(parsed$checklist_file, "checklist_synthetic.xlsx")
+    expect_identical(parsed$checklist_md5, unname(tools::md5sum(syn)))
+    expect_equal(as.integer(parsed$n_checklist_names), length(nm))
+  }
+})
+
+test_that(".bc_dropped_or_flagged() classifies Opuntia_albicarpa_(nom_inval) and pure-letter isolate suffixes as provisional_name", {
+  checklist_names <- c("Opuntia ficus-indica", "Eriosyce odieri")
+  records <- data.frame(
+    cluster_id = c(1L, 1L, 1L, 2L),
+    sid = c("EU930380.1", "XX000001.1", "XX000002.1", "YY000001.1"),
+    locus = c("ITS", "ITS", "ITS", "rbcL"),
+    genbank_name = c(
+      "Opuntia_albicarpa_(nom_inval)",
+      "Eriosyce_odieri_HMVB",
+      "Eriosyce_(aff)_odieri",
+      "Gymnocalycium_monvillei_subsp_achirasense"
+    ),
+    stringsAsFactors = FALSE
+  )
+  res <- .bc_dropped_or_flagged(records, checklist_path = checklist_names, on_missing = "drop")
+  by_acc <- stats::setNames(res$report$reason, res$report$accession)
+  expect_identical(unname(by_acc["EU930380.1"]), "provisional_name")
+  expect_identical(unname(by_acc["XX000001.1"]), "provisional_name")
+  expect_identical(unname(by_acc["XX000002.1"]), "provisional_name")
+  expect_identical(unname(by_acc["YY000001.1"]), "not_in_checklist")
+})
+
+test_that("prepare_0_own_from_supermatrix.R selects sample and species columns by candidate priority regardless of CSV column order", {
+  script_path <- path.expand("~/Desktop/PhyloCactus_Tutorial/0_own/prepare_0_own_from_supermatrix.R")
+  skip_if(!file.exists(script_path), "prepare_0_own_from_supermatrix.R not present on this machine")
+  syn_chk <- normalizePath(testthat::test_path("testdata", "checklist_synthetic.xlsx"), mustWork = FALSE)
+  skip_if(!file.exists(syn_chk), "synthetic checklist not found")
+
+  tmp <- withr::local_tempdir()
+  meta_csv <- file.path(tmp, "meta_priority.csv")
+  out_csv <- file.path(tmp, "samples_preview.csv")
+  utils::write.csv(
+    data.frame(
+      id = c("1", "2"),
+      taxon = c("Cactaceae", "Cactaceae"),
+      sample = c("Leuenbergeria_bleo_PCG101", "E_aconcaguensis_PCG102"),
+      taxon_name = c("Wrong_taxon_1", "Wrong_taxon_2"),
+      species = c("Leuenbergeria bleo", "Eriosyce aconcaguensis"),
+      stringsAsFactors = FALSE
+    ),
+    meta_csv,
+    row.names = FALSE
+  )
+
+  rscript_bin <- file.path(R.home("bin"), "Rscript")
+  withr::local_envvar(PHYLOCACTUS_CHECKLIST = syn_chk)
+  status <- system2(rscript_bin, c(shQuote(script_path), "--recompute-sheet", shQuote(meta_csv), shQuote(out_csv)),
+                    stdout = FALSE, stderr = FALSE)
+  expect_identical(status, 0L)
+  expect_true(file.exists(out_csv))
+
+  df <- utils::read.csv(out_csv, stringsAsFactors = FALSE)
+  expect_identical(df$sample, c("Leuenbergeria_bleo_PCG101", "E_aconcaguensis_PCG102"))
+  expect_identical(df$species, c("Leuenbergeria bleo", "Eriosyce aconcaguensis"))
+  expect_identical(df$voucher, c("PCG101", "PCG102"))
+  expect_identical(df$species_in_checklist, c(TRUE, FALSE))
+})

@@ -487,7 +487,8 @@ run_marker_screening <- function(
 #' Final Marker Integration, Taxonomic Cleaning, and Ingroup-Outgroup Partitioning
 #'
 #' Integrates independently curated ingroup and outgroup sequence datasets, standardizes species binomials
-#' against the accepted checklist (Korotkova et al. 2021), and exports decoupled
+#' against the accepted checklist (Korotkova *et al*. 2021), writes per-run checklist provenance metadata
+#' to `tables/TABLE_checklist_provenance.json`, and exports decoupled
 #' FASTA sequence directories (`cleaned_markers_ingroup/`, `cleaned_markers_outgroup/`, `cleaned_markers_joint/`).
 #' Computes isolated molecular informativeness metrics (tips, length, variable sites, parsimony informative sites,
 #' GC content, and missingness) for the focal ingroup radiation to avoid outgroup-driven inflation artifacts.
@@ -1011,6 +1012,13 @@ integrate_and_clean_markers <- function(
     if (length(candidates) == 0) stop("Checklist missing a scientific name column.", call. = FALSE)
     names(full_checklist)[nm == candidates[1]] <- "pureName"
   }
+
+  n_checklist_names_total <- length(unique(trimws(as.character(stats::na.omit(full_checklist$pureName)))))
+  .write_checklist_provenance_json(
+    json_path = file.path(out_tables_dir, "TABLE_checklist_provenance.json"),
+    checklist_path = accepted_list_file,
+    n_checklist_names = n_checklist_names_total
+  )
 
   clean_checklist_species <- function(df) {
     if ("RANK" %in% names(df)) df <- dplyr::filter(df, RANK == "Species")

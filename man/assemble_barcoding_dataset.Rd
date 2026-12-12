@@ -24,7 +24,8 @@ assemble_barcoding_dataset(
   own_dir = NULL,
   notify = FALSE,
   notify_to = NULL,
-  notify_credentials = NULL
+  notify_credentials = NULL,
+  on_missing = c("drop", "flag")
 )
 }
 \arguments{
@@ -86,13 +87,18 @@ or failed, and another when a mining ends or fails (reading an existing workspac
 A notification that cannot be sent is reported and never fails the step. Defaults to \code{FALSE}.}
 
 \item{notify_to, notify_credentials}{Passed to \code{\link[=send_run_notification]{send_run_notification()}} as \code{to} and \code{credentials}.}
+
+\item{on_missing}{Character. Action for accessions whose name is absent from the checklist: \code{"drop"}
+(default) excludes them from the registry and records \code{"dropped"}, whereas \code{"flag"} retains them
+under their cleaned GenBank name and records \code{"flagged"} in \code{TABLE_barcoding_dropped_or_flagged.csv}.}
 }
 \value{
-Invisibly, a list with \code{registry}, \code{summary}, \code{marker_map}, \code{comparison} and \code{counts}.
+Invisibly, a list with \code{registry}, \code{summary}, \code{marker_map}, \code{comparison}, \code{funnel} and \code{counts}.
 Files written under \verb{output_dir/1_assembly/}: one FASTA per locus,
 \code{TABLE_barcoding_accession_registry.csv}, \code{TABLE_barcoding_cluster_marker_assignment.csv},
 \code{TABLE_barcoding_marker_assignment_comparison.csv} (when the phylogeny's table exists),
-\code{TABLE_barcoding_discarded_names.csv} and \code{TABLE_barcoding_replication_summary_assembly.csv}.
+\code{TABLE_barcoding_discarded_names.csv}, \code{TABLE_barcoding_dropped_or_flagged.csv},
+\code{TABLE_barcoding_checklist_provenance.json} and \code{TABLE_barcoding_replication_summary_assembly.csv}.
 }
 \description{
 Builds the multi-accession reference library of the molecular diagnostic section from the
@@ -103,8 +109,10 @@ Sequences present in several clusters are resolved with the phylogeny's rule and
 accession exclusions are applied, but none of the reductions to one sequence per species is: every
 accession of every species is kept. Each cluster is assigned to a locus with the same code as the
 phylogeny, from GenBank metadata cached under \verb{output_dir/cache/}. Names are reconciled against the
-checklist with the rule of \code{\link[=clean_taxonomic_names]{clean_taxonomic_names()}}; names that do not match are dropped and
-reported. Synonyms are not resolved.
+checklist with the rule of \code{\link[=clean_taxonomic_names]{clean_taxonomic_names()}}; by default (\code{on_missing = "drop"}), names
+that do not match are dropped and classified per accession in \code{TABLE_barcoding_dropped_or_flagged.csv}
+(\code{"provisional_name"}, \code{"not_in_checklist"} or \code{"duplicate_name"}), alongside
+\code{TABLE_barcoding_checklist_provenance.json}. Synonyms and approximate matches are not resolved.
 }
 \examples{
 \dontrun{

@@ -757,38 +757,67 @@ run_alignment_pipeline <- function(
 
 #' Reconcile and Validate Taxonomic Nomenclature
 #'
-#' Reconciles sequence names with an accepted checklist (e.g., the Caryophyllales.org checklist; Korotkova et al., 2021).
-#' Keeps the sequences whose name matches a name in the checklist, ignoring differences in spaces,
-#' hyphens and underscores, renames them to the spelling of the checklist, and keeps one sequence
-#' per name. Sequences whose name is not in the checklist are dropped.
+#' Reconciles sequence names with an accepted checklist (for example the Caryophyllales.org checklist;
+#' Korotkova *et al*. 2021). Keeps the sequences whose name matches a name in the checklist, ignoring
+#' differences in spaces, hyphens and underscores, renames them to the spelling of the checklist, and
+#' retains the first sequence in input order per accepted name. Synonyms and approximate matches are
+#' not resolved. By default (`on_missing = "drop"`), sequences whose name is not in the checklist are
+#' dropped; with `on_missing = "flag"`, unmatched sequences are retained under their original name
+#' field and flagged in the accession report.
+#'
+#' Alongside `<marker>_clean_names.fasta`, every run writes two audit files in `output_clean_dir`:
+#' `<marker>_clean_names_provenance.json` (checklist file name, export date, `checklist_md5`, number
+#' of checklist names read, `PhyloCactus` version and ISO-8601 run timestamp) and
+#' `<marker>_clean_names_dropped_or_flagged.csv` (`accession`, `original_name`, `reason`, `locus`,
+#' `action` and `selection_criterion`), classifying each unmatched or deduplicated record as
+#' `"provisional_name"` (open nomenclature such as `sp.`, `spp.`, `aff.`, `cf.`, `hybr.`, hybrid
+#' formulas or alphanumeric isolate codes), `"not_in_checklist"` (binomials or trinomials absent from
+#' the accepted checklist) or `"duplicate_name"` (subsequent records of an already represented name,
+#' with the selection criterion recorded). When no record is dropped or flagged, an empty CSV with
+#' the same header is written.
 #'
 #' @param raw_input_fasta Character. Path to input FASTA file containing raw GenBank sequence accessions.
 #' @param checklist_path Character. Path to accepted taxonomic checklist CSV or Excel file.
-#' @param output_clean_dir Character. Directory path where standardized FASTA sequence output will be saved.
-#' @param force_process Logical. Force reprocessing if output cached file exists? Defaults to `FALSE`.
+#' @param output_clean_dir Character. Directory path where standardized FASTA sequence output and audit files will be saved.
+#' @param force_process Logical. Force reprocessing if output cached files exist? Defaults to `FALSE`.
+#' @param on_missing Character. Action for records whose name is absent from the checklist: `"drop"`
+#'   (default) excludes them and records `"dropped"`, whereas `"flag"` retains them under their
+#'   original name field and records `"flagged"`.
 #' @return Character string path to the generated FASTA file with standardized species binomials.
+#' @references
+#' Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A., Gómez-Hinostrosa, C., Guerrero, P. C.,
+#' Hernández, H. M., Kohlbecker, A., Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D.,
+#' Nyffeler, R., Sánchez, D., Schlumpberger, B. O., & Berendsohn, W. G. (2021). Cactaceae at
+#' Caryophyllales.org – a dynamic online species-level taxonomic backbone for the family.
+#' *Willdenowia*, 51(2), 251-270. \doi{10.3372/wi.51.51208}
 #' @examples
 #' \dontrun{
 #' clean_taxonomic_names(
 #'   raw_input_fasta = "marker_rbcl.fasta",
-#'   checklist_path = "CactaceaeFullList_2026_07_01_Beatriz_Merino.xlsx",
+#'   checklist_path = phylocactus_checklist(),
 #'   output_clean_dir = "cleaned_names"
 #' )
 #' }
 #' @export
-clean_taxonomic_names <- function(raw_input_fasta, checklist_path, output_clean_dir, force_process = FALSE) {
-  
+clean_taxonomic_names <- function(raw_input_fasta,
+                                  checklist_path,
+                                  output_clean_dir,
+                                  force_process = FALSE,
+                                  on_missing = c("drop", "flag")) {
+  on_missing <- match.arg(on_missing)
   dir.create(output_clean_dir, recursive = TRUE, showWarnings = FALSE)
   marker_id <- tools::file_path_sans_ext(basename(raw_input_fasta))
   target_out <- file.path(output_clean_dir, paste0(marker_id, "_clean_names.fasta"))
-  
-  if (!force_process && file.exists(target_out)) {
+  prov_out <- file.path(output_clean_dir, paste0(marker_id, "_clean_names_provenance.json"))
+  drop_out <- file.path(output_clean_dir, paste0(marker_id, "_clean_names_dropped_or_flagged.csv"))
+
+  if (!force_process && file.exists(target_out) && file.exists(prov_out) && file.exists(drop_out)) {
     message("CACHE: Target clean names FASTA already calculated: ", target_out)
     return(target_out)
   }
-  
+
   dna_in <- Biostrings::readDNAStringSet(raw_input_fasta)
-  
+
   if (grepl("\\.xlsx?$", checklist_path, ignore.case = TRUE)) {
     sheets <- readxl::excel_sheets(checklist_path)
     checklist_sheets <- sheets[!grepl("^facts", sheets, ignore.case = TRUE)]
@@ -799,7 +828,7 @@ clean_taxonomic_names <- function(raw_input_fasta, checklist_path, output_clean_
   } else {
     checklist_df <- utils::read.csv(checklist_path, stringsAsFactors = FALSE)
   }
-  
+
   # The two sides are written in different conventions and have to be reduced to a common key before
   # they can be compared. Headers written by this package are ">Genus_species" or
   # ">Genus_species|accession|sid"; the checklist's `pureName` column is "Genus species". Compared as
@@ -822,17 +851,107 @@ clean_taxonomic_names <- function(raw_input_fasta, checklist_path, output_clean_
   # reconstruction of it. That is what reconciling against an authoritative backbone means, and it
   # keeps hyphenated epithets intact.
   checklist_names <- unique(trimws(as.character(stats::na.omit(checklist_df$pureName))))
+  .write_checklist_provenance_json(
+    json_path = prov_out,
+    checklist_path = checklist_path,
+    n_checklist_names = length(checklist_names)
+  )
+
   accepted_lookup <- stats::setNames(checklist_names, norm_key(checklist_names))
   # Two spellings of one accepted name would otherwise resolve by row order.
   accepted_lookup <- accepted_lookup[!duplicated(names(accepted_lookup))]
 
-  names_seqs <- names(dna_in)
+  names_seqs <- as.character(names(dna_in))
+  n_in <- length(names_seqs)
+  if (n_in == 0L) {
+    utils::write.csv(.empty_dropped_or_flagged_df(), drop_out, row.names = FALSE)
+    Biostrings::writeXStringSet(dna_in, target_out)
+    return(target_out)
+  }
+
+  original_name <- trimws(sub("\\|.*$", "", names_seqs))
+  accession <- ifelse(
+    grepl("|", names_seqs, fixed = TRUE),
+    trimws(sub("^[^|]*\\|([^|]*).*$", "\\1", names_seqs)),
+    NA_character_
+  )
+  accession[!nzchar(accession)] <- NA_character_
+
   leaf_keys <- norm_key(names_seqs)
   keep_idx <- leaf_keys %in% names(accepted_lookup)
-  dna_clean <- dna_in[keep_idx]
-  names(dna_clean) <- unname(accepted_lookup[leaf_keys[keep_idx]])
-  
-  dna_final <- dna_clean[!duplicated(names(dna_clean))]
+
+  if (identical(on_missing, "drop")) {
+    cand_pos <- which(keep_idx)
+    cand_names <- unname(accepted_lookup[leaf_keys[cand_pos]])
+    cand_keys <- norm_key(cand_names)
+  } else {
+    cand_pos <- seq_len(n_in)
+    cand_names <- ifelse(keep_idx, unname(accepted_lookup[leaf_keys]), original_name)
+    cand_keys <- ifelse(keep_idx, norm_key(cand_names), leaf_keys)
+  }
+
+  is_dup <- duplicated(cand_keys)
+  report_parts <- list()
+
+  if (identical(on_missing, "drop")) {
+    unmatched_pos <- which(!keep_idx)
+    if (length(unmatched_pos) > 0L) {
+      report_parts[[length(report_parts) + 1L]] <- data.frame(
+        .pos = unmatched_pos,
+        accession = accession[unmatched_pos],
+        original_name = original_name[unmatched_pos],
+        reason = .classify_unmatched_taxonomic_name(original_name[unmatched_pos]),
+        locus = rep(marker_id, length(unmatched_pos)),
+        action = rep("dropped", length(unmatched_pos)),
+        selection_criterion = rep(NA_character_, length(unmatched_pos)),
+        stringsAsFactors = FALSE
+      )
+    }
+  } else {
+    flagged_pos <- cand_pos[!is_dup & !keep_idx[cand_pos]]
+    if (length(flagged_pos) > 0L) {
+      report_parts[[length(report_parts) + 1L]] <- data.frame(
+        .pos = flagged_pos,
+        accession = accession[flagged_pos],
+        original_name = original_name[flagged_pos],
+        reason = .classify_unmatched_taxonomic_name(original_name[flagged_pos]),
+        locus = rep(marker_id, length(flagged_pos)),
+        action = rep("flagged", length(flagged_pos)),
+        selection_criterion = rep(NA_character_, length(flagged_pos)),
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+
+  if (any(is_dup)) {
+    dup_pos <- cand_pos[is_dup]
+    first_pos <- cand_pos[match(cand_keys[is_dup], cand_keys)]
+    retained_id <- ifelse(!is.na(accession[first_pos]), accession[first_pos], names_seqs[first_pos])
+    report_parts[[length(report_parts) + 1L]] <- data.frame(
+      .pos = dup_pos,
+      accession = accession[dup_pos],
+      original_name = original_name[dup_pos],
+      reason = rep("duplicate_name", length(dup_pos)),
+      locus = rep(marker_id, length(dup_pos)),
+      action = rep("dropped", length(dup_pos)),
+      selection_criterion = paste0("first_in_input_order_retained (retained: ", retained_id, ")"),
+      stringsAsFactors = FALSE
+    )
+  }
+
+  if (length(report_parts) > 0L) {
+    report_df <- do.call(rbind, report_parts)
+    report_df <- report_df[order(report_df$.pos, report_df$reason),
+                           c("accession", "original_name", "reason", "locus", "action", "selection_criterion"),
+                           drop = FALSE]
+    rownames(report_df) <- NULL
+  } else {
+    report_df <- .empty_dropped_or_flagged_df()
+  }
+  utils::write.csv(report_df, drop_out, row.names = FALSE)
+
+  dna_final <- dna_in[cand_pos[!is_dup]]
+  names(dna_final) <- cand_names[!is_dup]
   Biostrings::writeXStringSet(dna_final, target_out)
   return(target_out)
 }

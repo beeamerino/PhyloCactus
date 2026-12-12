@@ -52,7 +52,8 @@ A data frame with the marker summary, with separate ingroup and joint metrics.
 }
 \description{
 Integrates independently curated ingroup and outgroup sequence datasets, standardizes species binomials
-against the accepted checklist (Korotkova et al. 2021), and exports decoupled
+against the accepted checklist (Korotkova \emph{et al}. 2021), writes per-run checklist provenance metadata
+to \code{tables/TABLE_checklist_provenance.json}, and exports decoupled
 FASTA sequence directories (\verb{cleaned_markers_ingroup/}, \verb{cleaned_markers_outgroup/}, \verb{cleaned_markers_joint/}).
 Computes isolated molecular informativeness metrics (tips, length, variable sites, parsimony informative sites,
 GC content, and missingness) for the focal ingroup radiation to avoid outgroup-driven inflation artifacts.

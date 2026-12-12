@@ -35,11 +35,160 @@ jobs:
           extra-packages: any::pkgdown, local::.
           needs: website
 
+      - name: Cache pkgdown external JS assets
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/R/pkgdown
+          key: ${{ runner.os }}-pkgdown-js-cache-v1
+
+      - name: Pre-warm pkgdown JS cache with retries and fallback mirrors
+        shell: Rscript {0}
+        run: |
+          ns <- asNamespace("pkgdown")
+          cache_root <- tools::R_user_dir("pkgdown", "cache")
+          dir.create(cache_root, recursive = TRUE, showWarnings = FALSE)
+
+          specs <- list()
+          if (exists("external_dependencies", envir = ns, inherits = FALSE) &&
+              exists("cached_dependency", envir = ns, inherits = FALSE)) {
+            walk_ast <- function(e) {
+              if (is.call(e)) {
+                if (identical(e[[1]], as.name("cached_dependency"))) {
+                  cl <- match.call(ns$cached_dependency, e)
+                  specs[[length(specs) + 1L]] <<- list(
+                    name = eval(cl$name, envir = ns),
+                    version = eval(cl$version, envir = ns),
+                    files = eval(cl$files, envir = ns)
+                  )
+                } else {
+                  for (i in seq_along(e)) if (!is.null(e[[i]])) walk_ast(e[[i]])
+                }
+              }
+            }
+            walk_ast(body(ns$external_dependencies))
+          }
+
+          if (length(specs) == 0L) {
+            specs <- list(
+              list(
+                name = "headroom", version = "0.11.0",
+                files = list(
+                  list(url = "https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js",
+                       integrity = "sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0="),
+                  list(url = "https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js",
+                       integrity = "sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=")
+                )
+              ),
+              list(
+                name = "bootstrap-toc", version = "1.0.1",
+                files = list(
+                  list(url = "https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@v1.0.1/dist/bootstrap-toc.min.js",
+                       integrity = "sha256-4veVQbu7//Lk5TSmc7YV48MxtMy98e26cf5MrgZYnwo=")
+                )
+              ),
+              list(
+                name = "clipboard.js", version = "2.0.11",
+                files = list(
+                  list(url = "https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.11/clipboard.min.js",
+                       integrity = "sha512-7O5pXpc0oCRrxk8RUfDYFgn0nO1t+jLuIOQdOMRp4APB7uZ4vSjspzp5y6YDtDs4VzUSTbWzBFZ/LKJhnyFOKw==")
+                )
+              ),
+              list(
+                name = "search", version = "1.0.0",
+                files = list(
+                  list(url = "https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.min.js",
+                       integrity = "sha512-KnvCNMwWBGCfxdOtUpEtYgoM59HHgjHnsVGSxxgz7QH1DYeURk+am9p3J+gsOevfE29DV0V+/Dd52ykTKxN5fA=="),
+                  list(url = "https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js",
+                       integrity = "sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg=="),
+                  list(url = "https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js",
+                       integrity = "sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==")
+                )
+              )
+            )
+          }
+
+          fallback_mirrors <- list(
+            "https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@v1.0.1/dist/bootstrap-toc.min.js" = c(
+              "https://unpkg.com/bootstrap-toc@1.0.1/dist/bootstrap-toc.min.js",
+              "https://fastly.jsdelivr.net/gh/afeld/bootstrap-toc@v1.0.1/dist/bootstrap-toc.min.js",
+              "https://gcore.jsdelivr.net/gh/afeld/bootstrap-toc@v1.0.1/dist/bootstrap-toc.min.js",
+              "https://raw.githubusercontent.com/afeld/bootstrap-toc/v1.0.1/dist/bootstrap-toc.min.js"
+            ),
+            "https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" = c(
+              "https://cdn.jsdelivr.net/npm/headroom.js@0.11.0/dist/headroom.min.js",
+              "https://unpkg.com/headroom.js@0.11.0/dist/headroom.min.js"
+            ),
+            "https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" = c(
+              "https://cdn.jsdelivr.net/npm/headroom.js@0.11.0/dist/jQuery.headroom.min.js",
+              "https://unpkg.com/headroom.js@0.11.0/dist/jQuery.headroom.min.js"
+            ),
+            "https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.11/clipboard.min.js" = c(
+              "https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js",
+              "https://unpkg.com/clipboard@2.0.11/dist/clipboard.min.js"
+            ),
+            "https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.min.js" = c(
+              "https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js",
+              "https://unpkg.com/fuse.js@6.4.6/dist/fuse.min.js"
+            ),
+            "https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" = c(
+              "https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.0/dist/autocomplete.jquery.min.js",
+              "https://unpkg.com/autocomplete.js@0.38.0/dist/autocomplete.jquery.min.js"
+            ),
+            "https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" = c(
+              "https://cdn.jsdelivr.net/npm/mark.js@8.11.1/dist/mark.min.js",
+              "https://unpkg.com/mark.js@8.11.1/dist/mark.min.js"
+            )
+          )
+
+          verify_integrity <- function(path, integrity) {
+            tryCatch({
+              ns$check_integrity(path, integrity)
+              TRUE
+            }, error = function(e) FALSE)
+          }
+
+          for (sp in specs) {
+            dep_dir <- file.path(cache_root, sp$name, sp$version)
+            dir.create(dep_dir, recursive = TRUE, showWarnings = FALSE)
+            for (f in sp$files) {
+              dest <- file.path(dep_dir, basename(f$url))
+              if (file.exists(dest) && verify_integrity(dest, f$integrity)) {
+                message("Cached and verified: ", sp$name, "/", sp$version, "/", basename(f$url))
+                next
+              }
+              if (file.exists(dest)) unlink(dest)
+              urls <- unique(c(f$url, fallback_mirrors[[f$url]]))
+              fetched <- FALSE
+              for (u in urls) {
+                tmp <- paste0(dest, ".tmp")
+                if (file.exists(tmp)) unlink(tmp)
+                st <- system2(
+                  "curl",
+                  c("-fsSL", "--retry", "5", "--retry-delay", "3",
+                    "--retry-all-errors", "--connect-timeout", "15", "-o", tmp, u)
+                )
+                if (identical(st, 0L) && file.exists(tmp) && verify_integrity(tmp, f$integrity)) {
+                  file.rename(tmp, dest)
+                  message("Fetched and verified: ", sp$name, "/", sp$version, "/", basename(f$url), " from ", u)
+                  fetched <- TRUE
+                  break
+                }
+                if (file.exists(tmp)) unlink(tmp)
+                message("Mirror attempt failed for ", basename(f$url), ": ", u)
+              }
+              if (!fetched) {
+                stop("Failed to download and verify pkgdown external dependency: ", f$url, call. = FALSE)
+              }
+            }
+          }
+
+          invisible(ns$external_dependencies(list()))
+
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      - name: Deploy to GitHub pages 🚀
+      - name: Deploy to GitHub pages
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:

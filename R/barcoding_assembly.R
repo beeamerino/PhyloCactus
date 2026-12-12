@@ -156,6 +156,70 @@ barcoding_outgroup_taxids <- function() {
   tab
 }
 
+#' Accession-level drop or flag report of step 1 (provisional_name, not_in_checklist, duplicate_name)
+#' @noRd
+.bc_dropped_or_flagged <- function(records, checklist_path = NULL, on_missing = c("drop", "flag")) {
+  on_missing <- match.arg(on_missing)
+  if (nrow(records) == 0L) {
+    empty_rec <- records
+    empty_rec$species <- character(0)
+    return(list(dedup = empty_rec, retained = empty_rec, report = .empty_dropped_or_flagged_df()))
+  }
+
+  ls_key <- paste(records$locus, records$sid)
+  is_dup_ls <- duplicated(ls_key)
+  report_parts <- list()
+  if (any(is_dup_ls)) {
+    first_idx <- match(ls_key[is_dup_ls], ls_key)
+    kept_cid <- records$cluster_id[first_idx]
+    report_parts[[length(report_parts) + 1L]] <- data.frame(
+      accession = as.character(records$sid[is_dup_ls]),
+      original_name = as.character(records$genbank_name[is_dup_ls]),
+      reason = rep("duplicate_name", sum(is_dup_ls)),
+      locus = as.character(records$locus[is_dup_ls]),
+      action = rep("dropped", sum(is_dup_ls)),
+      selection_criterion = paste0("first_cluster_in_locus_retained (cluster_id=", kept_cid, ")"),
+      stringsAsFactors = FALSE
+    )
+  }
+
+  dedup <- records[!is_dup_ls, , drop = FALSE]
+  dedup$species <- .bc_resolve_names(dedup$genbank_name, checklist_path)
+  unmatched <- which(is.na(dedup$species))
+  if (length(unmatched) > 0L) {
+    report_parts[[length(report_parts) + 1L]] <- data.frame(
+      accession = as.character(dedup$sid[unmatched]),
+      original_name = as.character(dedup$genbank_name[unmatched]),
+      reason = .classify_unmatched_taxonomic_name(dedup$genbank_name[unmatched]),
+      locus = as.character(dedup$locus[unmatched]),
+      action = rep(if (identical(on_missing, "drop")) "dropped" else "flagged", length(unmatched)),
+      selection_criterion = rep(NA_character_, length(unmatched)),
+      stringsAsFactors = FALSE
+    )
+  }
+
+  if (identical(on_missing, "drop")) {
+    retained <- dedup[!is.na(dedup$species), , drop = FALSE]
+  } else {
+    retained <- dedup
+    if (length(unmatched) > 0L) {
+      retained$species[unmatched] <- .bc_resolve_names(retained$genbank_name[unmatched], checklist_path = NULL)
+    }
+  }
+
+  if (length(report_parts) > 0L) {
+    report_df <- do.call(rbind, report_parts)
+    report_df <- report_df[order(report_df$locus, report_df$reason, report_df$original_name, report_df$accession),
+                           c("accession", "original_name", "reason", "locus", "action", "selection_criterion"),
+                           drop = FALSE]
+    rownames(report_df) <- NULL
+  } else {
+    report_df <- .empty_dropped_or_flagged_df()
+  }
+
+  list(dedup = dedup, retained = retained, report = report_df)
+}
+
 #' Resolve sids present in more than one cluster, with the rule of assemble_ingroup_phylotar()
 #'
 #' A sid in some cluster whose parent is `preferred_parent` is kept only there; otherwise it is kept
@@ -364,8 +428,10 @@ barcoding_outgroup_taxids <- function() {
 #' accession exclusions are applied, but none of the reductions to one sequence per species is: every
 #' accession of every species is kept. Each cluster is assigned to a locus with the same code as the
 #' phylogeny, from GenBank metadata cached under `output_dir/cache/`. Names are reconciled against the
-#' checklist with the rule of [clean_taxonomic_names()]; names that do not match are dropped and
-#' reported. Synonyms are not resolved.
+#' checklist with the rule of [clean_taxonomic_names()]; by default (`on_missing = "drop"`), names
+#' that do not match are dropped and classified per accession in `TABLE_barcoding_dropped_or_flagged.csv`
+#' (`"provisional_name"`, `"not_in_checklist"` or `"duplicate_name"`), alongside
+#' `TABLE_barcoding_checklist_provenance.json`. Synonyms and approximate matches are not resolved.
 #'
 #' @param wd_path Character. The `phylotaR` workspace, shared with the phylogeny (e.g.
 #'   `0_phylotaR_raw_Ingroup`).
@@ -406,14 +472,18 @@ barcoding_outgroup_taxids <- function() {
 #'   or failed, and another when a mining ends or fails (reading an existing workspace mines nothing).
 #'   A notification that cannot be sent is reported and never fails the step. Defaults to `FALSE`.
 #' @param notify_to,notify_credentials Passed to [send_run_notification()] as `to` and `credentials`.
+#' @param on_missing Character. Action for accessions whose name is absent from the checklist: `"drop"`
+#'   (default) excludes them from the registry and records `"dropped"`, whereas `"flag"` retains them
+#'   under their cleaned GenBank name and records `"flagged"` in `TABLE_barcoding_dropped_or_flagged.csv`.
 #' @param phylogeny_map_file Character or `NULL`. Cluster-to-locus table of the phylogeny, compared
 #'   with Module 14's own when it exists. Defaults to
 #'   `1_phylotaR_out_Ingroup/TABLE_CLUSTER_MARKER_ASSIGNMENT_INGROUP.csv` next to `wd_path`.
-#' @return Invisibly, a list with `registry`, `summary`, `marker_map`, `comparison` and `counts`.
+#' @return Invisibly, a list with `registry`, `summary`, `marker_map`, `comparison`, `funnel` and `counts`.
 #'   Files written under `output_dir/1_assembly/`: one FASTA per locus,
 #'   `TABLE_barcoding_accession_registry.csv`, `TABLE_barcoding_cluster_marker_assignment.csv`,
 #'   `TABLE_barcoding_marker_assignment_comparison.csv` (when the phylogeny's table exists),
-#'   `TABLE_barcoding_discarded_names.csv` and `TABLE_barcoding_replication_summary_assembly.csv`.
+#'   `TABLE_barcoding_discarded_names.csv`, `TABLE_barcoding_dropped_or_flagged.csv`,
+#'   `TABLE_barcoding_checklist_provenance.json` and `TABLE_barcoding_replication_summary_assembly.csv`.
 #' @references
 #' Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A., Gómez-Hinostrosa, C., Guerrero, P. C.,
 #' Hernández, H. M., Kohlbecker, A., Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D.,
@@ -447,7 +517,9 @@ assemble_barcoding_dataset <- function(wd_path,
                                        own_dir = NULL,
                                        notify = FALSE,
                                        notify_to = NULL,
-                                       notify_credentials = NULL) {
+                                       notify_credentials = NULL,
+                                       on_missing = c("drop", "flag")) {
+  on_missing <- match.arg(on_missing)
   .bc_assert_output_dir(output_dir)
   # Email when step 1 ends, finished or failed; the email of the mining is sent apart
   step_done <- FALSE
@@ -617,18 +689,37 @@ assemble_barcoding_dataset <- function(wd_path,
 
   kept$locus <- marker_map$Marker_std[match(as.character(kept$cluster_id), marker_map$ID)]
   kept <- kept[!is.na(kept$locus), , drop = FALSE]
-  kept <- kept[!duplicated(paste(kept$locus, kept$sid)), , drop = FALSE]
 
-  # 5. Names, with the rule of clean_taxonomic_names()
-  kept$species <- .bc_resolve_names(kept$genbank_name, checklist_path)
+  # 5. Names, with the rule of clean_taxonomic_names(), checklist provenance JSON and accession report
+  n_chk_names <- if (is.null(checklist_path) || (length(checklist_path) == 1L && is.na(checklist_path))) {
+    0L
+  } else if (length(checklist_path) == 1L && file.exists(checklist_path)) {
+    length(.bc_read_checklist_names(checklist_path))
+  } else {
+    length(unique(trimws(as.character(checklist_path)[!is.na(checklist_path)])))
+  }
+  .write_checklist_provenance_json(
+    json_path = file.path(dir_asm, "TABLE_barcoding_checklist_provenance.json"),
+    checklist_path = checklist_path,
+    n_checklist_names = n_chk_names
+  )
+
+  df_res <- .bc_dropped_or_flagged(kept, checklist_path = checklist_path, on_missing = on_missing)
+  kept <- df_res$dedup
   discarded <- kept[is.na(kept$species), , drop = FALSE]
   discarded_tab <- .bc_discarded_names(kept)
   utils::write.csv(discarded_tab, file.path(dir_asm, "TABLE_barcoding_discarded_names.csv"), row.names = FALSE)
-  log_message("Accessions dropped because their name is not in the checklist: ", nrow(discarded),
-              " in ", length(unique(discarded$genbank_name)), " names.")
+  utils::write.csv(df_res$report, file.path(dir_asm, "TABLE_barcoding_dropped_or_flagged.csv"), row.names = FALSE)
+  if (identical(on_missing, "drop")) {
+    log_message("Accessions dropped because their name is not in the checklist: ", nrow(discarded),
+                " in ", length(unique(discarded$genbank_name)), " names.")
+  } else {
+    log_message("Accessions flagged because their name is not in the checklist (retained under on_missing = \"flag\"): ",
+                nrow(discarded), " in ", length(unique(discarded$genbank_name)), " names.")
+  }
 
   # 6. Registry, FASTA files and per-locus summary
-  registry <- .bc_build_registry(kept[!is.na(kept$species), , drop = FALSE])
+  registry <- .bc_build_registry(df_res$retained)
   sequences <- vapply(registry$sid, function(s) rawToChar(selected@sqs[[s]]@sq), character(1))
   names(sequences) <- registry$sid
   # Own data: records of own_dir join their loci before the cut of long records
