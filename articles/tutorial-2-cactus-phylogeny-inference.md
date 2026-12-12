@@ -245,8 +245,8 @@ the three tribes of Opuntioideae, where the constraint follows
 transcriptome trees and plastome trees place Opuntieae sister to the
 other two tribes (Majure *et al*., 2019, 2023), and the internal
 arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae
-plus BCT), which conflicts with Amaral *et al*. (2022) and with Zuntini
-*et al*. (2024).
+plus BCT), which conflicts with Amaral *et al*. (2022) and is weakly
+supported in Zuntini *et al*. (2024).
 
 In the reference run, the constrained tree differs slightly from the
 reference trees in Stage 4 at shared terminals. Of the eleven
@@ -266,16 +266,14 @@ placement of Rhipsalideae as sister to Notocacteae + BCT (core
 Cactoideae II, following Guerrero *et al*., 2019) conflicts with Amaral
 *et al*. (2022) (ultrafast bootstrap 87, below the threshold of 95
 recommended for `IQ-TREE`; Minh *et al*., 2013; Hoang *et al*., 2018)
-and with Zuntini *et al*. (2024), whose tree has no node joining
-Rhipsalideae with Notocacteae + BCT and places Rhipsalideae with
-*Frailea* (local posterior probability 0.58) and that clade with
-*Calymmanthium* and core Cactoideae I (0.93). Amaral *et al*. (2022)
-also differs in supported tribe relationships within Opuntioideae and in
-the placement of *Copiapoa* and *Calymmanthium*. Core Cactoideae II was
-then checked on this matrix by repeating the maximum-likelihood search
-with that bipartition removed from the constraint and everything else
-unchanged: the relaxed search recovered core Cactoideae II, with
-Rhipsalideae (56 terminals) sister to BCT (250) plus Notocacteae (64).
+and receives weak support from Zuntini *et al*. (2024) (local posterior
+probability 0.58–0.93). Amaral *et al*. (2022) also differs in supported
+tribe relationships within Opuntioideae and in the placement of
+*Copiapoa* and *Calymmanthium*. Core Cactoideae II was then checked on
+this matrix by repeating the maximum-likelihood search with that
+bipartition removed from the constraint and everything else unchanged:
+the relaxed search recovered core Cactoideae II, with Rhipsalideae (56
+terminals) sister to BCT (250) plus Notocacteae (64).
 
 The
 [`calculate_ml_tree()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_ml_tree.md)
@@ -1185,7 +1183,7 @@ integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus
 - Felsenstein, 1981. Evolutionary trees from DNA sequences: A maximum
   likelihood approach. *Journal of Molecular Evolution*, 17(6), 368–376.
   <https://doi.org/10.1007/BF01734359>
-- Flouri *et al*., 2015. The phylogenetic likelihood library.
+- Flouri *et al*., 2015. The Phylogenetic Likelihood Library.
   *Systematic Biology*, 64(2), 356–362.
   <https://doi.org/10.1093/sysbio/syu084>
 - Guerrero *et al*., 2019. Phylogenetic relationships and evolutionary
@@ -1194,7 +1192,7 @@ integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus
 - Heled & Bouckaert, 2013. Looking for trees in the forest: summary tree
   from posterior samples. *BMC Evolutionary Biology*, 13, 221.
   <https://doi.org/10.1186/1471-2148-13-221>
-- Hernández-Hernández *et al*., 2014. Beyond aridification: multiple
+- Hernández-Hernández *et al*., 2014. Beyond aridification: Multiple
   explanations for the elevated diversification of cacti in the New
   World Succulent Biome. *New Phytologist*, 202(4), 1382–1397.
   <https://doi.org/10.1111/nph.12752>
@@ -1204,7 +1202,7 @@ integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus
 - Hurvich & Tsai, 1989. Regression and time series model selection in
   small samples. *Biometrika*, 76(2), 297–307.
   <https://doi.org/10.1093/biomet/76.2.297>
-- Kozlov *et al*., 2019. RAxML-NG: a fast, scalable and user-friendly
+- Kozlov *et al*., 2019. RAxML-NG: A fast, scalable and user-friendly
   tool for maximum likelihood phylogenetic inference. *Bioinformatics*,
   35(21), 4453–4455. <https://doi.org/10.1093/bioinformatics/btz305>
 - Lemoine *et al*., 2018. Renewing Felsenstein’s phylogenetic bootstrap
@@ -1240,11 +1238,11 @@ integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus
 - Robinson & Foulds, 1981. Comparison of phylogenetic trees.
   *Mathematical Biosciences*, 53(1-2), 131–147.
   <https://doi.org/10.1016/0025-5564(81)90043-2>
-- Sanderson, 2002. Estimating absolute rates of molecular evolution and
-  divergence times: a penalized likelihood approach. *Molecular Biology
+- Sanderson, 2002. Estimating Absolute Rates of Molecular Evolution and
+  Divergence Times: A Penalized Likelihood Approach. *Molecular Biology
   and Evolution*, 19(1), 101–109.
   <https://doi.org/10.1093/oxfordjournals.molbev.a003974>
-- Smith & O’Meara, 2012. treePL: divergence time estimation using
+- Smith & O’Meara, 2012. TreePL: Divergence time estimation using
   penalized likelihood for large phylogenies. *Bioinformatics*, 28(20),
   2689–2690. <https://doi.org/10.1093/bioinformatics/bts492>
 - Wu *et al*., 2026. Integrated analysis of fossils and molecular
