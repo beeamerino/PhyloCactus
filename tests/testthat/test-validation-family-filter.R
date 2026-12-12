@@ -38,8 +38,45 @@ test_that("a CSV checklist gives the family from its Family column, and stops wi
   expect_error(PhyloCactus:::.checklist_family_names(bad, family = "Cactaceae"), "family", ignore.case = TRUE)
 })
 
-test_that("the family filter of validate_phylogenies() uses the checklist, not the constraint table", {
+test_that("the family filter of validate_phylogenies() drops outgroups without pruning non-checklist family tips", {
   b <- paste(deparse(body(PhyloCactus::validate_phylogenies)), collapse = "\n")
   expect_true(grepl(".checklist_family_names(checklist_csv", b, fixed = TRUE))
+  expect_true(grepl(".checklist_accepted_species(checklist_csv", b, fixed = TRUE))
   expect_false(grepl("setdiff(tr_before$tip.label, cactaceae_tips)", b, fixed = TRUE))
+
+  skip_if_not_installed("TreeDist")
+  d <- withr::local_tempdir()
+  t_focal <- "((Portulaca_oleracea,Anacampseros_retusa),(Leuenbergeria_bleo,((Opuntia_robusta,Opuntia_stricta),(Cereus_jamacaru,Parodia_graessneri))));"
+  t_ref   <- "((Portulaca_oleracea,Anacampseros_retusa),(Leuenbergeria_bleo,((Opuntia_robusta,Opuntia_stricta),(Cereus_jamacaru,Parodia_synonym))));"
+  f1 <- file.path(d, "focal.tree"); writeLines(t_focal, f1)
+  f2 <- file.path(d, "ref.tree");   writeLines(t_ref, f2)
+  ck <- file.path(d, "ck.csv")
+  utils::write.csv(data.frame(
+    pureName = c("Leuenbergeria bleo", "Opuntia robusta", "Opuntia stricta",
+                 "Cereus jamacaru", "Parodia graessneri",
+                 "Portulaca oleracea", "Anacampseros retusa"),
+    Family   = c(rep("Cactaceae", 5), "Portulacaceae", "Anacampserotaceae")
+  ), ck, row.names = FALSE)
+  cm <- file.path(d, "cm.csv")
+  utils::write.csv(data.frame(
+    Genus = c("Leuenbergeria", "Opuntia", "Opuntia", "Cereus", "Parodia", "Portulaca", "Anacampseros"),
+    Specie_name = c("Leuenbergeria_bleo", "Opuntia_robusta", "Opuntia_stricta",
+                    "Cereus_jamacaru", "Parodia_graessneri", "Portulaca_oleracea", "Anacampseros_retusa"),
+    Clade = c("Leuenbergeria", "Opuntieae", "Opuntieae", "BCT", "Notocacteae", "Portulaca", "Anacampseros"),
+    Subfam = c("Leuenbergerioideae", "Opuntioideae", "Opuntioideae", "Cactoideae", "Cactoideae", "Portulacoideae", "Anacampserotoideae"),
+    Family = c(rep("Cactaceae", 5), "Portulacaceae", "Anacampserotaceae")
+  ), cm, row.names = FALSE)
+
+  out <- file.path(d, "val")
+  suppressMessages(suppressWarnings(validate_phylogenies(
+    trees_mapping_list = list(FocalTree = f1, Amaral = f2),
+    checklist_csv = ck, constraints_map = cm, out_dir = out, min_tips = 4L
+  )))
+  aud <- utils::read.csv(file.path(out, "tables", "SUPP_checklist_audit_summary.csv"), stringsAsFactors = FALSE)
+  expect_identical(aud$species_outgroup_removed, c(2L, 2L))
+  expect_identical(aud$species_family_retained, c(5L, 5L))
+  expect_identical(aud$species_not_in_checklist, c(0L, 1L))
+  # Parodia is preserved in shared genera even though Amaral sampled it under Parodia_synonym
+  sh_gen <- utils::read.csv(file.path(out, "tables", "SUPP_shared_genera_all.csv"), stringsAsFactors = FALSE)
+  expect_true("Parodia" %in% sh_gen$genus)
 })

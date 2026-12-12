@@ -20,13 +20,28 @@ safe_keep_tip <- function(tree, tips_to_keep) {
   safe_drop_tip(tree, setdiff(tree$tip.label, tips_to_keep))
 }
 
+#' Canonical non-trivial internal bipartitions of an unrooted tree
+#' @noRd
+.internal_bipartitions <- function(tr) {
+  tr <- ape::unroot(tr)
+  n <- length(tr$tip.label)
+  if (n < 4L) return(character(0))
+  pp <- ape::prop.part(tr)
+  lab <- attr(pp, "labels")
+  ref <- sort(lab)[1]
+  k <- vapply(pp, function(i) {
+    s <- lab[i]
+    if (ref %in% s) s <- setdiff(lab, s)
+    if (length(s) < 2L || length(s) > n - 2L) NA_character_ else paste(sort(s), collapse = "|")
+  }, character(1))
+  unique(stats::na.omit(k))
+}
+
 #' Compute Pairwise Tree-Distance Metric Across a List of Trees
 #'
 #' Internal helper used by `validate_phylogenies()`. For every pair of trees in `tree_list`,
 #' prunes both trees down to their shared taxon set (skipping pairs sharing fewer than
-#' `min_tips` taxa) and evaluates `FUN` on the pruned pair. Extracted as a standalone,
-#' independently testable package-internal function (previously a closure nested inside
-#' `validate_phylogenies()`).
+#' `min_tips` taxa) and evaluates `FUN` on the pruned pair.
 #'
 #' @param tree_list Named list of `phylo` objects to compare pairwise.
 #' @param FUN Function accepting two pruned `phylo` objects and a `normalize` argument
@@ -57,12 +72,6 @@ compute_pairwise_metric <- function(tree_list, FUN, min_tips = 4L) {
       } else {
         t1p <- safe_keep_tip(t1, common)
         t2p <- safe_keep_tip(t2, common)
-        # Normalized tree-distance metrics (e.g. RF) divide by the maximum possible
-        # distance for the shared taxon set (2*(n-3) for unrooted binary trees), which
-        # is zero at n = 3: normalize = TRUE then yields 0/0 = NaN, which is.na()
-        # treats as missing even though the comparison is well defined (a single
-        # unrooted topology exists for 3 taxa, so the raw distance is always 0). Fall
-        # back to the raw, un-normalized metric below that threshold.
         if (length(common) < 4L) {
           out_dist[i, j] <- out_dist[j, i] <- FUN(t1p, t2p, normalize = FALSE)
         } else {
@@ -75,50 +84,178 @@ compute_pairwise_metric <- function(tree_list, FUN, min_tips = 4L) {
   list(distance = out_dist, common_n = out_n)
 }
 
+#' Extended full-tree total-split Robinson-Foulds distance without pruning unshared species
+#'
+#' Compares all internal bipartitions and all terminal species branches of each full tree,
+#' so unshared or non-checklist species as well as topological conflict contribute to the distance.
+#' @noRd
+compute_full_tree_rf <- function(tree_list, min_tips = 4L) {
+  n <- length(tree_list)
+  out_dist <- matrix(NA_real_, n, n)
+  out_n    <- matrix(NA_integer_, n, n)
+  rownames(out_dist) <- colnames(out_dist) <- names(tree_list)
+  rownames(out_n)    <- colnames(out_n)    <- names(tree_list)
+  diag(out_dist) <- 0
+  full_tips <- vapply(tree_list, function(x) length(x$tip.label), integer(1))
+  full_ints <- vapply(tree_list, function(x) length(.internal_bipartitions(x)), integer(1))
+  tot_splits <- full_ints + full_tips
+  diag(out_n) <- full_tips
+
+  for (i in 1:(n - 1)) {
+    for (j in (i + 1):n) {
+      t1 <- tree_list[[i]]
+      t2 <- tree_list[[j]]
+      common <- intersect(t1$tip.label, t2$tip.label)
+      out_n[i, j] <- out_n[j, i] <- length(common)
+      if (length(common) < min_tips) {
+        out_dist[i, j] <- out_dist[j, i] <- NA_real_
+      } else {
+        b1 <- if (length(common) >= 4L) .internal_bipartitions(safe_keep_tip(t1, common)) else character(0)
+        b2 <- if (length(common) >= 4L) .internal_bipartitions(safe_keep_tip(t2, common)) else character(0)
+        shared_int <- sum(b1 %in% b2)
+        shared_tot <- shared_int + length(common)
+        out_dist[i, j] <- out_dist[j, i] <- 1 - (2 * shared_tot) / (tot_splits[i] + tot_splits[j])
+      }
+    }
+  }
+
+  list(distance = out_dist, common_n = out_n)
+}
+
+#' Extended full-tree Different Phylogenetic Information distance without pruning unshared species
+#' @noRd
+compute_full_tree_dpi <- function(tree_list, min_tips = 4L) {
+  n <- length(tree_list)
+  out_dist <- matrix(NA_real_, n, n)
+  out_n    <- matrix(NA_integer_, n, n)
+  rownames(out_dist) <- colnames(out_dist) <- names(tree_list)
+  rownames(out_n)    <- colnames(out_n)    <- names(tree_list)
+  diag(out_dist) <- 0
+  diag(out_n) <- vapply(tree_list, function(x) length(x$tip.label), integer(1))
+  info_full <- vapply(tree_list, function(x) as.numeric(TreeDist::SplitwiseInfo(x)), numeric(1))
+
+  for (i in 1:(n - 1)) {
+    for (j in (i + 1):n) {
+      t1 <- tree_list[[i]]
+      t2 <- tree_list[[j]]
+      common <- intersect(t1$tip.label, t2$tip.label)
+      out_n[i, j] <- out_n[j, i] <- length(common)
+      if (length(common) < min_tips) {
+        out_dist[i, j] <- out_dist[j, i] <- NA_real_
+      } else {
+        spi <- as.numeric(TreeDist::SharedPhylogeneticInfo(t1, t2))
+        tot <- info_full[i] + info_full[j]
+        out_dist[i, j] <- out_dist[j, i] <- if (tot > 0) max(0, (tot - 2 * spi) / tot) else 0
+      }
+    }
+  }
+
+  list(distance = out_dist, common_n = out_n)
+}
+
+#' Extract the clade of the target family by removing only non-family outgroup terminals
+#' @noRd
+.extract_family_clade <- function(tr, acc_family_genera, other_family_genera) {
+  g <- sub("_.*", "", tr$tip.label)
+  in_acc <- tr$tip.label[g %in% acc_family_genera]
+  out_cand <- tr$tip.label[g %in% other_family_genera]
+  if (length(out_cand) == 0L) return(tr)
+  if (length(in_acc) >= 2L && length(tr$tip.label) >= 4L) {
+    utr <- ape::unroot(tr)
+    pp <- ape::prop.part(utr)
+    lab <- attr(pp, "labels")
+    best <- NULL
+    for (ix in pp) {
+      for (side in list(lab[ix], setdiff(lab, lab[ix]))) {
+        if (all(in_acc %in% side) && !any(out_cand %in% side)) {
+          if (is.null(best) || length(side) < length(best)) best <- side
+        }
+      }
+    }
+    if (!is.null(best)) return(safe_keep_tip(tr, best))
+  }
+  safe_keep_tip(tr, setdiff(tr$tip.label, out_cand))
+}
+
+#' Accepted species binomials of `family` in a checklist (normalising the hybrid multiplication sign)
+#' @noRd
+.checklist_accepted_species <- function(checklist, family = "Cactaceae") {
+  if (grepl("\\.xlsx?$", checklist, ignore.case = TRUE)) {
+    sheets <- readxl::excel_sheets(checklist)
+    if (!family %in% sheets) stop("The checklist has no sheet named '", family, "'.", call. = FALSE)
+    d <- readxl::read_excel(checklist, sheet = family)
+  } else {
+    d <- utils::read.csv(checklist, stringsAsFactors = FALSE)
+    fc <- intersect(c("Family", "family"), names(d))
+    if (!length(fc)) stop("The CSV checklist needs a Family column for the family filter.", call. = FALSE)
+    d <- d[d[[fc[1]]] %in% family, , drop = FALSE]
+  }
+  if (!"pureName" %in% names(d)) stop("The checklist has no pureName column.", call. = FALSE)
+  vals <- if ("RANK" %in% names(d)) d$pureName[d$RANK == "Species"] else d$pureName
+  vals <- gsub("\u00d7 *", "", vals[!is.na(vals)])
+  unique(sort(standardize_taxon(vals)))
+}
+
+#' Names of sheets or rows belonging to families other than `family` in a checklist
+#' @noRd
+.checklist_other_family_names <- function(checklist, family = "Cactaceae") {
+  if (grepl("\\.xlsx?$", checklist, ignore.case = TRUE)) {
+    sheets <- readxl::excel_sheets(checklist)
+    other <- setdiff(sheets[!grepl("^facts", sheets, ignore.case = TRUE)], family)
+    if (!length(other)) return(character(0))
+    vals <- unlist(lapply(other, function(sh) {
+      d <- readxl::read_excel(checklist, sheet = sh)
+      if ("pureName" %in% names(d)) d$pureName else character(0)
+    }))
+    return(unique(sort(standardize_taxon(vals[!is.na(vals)]))))
+  }
+  d <- utils::read.csv(checklist, stringsAsFactors = FALSE)
+  fc <- intersect(c("Family", "family"), names(d))
+  if (!length(fc)) return(character(0))
+  nm_col <- intersect(c("pureName", "scientificName", "species", "name", "taxon"), names(d))
+  if (!length(nm_col)) return(character(0))
+  vals <- d[[nm_col[1]]][!(d[[fc[1]]] %in% family)]
+  unique(sort(standardize_taxon(vals[!is.na(vals)])))
+}
+
 #' Comparative Tree-Space Projection and Topological Validation Pipeline
 #'
-#' Compares the focal tree produced by `PhyloCactus` with published phylogenies (e.g., Amaral *et al.* 2022,
-#' Thompson *et al.* 2024, Zuntini *et al.* 2024, de Vos *et al.* 2025, Carruthers *et al.* 2026). Pairwise distances are computed with the
-#' Robinson-Foulds distance (Robinson & Foulds, 1981) and the Different Phylogenetic Information distance
-#' (`TreeDist`; Smith, 2020), both on unrooted trees, and projected into tree space by multidimensional scaling (MDS).
+#' Compares the focal tree produced by `PhyloCactus` with published phylogenies (Amaral *et al*. 2022,
+#' Thompson *et al*. 2024, Zuntini *et al*. 2024, de Vos *et al*. 2025, Carruthers *et al*. 2026).
+#' Outgroup terminals outside `family` are dropped without pre-pruning published trees against the
+#' species checklist: because the focal tree is already curated against the checklist (Korotkova *et al*., 2021),
+#' any species shared with the focal tree is accepted in the checklist, while retaining non-checklist
+#' names inside `family` preserves shared genera and allows evaluating taxonomic and sampling differences
+#' across the full trees.
+#'
+#' Pairwise distances are computed on unrooted trees across four comparison sets and projected into
+#' tree space by classical multidimensional scaling (MDS):
+#' `A1_shared_species_all` (species shared across all trees),
+#' `A2_shared_species_mined` (species shared across the GenBank-mined species-level trees `mined_trees`),
+#' `A3_shared_genera` (one representative species per genus shared across all trees), and
+#' `A4_all_present_species` (all present species across the full `family` trees, evaluated with the
+#' extended full-tree total-split Robinson-Foulds distance and normalized Different Phylogenetic Information).
 #'
 #' @param trees_mapping_list Named list of file paths pointing to Newick/Nexus reference trees and focal tree.
-#' @param checklist_csv Character. Path to accepted botanical checklist CSV or Excel file for taxon name standardization (Korotkova *et al.*, 2021).
-#' @param constraints_map Character. Path to the taxonomy mapping CSV file (the constraint table). It
-#'   lists, in `SUPP_missing_species_constraints.csv`, the species of each tree absent from the table;
-#'   it does not decide which species are compared. The family filter keeps the species of
-#'   **Cactaceae** in `checklist_csv` (Korotkova *et al.*, 2021): the sheet named Cactaceae of an
-#'   Excel checklist, or the rows whose `Family` column is Cactaceae in a CSV checklist.
+#' @param checklist_csv Character. Path to accepted botanical checklist CSV or Excel file (Korotkova *et al*., 2021),
+#'   used to identify accepted genera and species of `family` and to audit non-checklist names without pruning them.
+#' @param constraints_map Character. Path to the taxonomy mapping CSV file (`cactus_constraints.csv`).
 #' @param out_dir Character. Destination directory path to save validation output tables, tree-space plots, and logs.
-#' @param min_tips Integer. Minimum number of tips for comparisons. Defaults to 4L.
-#' @param pruning_strategy Character. Strategy for pruning trees before metric computation. Under `"common_set"`, the shared intersection across all trees is used for the multidimensional scaling (MDS) projection, whereas pairwise tables retain all shared tips between each pair. Defaults to `"common_set"`.
-#'   Under `"common_set"` the species shared by all the trees of set A3 are those of A1, so the
-#'   projection of A3 is that of A1, and its label in the tree-space coordinates says so.
-#' @param tree_labels Named character vector or `NULL`. Legend labels for the trees in the tree-space
-#'   figure, named by the entries of `trees_mapping_list`. Labels of the form `"Author et al. (year)"`
-#'   are typeset with *et al.* in italics. Defaults to `NULL`, which labels the five reference trees
-#'   of Tutorial 4 as `"Zuntini et al. (2024)"`, `"Thompson et al. (2024)"`,
-#'   `"Amaral et al. (2022)"`, `"de Vos et al. (2025)"` and `"Carruthers et al. (2026)"`, and the
-#'   focal tree as `"This study"`.
-#'   Supplied labels replace the defaults of the same name.
-#' @param family Character. The family the comparison is restricted to: the terminals of each tree
-#'   are kept only if the checklist places them in it, and the constraint table is read for its
-#'   species. Defaults to `"Cactaceae"`.
-#' @param rooting_genus Character. Genus whose terminals root every tree after the family filter. Defaults to `"Leuenbergeria"`.
-#'
-#'   This differs from the rooting used elsewhere in `PhyloCactus`. The comparison is restricted to
-#'   **Cactaceae**, so the family filter removes the outgroup terminals used by the dating pipeline.
-#'   *Leuenbergeria* is sister to the rest of the family in the focal tree. The distances and the
-#'   tree-space projection are computed on unrooted trees and do not depend on this choice; the
-#'   rooting affects only the exported trees. All terminals of the genus are used, not one, for the reasons
-#'   given in `resolve_rooting_outgroup()`, and the root is placed by `root_on_clade()`, which roots on
-#'   the stem of the genus even when the tree as read is rooted inside it. Trees lacking the genus are left unrooted and flagged in
-#'   `SUPP_rooting_summary`.
+#' @param min_tips Integer. Minimum number of shared tips for comparisons. Defaults to `4L`.
+#' @param pruning_strategy Character. Retained for backward compatibility (`"common_set"` or `"pairwise"`).
+#'   Sets `A1` to `A3` have identical terminal sets across their trees by construction, and `A4` compares
+#'   all present species of the full `family` trees without pruning unshared terminals.
+#' @param rooting_genus Character. Genus whose terminals root every exported `family` tree. Defaults to `"Leuenbergeria"`.
+#'   Distances and tree-space projections are computed on unrooted trees and do not depend on this rooting.
+#' @param tree_labels Named character vector or `NULL`. Legend labels for the trees in the tree-space figure.
+#' @param family Character. Target family isolated before comparison. Defaults to `"Cactaceae"`.
+#' @param mined_trees Character vector naming the GenBank-mined species-level trees compared in set `A2`.
+#'   Defaults to `c("FocalTree", "Thompson", "Amaral", "Carruthers")`.
 #' @return A named list containing file paths for generated tables (`tables`), figures (`figures`), trees (`trees`), and the combined ggplot object (`plot`).
 #' @references
 #' Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A., Gómez-Hinostrosa, C., Guerrero, P. C., Hernández, H. M.,
 #' Kohlbecker, A., Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D., Nyffeler, R., Sánchez, D., Schlumpberger, B. O.,
-#' & Berendsohn, W. G. (2021). Cactaceae at Caryophyllales.org – a dynamic online species-level taxonomic backbone for the family.
+#' & Berendsohn, W. G. (2021). Cactaceae at Caryophyllales.org, a dynamic online species-level taxonomic backbone for the family.
 #' *Willdenowia*, 51(2), 251-270. \doi{10.3372/wi.51.51208}
 #'
 #' Robinson, D. F., & Foulds, L. R. (1981). Comparison of phylogenetic trees. *Mathematical Biosciences*, 53(1-2), 131-147.
@@ -135,54 +272,40 @@ compute_pairwise_metric <- function(tree_list, FUN, min_tips = 4L) {
 #'   ),
 #'   checklist_csv = "checklist.csv",
 #'   constraints_map = "taxonomy.csv",
-#'   out_dir = "9_Validation"
+#'   out_dir = "10_Validation"
 #' )
 #' }
 #' @export
-validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_map, out_dir, min_tips = 4L, pruning_strategy = c("common_set", "pairwise"), rooting_genus = "Leuenbergeria", tree_labels = NULL,
-                                 family = "Cactaceae") {
+validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_map, out_dir,
+                                 min_tips = 4L,
+                                 pruning_strategy = c("common_set", "pairwise"),
+                                 rooting_genus = "Leuenbergeria",
+                                 tree_labels = NULL,
+                                 family = "Cactaceae",
+                                 mined_trees = c("FocalTree", "Thompson", "Amaral", "Carruthers")) {
   pruning_strategy <- match.arg(pruning_strategy)
-  
-  
+
   OUT_TABLES  <- file.path(out_dir, "tables")
   OUT_FIGURES <- file.path(out_dir, "figures")
   OUT_TREES   <- file.path(out_dir, "trees")
   OUT_LOGS    <- file.path(out_dir, "logs")
-  
+
   dir.create(OUT_TABLES, recursive = TRUE, showWarnings = FALSE)
   dir.create(OUT_FIGURES, recursive = TRUE, showWarnings = FALSE)
   dir.create(OUT_TREES, recursive = TRUE, showWarnings = FALSE)
   dir.create(OUT_LOGS, recursive = TRUE, showWarnings = FALSE)
-  
-  # The legend labels are checked here, before the trees are read; the figure is drawn by
-  # plot_tree_space().
+
   .tree_space_style(tree_labels)
-
-  # standardize_taxon() is defined at package level in R/visualization_helpers.R and resolved here
-  # by normal lexical scoping. The local copy that used to sit here was character for character the
-  # same function; two definitions of one normalisation rule is one more than can be kept in step.
-
   extract_genus <- function(x) sub("_.*", "", x)
 
-  # safe_drop_tip(), safe_keep_tip() are defined at package level above (outside this function)
-  # for independent testability; resolved here via normal lexical scoping.
-
   species_stage_table <- function(tr, tree_name, stage_name) {
-    tibble::tibble(
-      tree = tree_name,
-      stage = stage_name,
-      species = sort(tr$tip.label)
-    )
+    tibble::tibble(tree = tree_name, stage = stage_name, species = sort(tr$tip.label))
   }
-  
+
   genus_stage_table <- function(tr, tree_name, stage_name) {
-    tibble::tibble(
-      tree = tree_name,
-      stage = stage_name,
-      genus = sort(unique(extract_genus(tr$tip.label)))
-    )
+    tibble::tibble(tree = tree_name, stage = stage_name, genus = sort(unique(extract_genus(tr$tip.label))))
   }
-  
+
   species_removed_table <- function(before_tree, after_tree, tree_name, stage_name) {
     tibble::tibble(
       tree = tree_name,
@@ -191,7 +314,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
     ) |>
       dplyr::filter(!is.na(species_removed))
   }
-  
+
   genus_removed_table <- function(before_tree, after_tree, tree_name, stage_name) {
     tibble::tibble(
       tree = tree_name,
@@ -201,7 +324,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
     ) |>
       dplyr::filter(!is.na(genus_removed))
   }
-  
+
   matrix_to_long <- function(mat, analysis_id, metric_name) {
     df <- as.data.frame(as.table(mat), stringsAsFactors = FALSE)
     colnames(df) <- c("tree_1", "tree_2", "distance")
@@ -212,13 +335,10 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       dplyr::ungroup() |>
       dplyr::distinct(pair_id, .keep_all = TRUE) |>
       dplyr::select(-pair_id) |>
-      dplyr::mutate(
-        analysis_id = analysis_id,
-        metric = metric_name
-      ) |>
+      dplyr::mutate(analysis_id = analysis_id, metric = metric_name) |>
       dplyr::select(analysis_id, metric, tree_1, tree_2, distance)
   }
-  
+
   common_count_to_long <- function(mat, analysis_id) {
     df <- as.data.frame(as.table(mat), stringsAsFactors = FALSE)
     colnames(df) <- c("tree_1", "tree_2", "n_common_tips")
@@ -232,17 +352,12 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       dplyr::mutate(analysis_id = analysis_id) |>
       dplyr::select(analysis_id, tree_1, tree_2, n_common_tips)
   }
-  
-  # compute_pairwise_metric() is defined at package level above (outside this function) for
-  # independent testability; resolved here via normal lexical scoping.
 
   run_tree_space <- function(dist_mat, analysis_id) {
     if (is.null(rownames(dist_mat)) || is.null(colnames(dist_mat))) {
       stop(paste("Distance matrix lacks row/column names for:", analysis_id))
     }
-    
     off_diag <- dist_mat[row(dist_mat) != col(dist_mat)]
-    
     if (length(off_diag) == 0 || all(is.na(off_diag))) {
       return(tibble::tibble(
         analysis_id = character(),
@@ -251,18 +366,16 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
         Dimension_2 = numeric()
       ))
     }
-    
     if (any(is.na(off_diag))) {
       stop(paste("NA distances detected in tree-space input for:", analysis_id))
     }
-    
     coords <- stats::cmdscale(stats::as.dist(dist_mat), k = min(2, nrow(dist_mat) - 1))
     coords <- as.matrix(coords)
-    
-    if (ncol(coords) == 1) {
+    if (ncol(coords) == 0) {
+      coords <- matrix(0, nrow = nrow(dist_mat), ncol = 2, dimnames = list(rownames(dist_mat), NULL))
+    } else if (ncol(coords) == 1) {
       coords <- cbind(coords[, 1], 0)
     }
-    
     tibble::tibble(
       analysis_id = rep(as.character(analysis_id), nrow(coords)),
       tree = rownames(coords),
@@ -270,7 +383,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       Dimension_2 = as.numeric(coords[, 2])
     )
   }
-  
+
   choose_representative_tip <- function(tree, shared_genera, common_species_pool = NULL) {
     keep <- tree$tip.label[extract_genus(tree$tip.label) %in% shared_genera]
     tr <- safe_keep_tip(tree, keep)
@@ -284,7 +397,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
     }, character(1))
     safe_keep_tip(tr, reps)
   }
-  
+
   rename_tips_to_genus <- function(tree) {
     new_labels <- extract_genus(tree$tip.label)
     if (anyDuplicated(new_labels) > 0) {
@@ -293,141 +406,70 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
     tree$tip.label <- new_labels
     tree
   }
-  
+
   message("Loading trees...")
   trees <- lapply(trees_mapping_list, function(path) {
     lines <- readLines(path, n = 5, warn = FALSE)
     is_nexus <- any(grepl("(?i)^#NEXUS", trimws(lines)))
-    if (is_nexus) {
-      ape::read.nexus(path)
-    } else {
-      ape::read.tree(path)
-    }
+    if (is_nexus) ape::read.nexus(path) else ape::read.tree(path)
   })
   names(trees) <- names(trees_mapping_list)
-  
+
   trees <- lapply(trees, function(tr) {
     tr$tip.label <- standardize_taxon(tr$tip.label)
     tr
   })
-  
-  if (grepl("\\.xlsx?$", checklist_csv, ignore.case = TRUE)) {
-    sheets <- readxl::excel_sheets(checklist_csv)
-    checklist_sheets <- sheets[!grepl("^facts", sheets, ignore.case = TRUE)]
-    list_df <- lapply(checklist_sheets, function(sh) {
-      readxl::read_excel(checklist_csv, sheet = sh)
-    })
-    full_checklist <- dplyr::bind_rows(list_df)
-  } else {
-    full_checklist <- utils::read.csv(checklist_csv, stringsAsFactors = FALSE)
-  }
-  
-  if (!"pureName" %in% names(full_checklist)) {
-    nm <- tolower(names(full_checklist))
-    candidates <- intersect(nm, c("scientificname", "species", "name", "taxon", "purename"))
-    if (length(candidates) == 0) stop("Checklist missing a scientific name column.", call. = FALSE)
-    names(full_checklist)[nm == candidates[1]] <- "pureName"
-  }
-  
-  checklist_names <- full_checklist$pureName |>
-    standardize_taxon() |>
-    unique() |>
-    sort()
-  
-  # The species of the family, from the checklist: the family filter keeps them whether or not the
-  # focal tree samples them
+
+  # Read accepted species and genera of the target family from the checklist, plus known outgroup
+  # genera of other families so outgroup terminals are dropped without pruning non-checklist species
+  # inside the target family.
   family_tips <- .checklist_family_names(checklist_csv, family = family)
+  accepted_family_pool <- .checklist_accepted_species(checklist_csv, family = family)
+  other_family_tips <- .checklist_other_family_names(checklist_csv, family = family)
   constraints <- readr::read_csv(constraints_map, show_col_types = FALSE)
   cactaceae_tips <- constraints$Specie_name[constraints$Family %in% family] |>
     standardize_taxon() |>
     unique() |>
     sort()
-  
+  other_constraint_tips <- constraints$Specie_name[!(constraints$Family %in% family)] |>
+    standardize_taxon() |>
+    unique() |>
+    sort()
+
+  acc_family_genera <- unique(sort(extract_genus(c(family_tips, accepted_family_pool))))
+  other_family_genera <- setdiff(unique(sort(extract_genus(c(other_family_tips, other_constraint_tips)))),
+                                 acc_family_genera)
+
   species_by_stage <- dplyr::bind_rows(lapply(names(trees), function(nm) {
     species_stage_table(trees[[nm]], nm, "initial")
   }))
-  
   genera_by_stage <- dplyr::bind_rows(lapply(names(trees), function(nm) {
     genus_stage_table(trees[[nm]], nm, "initial")
   }))
-  
-  trees_checklist <- list()
-  checklist_summary <- list()
-  species_removed_checklist <- list()
-  genera_removed_checklist  <- list()
-  
-  message("Pruning checklist non-matches...")
-  for (nm in names(trees)) {
-    tr_before <- trees[[nm]]
-    to_remove <- setdiff(tr_before$tip.label, checklist_names)
-    tr_after  <- safe_drop_tip(tr_before, to_remove)
-    
-    trees_checklist[[nm]] <- tr_after
-    
-    checklist_summary[[nm]] <- tibble::tibble(
-      tree = nm,
-      species_before = length(tr_before$tip.label),
-      species_after = length(tr_after$tip.label),
-      species_removed = length(to_remove),
-      genera_before = length(unique(extract_genus(tr_before$tip.label))),
-      genera_after = length(unique(extract_genus(tr_after$tip.label))),
-      genera_removed = length(setdiff(unique(extract_genus(tr_before$tip.label)),
-                                      unique(extract_genus(tr_after$tip.label))))
-    )
-    
-    species_removed_checklist[[nm]] <- species_removed_table(tr_before, tr_after, nm, "removed_by_checklist")
-    genera_removed_checklist[[nm]]  <- genus_removed_table(tr_before, tr_after, nm, "removed_by_checklist")
-  }
-  
-  SUPP_checklist_pruning_summary <- dplyr::bind_rows(checklist_summary)
-  
-  species_by_stage <- dplyr::bind_rows(
-    species_by_stage,
-    dplyr::bind_rows(lapply(names(trees_checklist), function(nm) {
-      species_stage_table(trees_checklist[[nm]], nm, "after_checklist")
-    }))
-  )
-  
-  genera_by_stage <- dplyr::bind_rows(
-    genera_by_stage,
-    dplyr::bind_rows(lapply(names(trees_checklist), function(nm) {
-      genus_stage_table(trees_checklist[[nm]], nm, "after_checklist")
-    }))
-  )
-  
-  SUPP_species_removed_by_checklist <- dplyr::bind_rows(species_removed_checklist)
-  SUPP_genera_removed_by_checklist  <- dplyr::bind_rows(genera_removed_checklist)
-  
-  # Rooting genus, one entry per tree so a future comparison can root different sources on different
-  # lineages without editing the function. All entries take `rooting_genus` by default, which is
-  # documented in the roxygen: this rooting is deliberately not the one used by the dating pipeline,
-  # because the family filter above has already removed the Portulacaceae and Anacampserotaceae
-  # terminals that carry the root there.
-  outgroup_genus <- stats::setNames(
-    rep(rooting_genus, length(trees_checklist)),
-    names(trees_checklist)
-  )
+
+  outgroup_genus <- stats::setNames(rep(rooting_genus, length(trees)), names(trees))
 
   trees_root <- list()
   rooting_summary <- list()
+  checklist_audit <- list()
+  species_not_in_checklist_list <- list()
   species_removed_family <- list()
   genera_removed_family  <- list()
-  
-  message("Filtering ", family, " and rooting...")
-  for (nm in names(trees_checklist)) {
-    tr_before <- trees_checklist[[nm]]
-    
-    not_in_family <- setdiff(tr_before$tip.label, family_tips)
-    tr_family <- safe_drop_tip(tr_before, not_in_family)
-    
+
+  message("Isolating ", family, " clade without checklist pruning, and rooting...")
+  for (nm in names(trees)) {
+    tr_before <- trees[[nm]]
+    tr_family <- .extract_family_clade(tr_before, acc_family_genera, other_family_genera)
+    not_in_family <- setdiff(tr_before$tip.label, tr_family$tip.label)
+
     genus_out <- outgroup_genus[[nm]]
     if (is.null(genus_out)) genus_out <- rooting_genus
     genus_tips <- tr_family$tip.label[grepl(paste0("^", genus_out, "_"), tr_family$tip.label)]
-    
+
     rooted_successfully <- FALSE
     root_notes <- NA_character_
     tr_after <- tr_family
-    
+
     if (length(genus_tips) == 0) {
       root_notes <- paste0("No outgroup tips found for genus ", genus_out, "; tree left as-is")
     } else {
@@ -443,9 +485,33 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       rooted_successfully <- !root_error && ape::is.rooted(tr_after)
       if (is.na(root_notes)) root_notes <- "Rooted with all available outgroup tips"
     }
-    
+
     trees_root[[nm]] <- tr_after
-    
+
+    in_chk_sp  <- intersect(tr_family$tip.label, accepted_family_pool)
+    non_chk_sp <- sort(setdiff(tr_family$tip.label, accepted_family_pool))
+    fam_gen    <- unique(extract_genus(tr_family$tip.label))
+    in_chk_gen <- intersect(fam_gen, acc_family_genera)
+    non_chk_gen <- sort(setdiff(fam_gen, acc_family_genera))
+
+    checklist_audit[[nm]] <- tibble::tibble(
+      tree = nm,
+      species_initial = length(tr_before$tip.label),
+      species_outgroup_removed = length(not_in_family),
+      species_family_retained = length(tr_family$tip.label),
+      species_in_checklist = length(in_chk_sp),
+      species_not_in_checklist = length(non_chk_sp),
+      genera_family_retained = length(fam_gen),
+      genera_in_checklist = length(in_chk_gen),
+      genera_not_in_checklist = length(non_chk_gen)
+    )
+
+    species_not_in_checklist_list[[nm]] <- tibble::tibble(
+      tree = nm,
+      species_not_in_checklist = non_chk_sp,
+      genus = extract_genus(non_chk_sp)
+    )
+
     rooting_summary[[nm]] <- tibble::tibble(
       tree = nm,
       outgroup_genus = genus_out,
@@ -454,172 +520,149 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       species_after_family = length(tr_family$tip.label),
       species_removed_family = length(not_in_family),
       genera_before_family = length(unique(extract_genus(tr_before$tip.label))),
-      genera_after_family = length(unique(extract_genus(tr_family$tip.label))),
-      genera_removed_family = length(setdiff(unique(extract_genus(tr_before$tip.label)),
-                                             unique(extract_genus(tr_family$tip.label)))),
+      genera_after_family = length(fam_gen),
+      genera_removed_family = length(setdiff(unique(extract_genus(tr_before$tip.label)), fam_gen)),
       rooted_successfully = rooted_successfully,
       rooting_notes = root_notes
     )
-    
+
     species_removed_family[[nm]] <- species_removed_table(tr_before, tr_family, nm, "removed_by_family_filter")
     genera_removed_family[[nm]]  <- genus_removed_table(tr_before, tr_family, nm, "removed_by_family_filter")
   }
-  
+
+  SUPP_checklist_audit_summary <- dplyr::bind_rows(checklist_audit)
+  SUPP_species_not_in_checklist <- dplyr::bind_rows(species_not_in_checklist_list)
   SUPP_rooting_summary <- dplyr::bind_rows(rooting_summary)
-  
+
   species_by_stage <- dplyr::bind_rows(
     species_by_stage,
     dplyr::bind_rows(lapply(names(trees_root), function(nm) {
       species_stage_table(trees_root[[nm]], nm, "after_family_filter")
     }))
   )
-  
+
   genera_by_stage <- dplyr::bind_rows(
     genera_by_stage,
     dplyr::bind_rows(lapply(names(trees_root), function(nm) {
       genus_stage_table(trees_root[[nm]], nm, "after_family_filter")
     }))
   )
-  
+
   SUPP_species_removed_by_family_filter <- dplyr::bind_rows(species_removed_family)
   SUPP_genera_removed_by_family_filter  <- dplyr::bind_rows(genera_removed_family)
-  
+
   SUPP_taxonomic_crosswalk_clean <- dplyr::bind_rows(lapply(names(trees_root), function(nm) {
     tibble::tibble(
       tree = nm,
       taxon = sort(trees_root[[nm]]$tip.label),
-      genus = extract_genus(sort(trees_root[[nm]]$tip.label))
+      genus = extract_genus(sort(trees_root[[nm]]$tip.label)),
+      in_checklist = sort(trees_root[[nm]]$tip.label) %in% accepted_family_pool
     )
   }))
-  
-  SUPP_missing_species_constraints <- dplyr::bind_rows(lapply(names(trees_checklist), function(nm) {
+
+  SUPP_missing_species_constraints <- dplyr::bind_rows(lapply(names(trees_root), function(nm) {
     tibble::tibble(
       tree = nm,
-      species_not_in_constraints = sort(setdiff(trees_checklist[[nm]]$tip.label, cactaceae_tips))
+      species_not_in_constraints = sort(setdiff(trees_root[[nm]]$tip.label, cactaceae_tips))
     ) |>
       dplyr::filter(!is.na(species_not_in_constraints))
   }))
-  
+
   TABLE_phylogeny_summary_main <- dplyr::bind_rows(lapply(names(trees_root), function(nm) {
-    tr_initial   <- trees[[nm]]
-    tr_checklist <- trees_checklist[[nm]]
-    tr_final     <- trees_root[[nm]]
-    
+    tr_initial <- trees[[nm]]
+    tr_final   <- trees_root[[nm]]
+    in_chk_sp  <- intersect(tr_final$tip.label, accepted_family_pool)
     tibble::tibble(
       tree = nm,
       species_initial = length(tr_initial$tip.label),
-      species_after_checklist = length(tr_checklist$tip.label),
       species_final = length(tr_final$tip.label),
+      species_in_checklist = length(in_chk_sp),
+      species_not_in_checklist = length(tr_final$tip.label) - length(in_chk_sp),
       genera_initial = length(unique(extract_genus(tr_initial$tip.label))),
-      genera_after_checklist = length(unique(extract_genus(tr_checklist$tip.label))),
       genera_final = length(unique(extract_genus(tr_final$tip.label))),
       nodes_final = tr_final$Nnode,
-      species_retained_pct = round(100 * length(tr_final$tip.label) / length(tr_initial$tip.label), 2),
-      genera_retained_pct = round(
-        100 * length(unique(extract_genus(tr_final$tip.label))) /
-          length(unique(extract_genus(tr_initial$tip.label))), 2
-      )
+      species_in_checklist_pct = round(100 * length(in_chk_sp) / length(tr_final$tip.label), 2)
     )
   }))
-  
+
   SUPP_taxon_counts_by_stage <- dplyr::bind_rows(lapply(names(trees_root), function(nm) {
-    tr_initial   <- trees[[nm]]
-    tr_checklist <- trees_checklist[[nm]]
-    tr_final     <- trees_root[[nm]]
-    
+    tr_initial <- trees[[nm]]
+    tr_final   <- trees_root[[nm]]
     tibble::tibble(
       tree = nm,
-      stage = c("initial", "after_checklist", "after_family_filter"),
-      n_species = c(length(tr_initial$tip.label),
-                    length(tr_checklist$tip.label),
-                    length(tr_final$tip.label)),
+      stage = c("initial", "after_family_filter"),
+      n_species = c(length(tr_initial$tip.label), length(tr_final$tip.label)),
       n_genera = c(length(unique(extract_genus(tr_initial$tip.label))),
-                   length(unique(extract_genus(tr_checklist$tip.label))),
                    length(unique(extract_genus(tr_final$tip.label))))
     )
   }))
-  
-  message("Defining shared sets...")
-  common_species_all4 <- Reduce(intersect, lapply(trees_root, function(x) x$tip.label))
-  
-  species_tree_names_3 <- intersect(names(trees_root), c("FocalTree", "Thompson", "Amaral"))
-  if (length(species_tree_names_3) < 3) species_tree_names_3 <- names(trees_root)
-  common_species_3 <- Reduce(intersect, lapply(trees_root[species_tree_names_3], function(x) x$tip.label))
-  
-  shared_genera_all4 <- Reduce(intersect, lapply(trees_root, function(x) unique(extract_genus(x$tip.label))))
-  
-  trees_shared_genera_species <- lapply(trees_root, function(tr) {
-    keep <- tr$tip.label[extract_genus(tr$tip.label) %in% shared_genera_all4]
-    safe_keep_tip(tr, keep)
-  })
-  
-  all_tips <- unlist(lapply(trees_root, function(tr) tr$tip.label))
-  common_species_pool <- names(which(table(all_tips) == length(trees_root)))
-  
+
+  message("Defining comparison sets A1 to A4...")
+  common_species_all <- Reduce(intersect, lapply(trees_root, function(x) x$tip.label))
+
+  species_tree_names_mined <- intersect(names(trees_root), mined_trees)
+  if (length(species_tree_names_mined) < 2L) species_tree_names_mined <- names(trees_root)
+  common_species_mined <- Reduce(intersect, lapply(trees_root[species_tree_names_mined], function(x) x$tip.label))
+
+  shared_genera_all <- Reduce(intersect, lapply(trees_root, function(x) unique(extract_genus(x$tip.label))))
+  all_present_union <- Reduce(union, lapply(trees_root, function(x) x$tip.label))
+
   trees_shared_genera_rep <- lapply(trees_root, function(tr) {
-    rep_tree <- choose_representative_tip(tr, shared_genera_all4, common_species_pool)
+    rep_tree <- choose_representative_tip(tr, shared_genera_all, common_species_all)
     rename_tips_to_genus(rep_tree)
   })
-  
-  SUPP_species_shared_set_all4 <- tibble::tibble(
-    species = sort(common_species_all4),
-    genus = extract_genus(sort(common_species_all4))
+
+  SUPP_species_shared_set_all <- tibble::tibble(
+    species = sort(common_species_all),
+    genus = extract_genus(sort(common_species_all))
   )
-  
-  SUPP_species_shared_set_3 <- tibble::tibble(
-    species = sort(common_species_3),
-    genus = extract_genus(sort(common_species_3))
+
+  SUPP_species_shared_set_mined <- tibble::tibble(
+    species = sort(common_species_mined),
+    genus = extract_genus(sort(common_species_mined))
   )
-  
-  SUPP_shared_genera_all4 <- tibble::tibble(
-    genus = sort(shared_genera_all4)
+
+  SUPP_shared_genera_all <- tibble::tibble(
+    genus = sort(shared_genera_all)
   )
-  
-  SUPP_all_species_in_shared_genera <- dplyr::bind_rows(lapply(names(trees_shared_genera_species), function(nm) {
-    tibble::tibble(
-      tree = nm,
-      species = sort(trees_shared_genera_species[[nm]]$tip.label),
-      genus = extract_genus(sort(trees_shared_genera_species[[nm]]$tip.label))
-    )
-  }))
-  
+
   SUPP_genus_representatives <- dplyr::bind_rows(lapply(names(trees_shared_genera_rep), function(nm) {
     tibble::tibble(
       tree = nm,
-      representative_species_original = sort(choose_representative_tip(trees_root[[nm]], shared_genera_all4, common_species_pool)$tip.label),
+      representative_species_original = sort(choose_representative_tip(trees_root[[nm]], shared_genera_all, common_species_all)$tip.label),
       genus = sort(trees_shared_genera_rep[[nm]]$tip.label),
-      criterion = "alphabetically_first_within_shared_genus_after_family_filter"
+      criterion = "shared_pool_first_else_alphabetically_first_within_shared_genus"
     )
   }))
-  
+
   analysis_trees <- list(
-    A1_species_all4 = lapply(trees_root, function(tr) safe_keep_tip(tr, common_species_all4)),
-    A2_species_3 = lapply(trees_root[species_tree_names_3], function(tr) safe_keep_tip(tr, common_species_3)),
-    A3_all_species_in_shared_genera = trees_shared_genera_species,
-    A4_representative_shared_genera = trees_shared_genera_rep
+    A1_shared_species_all   = lapply(trees_root, function(tr) safe_keep_tip(tr, common_species_all)),
+    A2_shared_species_mined = lapply(trees_root[species_tree_names_mined], function(tr) safe_keep_tip(tr, common_species_mined)),
+    A3_shared_genera        = trees_shared_genera_rep,
+    A4_all_present_species  = trees_root
   )
-  
+
   analysis_labels <- c(
-    A1_species_all4 = "A1. Shared species across comparative trees",
-    A2_species_3 = "A2. Shared species across Focal Tree, Thompson, and Amaral",
-    A3_all_species_in_shared_genera = "A3. All species within genera shared across comparative trees",
-    A4_representative_shared_genera = "A4. One representative per shared genus across comparative trees"
+    A1_shared_species_all   = "A1. Shared species across all comparative trees",
+    A2_shared_species_mined = "A2. Shared species across GenBank-mined trees",
+    A3_shared_genera        = "A3. Shared genera across all comparative trees",
+    A4_all_present_species  = "A4. All present species across full trees"
   )
-  
+
   analysis_units <- c(
-    A1_species_all4 = "species",
-    A2_species_3 = "species",
-    A3_all_species_in_shared_genera = "species_within_shared_genera",
-    A4_representative_shared_genera = "shared_genera_operational_terminals"
+    A1_shared_species_all   = "shared_species_all_trees",
+    A2_shared_species_mined = "shared_species_mined_trees",
+    A3_shared_genera        = "shared_genera_operational_terminals",
+    A4_all_present_species  = "all_present_species_full_trees"
   )
-  
+
   analysis_shared_n <- c(
-    A1_species_all4 = length(common_species_all4),
-    A2_species_3 = length(common_species_3),
-    A3_all_species_in_shared_genera = length(shared_genera_all4),
-    A4_representative_shared_genera = length(shared_genera_all4)
+    A1_shared_species_all   = length(common_species_all),
+    A2_shared_species_mined = length(common_species_mined),
+    A3_shared_genera        = length(shared_genera_all),
+    A4_all_present_species  = length(all_present_union)
   )
-  
+
   TABLE_comparison_dataset_summary_main <- dplyr::bind_rows(lapply(names(analysis_trees), function(aid) {
     dplyr::bind_rows(lapply(names(analysis_trees[[aid]]), function(nm) {
       tr <- analysis_trees[[aid]][[nm]]
@@ -635,85 +678,55 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       )
     }))
   }))
-  
+
   message("Calculating pairwise metrics...")
   distance_results <- list()
   tree_space_coords_rf <- list()
   tree_space_coords_dpi <- list()
   pairwise_tables <- list()
   common_tables <- list()
-  
+
   for (aid in names(analysis_trees)) {
     tree_set <- analysis_trees[[aid]]
-    
-    rf_res  <- compute_pairwise_metric(tree_set, phangorn::RF.dist, min_tips = min_tips)
-    dpi_res <- compute_pairwise_metric(tree_set, TreeDist::DifferentPhylogeneticInfo, min_tips = min_tips)
-    
+
+    if (aid == "A4_all_present_species") {
+      rf_res  <- compute_full_tree_rf(tree_set, min_tips = min_tips)
+      dpi_res <- compute_full_tree_dpi(tree_set, min_tips = min_tips)
+    } else {
+      rf_res  <- compute_pairwise_metric(tree_set, phangorn::RF.dist, min_tips = min_tips)
+      dpi_res <- compute_pairwise_metric(tree_set, TreeDist::DifferentPhylogeneticInfo, min_tips = min_tips)
+    }
+
     dist_tbl <- dplyr::bind_rows(
       matrix_to_long(rf_res$distance, aid, "RF"),
       matrix_to_long(dpi_res$distance, aid, "DPI")
     )
-    
     common_tbl <- common_count_to_long(rf_res$common_n, aid)
-    
-    if (pruning_strategy == "common_set") {
-      # Common-set pruning: restrict every tree to the taxa shared across all trees in this
-      # analysis before projecting, so pairwise distances feeding the MDS are computed on an
-      # identical, directly comparable taxon set.
-      common_tips <- Reduce(intersect, lapply(tree_set, function(tr) tr$tip.label))
-      if (length(common_tips) >= min_tips) {
-        tree_set_mds <- lapply(tree_set, function(tr) safe_keep_tip(tr, common_tips))
-        rf_res_mds  <- compute_pairwise_metric(tree_set_mds, phangorn::RF.dist, min_tips = min_tips)
-        dpi_res_mds <- compute_pairwise_metric(tree_set_mds, TreeDist::DifferentPhylogeneticInfo, min_tips = min_tips)
-      } else {
-        rf_res_mds <- rf_res
-        dpi_res_mds <- dpi_res
-      }
-    } else {
-      # Pairwise pruning: each pair of trees is pruned to its own shared taxon set (already
-      # performed inside compute_pairwise_metric() via min_tips), so the MDS is projected
-      # directly from the pairwise-pruned distance matrices without forcing a single
-      # analysis-wide common taxon set.
-      rf_res_mds <- rf_res
-      dpi_res_mds <- dpi_res
-    }
-    
+
     pairwise_tables[[aid]] <- dist_tbl
     common_tables[[aid]] <- common_tbl
-    tree_space_coords_rf[[aid]] <- run_tree_space(rf_res_mds$distance, aid)
-    tree_space_coords_dpi[[aid]] <- run_tree_space(dpi_res_mds$distance, aid)
-    
-    distance_results[[aid]] <- list(
-      rf = rf_res,
-      dpi = dpi_res
-    )
+    tree_space_coords_rf[[aid]] <- run_tree_space(rf_res$distance, aid)
+    tree_space_coords_dpi[[aid]] <- run_tree_space(dpi_res$distance, aid)
+
+    distance_results[[aid]] <- list(rf = rf_res, dpi = dpi_res)
   }
-  
+
   TABLE_pairwise_tree_distances_main <- dplyr::bind_rows(pairwise_tables) |>
     dplyr::left_join(dplyr::bind_rows(common_tables), by = c("analysis_id", "tree_1", "tree_2")) |>
     dplyr::mutate(analysis_label = unname(analysis_labels[analysis_id])) |>
     dplyr::select(analysis_id, analysis_label, metric, tree_1, tree_2, n_common_tips, distance)
-  
-  # Under common_set every tree of A3 is pruned to the species shared by all of them, which are the
-  # species of A1: the projection of A3 is that of A1, and its panel label says so. The pairwise
-  # table of A3 keeps all the species of the shared genera and its own label.
-  space_labels <- analysis_labels
-  if (pruning_strategy == "common_set") {
-    space_labels[["A3_all_species_in_shared_genera"]] <-
-      "A3. Species within shared genera, projected on the species of A1"
-  }
 
   SUPP_tree_space_coordinates_rf <- dplyr::bind_rows(tree_space_coords_rf) |>
-    dplyr::mutate(metric = "RF", analysis_label = unname(space_labels[analysis_id]))
-  
+    dplyr::mutate(metric = "RF", analysis_label = unname(analysis_labels[analysis_id]))
+
   SUPP_tree_space_coordinates_dpi <- dplyr::bind_rows(tree_space_coords_dpi) |>
-    dplyr::mutate(metric = "DPI", analysis_label = unname(space_labels[analysis_id]))
-  
+    dplyr::mutate(metric = "DPI", analysis_label = unname(analysis_labels[analysis_id]))
+
   SUPP_tree_space_coordinates <- dplyr::bind_rows(
     SUPP_tree_space_coordinates_rf,
     SUPP_tree_space_coordinates_dpi
   )
-  
+
   message("Generating MDS plots...")
   if (nrow(SUPP_tree_space_coordinates_rf) > 0) {
     FIG_tree_space_main <- plot_tree_space(SUPP_tree_space_coordinates, metric = "RF", tree_labels = tree_labels)
@@ -727,7 +740,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
   } else {
     warning("No tree-space coordinates available to plot.")
   }
-  
+
   message("Exporting results to ", out_dir)
   purrr::walk(names(trees_root), function(nm) {
     ape::write.tree(
@@ -735,7 +748,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       file = file.path(OUT_TREES, paste0("TREE_", nm, "_after_family_filter.tre"))
     )
   })
-  
+
   for (aid in names(analysis_trees)) {
     purrr::walk(names(analysis_trees[[aid]]), function(nm) {
       ape::write.tree(
@@ -744,48 +757,33 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
       )
     })
   }
-  
+
   readr::write_csv(TABLE_phylogeny_summary_main, file.path(OUT_TABLES, "TABLE_phylogeny_summary_main.csv"))
   readr::write_csv(TABLE_comparison_dataset_summary_main, file.path(OUT_TABLES, "TABLE_comparison_dataset_summary_main.csv"))
   readr::write_csv(TABLE_pairwise_tree_distances_main, file.path(OUT_TABLES, "TABLE_pairwise_tree_distances_main.csv"))
-  readr::write_csv(SUPP_checklist_pruning_summary, file.path(OUT_TABLES, "SUPP_checklist_pruning_summary.csv"))
+  readr::write_csv(SUPP_checklist_audit_summary, file.path(OUT_TABLES, "SUPP_checklist_audit_summary.csv"))
+  readr::write_csv(SUPP_species_not_in_checklist, file.path(OUT_TABLES, "SUPP_species_not_in_checklist.csv"))
   readr::write_csv(SUPP_rooting_summary, file.path(OUT_TABLES, "SUPP_rooting_summary.csv"))
   readr::write_csv(SUPP_taxon_counts_by_stage, file.path(OUT_TABLES, "SUPP_taxon_counts_by_stage.csv"))
   readr::write_csv(species_by_stage, file.path(OUT_TABLES, "SUPP_species_lists_by_stage.csv"))
   readr::write_csv(genera_by_stage, file.path(OUT_TABLES, "SUPP_genera_lists_by_stage.csv"))
-  readr::write_csv(SUPP_species_removed_by_checklist, file.path(OUT_TABLES, "SUPP_species_removed_by_checklist.csv"))
-  readr::write_csv(SUPP_genera_removed_by_checklist, file.path(OUT_TABLES, "SUPP_genera_removed_by_checklist.csv"))
   readr::write_csv(SUPP_species_removed_by_family_filter, file.path(OUT_TABLES, "SUPP_species_removed_by_family_filter.csv"))
   readr::write_csv(SUPP_genera_removed_by_family_filter, file.path(OUT_TABLES, "SUPP_genera_removed_by_family_filter.csv"))
   readr::write_csv(SUPP_taxonomic_crosswalk_clean, file.path(OUT_TABLES, "SUPP_taxonomic_crosswalk_clean.csv"))
   readr::write_csv(SUPP_missing_species_constraints, file.path(OUT_TABLES, "SUPP_missing_species_constraints.csv"))
-  readr::write_csv(SUPP_species_shared_set_all4, file.path(OUT_TABLES, "SUPP_species_shared_set_all4.csv"))
-  readr::write_csv(SUPP_species_shared_set_3, file.path(OUT_TABLES, "SUPP_species_shared_set_3.csv"))
-  readr::write_csv(SUPP_shared_genera_all4, file.path(OUT_TABLES, "SUPP_shared_genera_all4.csv"))
-  readr::write_csv(SUPP_all_species_in_shared_genera, file.path(OUT_TABLES, "SUPP_all_species_in_shared_genera.csv"))
+  readr::write_csv(SUPP_species_shared_set_all, file.path(OUT_TABLES, "SUPP_species_shared_set_all.csv"))
+  readr::write_csv(SUPP_species_shared_set_mined, file.path(OUT_TABLES, "SUPP_species_shared_set_mined.csv"))
+  readr::write_csv(SUPP_shared_genera_all, file.path(OUT_TABLES, "SUPP_shared_genera_all.csv"))
   readr::write_csv(SUPP_genus_representatives, file.path(OUT_TABLES, "SUPP_genus_representatives.csv"))
   readr::write_csv(SUPP_tree_space_coordinates, file.path(OUT_TABLES, "SUPP_tree_space_coordinates.csv"))
-  
-  if (!is.null(distance_results$A1_species_all4)) {
-    readr::write_csv(as.data.frame(distance_results$A1_species_all4$rf$distance), file.path(OUT_TABLES, "SUPP_RF_A1_species_all4.csv"))
-    readr::write_csv(as.data.frame(distance_results$A1_species_all4$dpi$distance), file.path(OUT_TABLES, "SUPP_DPI_A1_species_all4.csv"))
+
+  for (aid in names(distance_results)) {
+    readr::write_csv(as.data.frame(distance_results[[aid]]$rf$distance),
+                     file.path(OUT_TABLES, paste0("SUPP_RF_", aid, ".csv")))
+    readr::write_csv(as.data.frame(distance_results[[aid]]$dpi$distance),
+                     file.path(OUT_TABLES, paste0("SUPP_DPI_", aid, ".csv")))
   }
-  
-  if (!is.null(distance_results$A2_species_3)) {
-    readr::write_csv(as.data.frame(distance_results$A2_species_3$rf$distance), file.path(OUT_TABLES, "SUPP_RF_A2_species_3.csv"))
-    readr::write_csv(as.data.frame(distance_results$A2_species_3$dpi$distance), file.path(OUT_TABLES, "SUPP_DPI_A2_species_3.csv"))
-  }
-  
-  if (!is.null(distance_results$A3_all_species_in_shared_genera)) {
-    readr::write_csv(as.data.frame(distance_results$A3_all_species_in_shared_genera$rf$distance), file.path(OUT_TABLES, "SUPP_RF_A3_all_species_in_shared_genera.csv"))
-    readr::write_csv(as.data.frame(distance_results$A3_all_species_in_shared_genera$dpi$distance), file.path(OUT_TABLES, "SUPP_DPI_A3_all_species_in_shared_genera.csv"))
-  }
-  
-  if (!is.null(distance_results$A4_representative_shared_genera)) {
-    readr::write_csv(as.data.frame(distance_results$A4_representative_shared_genera$rf$distance), file.path(OUT_TABLES, "SUPP_RF_A4_representative_shared_genera.csv"))
-    readr::write_csv(as.data.frame(distance_results$A4_representative_shared_genera$dpi$distance), file.path(OUT_TABLES, "SUPP_DPI_A4_representative_shared_genera.csv"))
-  }
-  
+
   message("Phylogenetic validation pipeline completed successfully. \U0001f335")
   return(list(
     tables = OUT_TABLES,
@@ -823,19 +821,16 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
 #' @return A list with `palette`, `shapes`, `labels` (an expression vector) and `theme`.
 #' @noRd
 .tree_space_style <- function(tree_labels = NULL) {
-  # The first six categorical colours of the package palette, in their fixed order
   tree_palette <- stats::setNames(unname(phylocactus_colours("categorical")[1:6]),
                                   c("FocalTree", "Zuntini", "Thompson", "Amaral", "deVos", "Carruthers"))
-  # Shapes as well as colours, so that the six trees remain distinguishable in greyscale print and
-  # when two points overlap.
   tree_shapes <- c(FocalTree = 16, Zuntini = 17, Thompson = 15, Amaral = 18, deVos = 4, Carruthers = 8)
 
   reference_labels <- c(
-    FocalTree = "This study",
-    Zuntini   = "Zuntini et al. (2024)",
-    Thompson  = "Thompson et al. (2024)",
-    Amaral    = "Amaral et al. (2022)",
-    deVos     = "de Vos et al. (2025)",
+    FocalTree  = "This study",
+    Zuntini    = "Zuntini et al. (2024)",
+    Thompson   = "Thompson et al. (2024)",
+    Amaral     = "Amaral et al. (2022)",
+    deVos      = "de Vos et al. (2025)",
     Carruthers = "Carruthers et al. (2026)"
   )
   if (!is.null(tree_labels)) {
@@ -859,8 +854,8 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
 
 #' Tree Space of a Comparison of Phylogenies
 #'
-#' Draws the tree-space figure of `validate_phylogenies()`: one panel per taxon set (A1 to A4) with
-#' the classical multidimensional scaling (MDS) of the pairwise distances among the trees, and one
+#' Draws the tree-space figure of `validate_phylogenies()`: one panel per comparison set (`A1` to `A4`)
+#' with the classical multidimensional scaling (MDS) of the pairwise distances among the trees, and one
 #' legend below. `validate_phylogenies()` calls it on the coordinates it computes; Tutorial 4 calls
 #' it on the coordinates of the reference run distributed in `inst/extdata`
 #' (`phylocactus_table_tree_space.csv`), so the figure is drawn without the reference trees or the
@@ -869,7 +864,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
 #' @param coordinates Data frame, or path to a CSV file, of tree-space coordinates as
 #'   `validate_phylogenies()` writes them to `SUPP_tree_space_coordinates.csv`: columns
 #'   `analysis_id`, `analysis_label`, `tree`, `Dimension_1`, `Dimension_2` and `metric`.
-#' @param metric Character. Distance whose projection is drawn: `"RF"` (normalized Robinson-Foulds,
+#' @param metric Character. Distance whose projection is drawn: `"RF"` (Robinson-Foulds,
 #'   the default) or `"DPI"` (Different Phylogenetic Information).
 #' @param tree_labels Named character vector or `NULL`. Legend labels, as in `validate_phylogenies()`.
 #' @return A `ggplot` object (assembled with `cowplot`).
@@ -895,8 +890,6 @@ plot_tree_space <- function(coordinates, metric = c("RF", "DPI"), tree_labels = 
 
   plot_tree_space_panel <- function(analysis_id_target, title_label, show_legend = FALSE) {
     df <- coords_tbl[coords_tbl$analysis_id == analysis_id_target, , drop = FALSE]
-    # Trees are identified by colour and shape in a single legend, labelled by source. Point labels
-    # inside the panels are not drawn.
     ggplot2::ggplot(df, ggplot2::aes(x = Dimension_1, y = Dimension_2, color = tree, shape = tree)) +
       ggplot2::geom_point(size = 3.8) +
       ggplot2::scale_color_manual(

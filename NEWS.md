@@ -1,3 +1,8 @@
+# PhyloCactus 0.5.8
+
+* `validate_phylogenies()` isolates the clade of `family` by removing outgroup terminals of other families without pre-pruning published trees against the species checklist, and records checklist membership in `SUPP_checklist_audit_summary.csv` and `SUPP_species_not_in_checklist.csv`. Because the focal tree is curated against the checklist, any species shared with the focal tree is already accepted in the checklist, whereas retaining non-checklist names inside `family` preserves accepted genera sampled under unaccepted species binomials (86 shared genera across the six trees of Tutorial 4 instead of 76).
+* `validate_phylogenies()` and `plot_tree_space()` compare trees across four comparison sets (`A1_shared_species_all`, species shared across all trees; `A2_shared_species_mined`, species shared across the GenBank-mined species-level trees `mined_trees`, by default `FocalTree`, `Thompson`, `Amaral` and `Carruthers`; `A3_shared_genera`, one representative species per shared genus across all trees; and `A4_all_present_species`, all present species of the full `family` trees evaluated without pruning unshared terminals by the extended full-tree total-split Robinson-Foulds distance and normalized Different Phylogenetic Information). `phylocactus_table_tree_distances.csv`, `phylocactus_table_tree_space.csv` and Tutorial 4 are updated accordingly. No alignment, tree, chronogram or identification library changes.
+
 # PhyloCactus 0.5.7
 
 Two changes to the code left open by the pre-submission audit of 4 December 2026. No data, tree, chronogram or identification answer changes, and the article continues to describe 0.5.6.

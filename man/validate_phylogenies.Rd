@@ -13,59 +13,56 @@ validate_phylogenies(
   pruning_strategy = c("common_set", "pairwise"),
   rooting_genus = "Leuenbergeria",
   tree_labels = NULL,
-  family = "Cactaceae"
+  family = "Cactaceae",
+  mined_trees = c("FocalTree", "Thompson", "Amaral", "Carruthers")
 )
 }
 \arguments{
 \item{trees_mapping_list}{Named list of file paths pointing to Newick/Nexus reference trees and focal tree.}
 
-\item{checklist_csv}{Character. Path to accepted botanical checklist CSV or Excel file for taxon name standardization (Korotkova \emph{et al.}, 2021).}
+\item{checklist_csv}{Character. Path to accepted botanical checklist CSV or Excel file (Korotkova \emph{et al}., 2021),
+used to identify accepted genera and species of \code{family} and to audit non-checklist names without pruning them.}
 
-\item{constraints_map}{Character. Path to the taxonomy mapping CSV file (the constraint table). It
-lists, in \code{SUPP_missing_species_constraints.csv}, the species of each tree absent from the table;
-it does not decide which species are compared. The family filter keeps the species of
-\strong{Cactaceae} in \code{checklist_csv} (Korotkova \emph{et al.}, 2021): the sheet named Cactaceae of an
-Excel checklist, or the rows whose \code{Family} column is Cactaceae in a CSV checklist.}
+\item{constraints_map}{Character. Path to the taxonomy mapping CSV file (\code{cactus_constraints.csv}).}
 
 \item{out_dir}{Character. Destination directory path to save validation output tables, tree-space plots, and logs.}
 
-\item{min_tips}{Integer. Minimum number of tips for comparisons. Defaults to 4L.}
+\item{min_tips}{Integer. Minimum number of shared tips for comparisons. Defaults to \code{4L}.}
 
-\item{pruning_strategy}{Character. Strategy for pruning trees before metric computation. Under \code{"common_set"}, the shared intersection across all trees is used for the multidimensional scaling (MDS) projection, whereas pairwise tables retain all shared tips between each pair. Defaults to \code{"common_set"}.
-Under \code{"common_set"} the species shared by all the trees of set A3 are those of A1, so the
-projection of A3 is that of A1, and its label in the tree-space coordinates says so.}
+\item{pruning_strategy}{Character. Retained for backward compatibility (\code{"common_set"} or \code{"pairwise"}).
+Sets \code{A1} to \code{A3} have identical terminal sets across their trees by construction, and \code{A4} compares
+all present species of the full \code{family} trees without pruning unshared terminals.}
 
-\item{rooting_genus}{Character. Genus whose terminals root every tree after the family filter. Defaults to \code{"Leuenbergeria"}.
+\item{rooting_genus}{Character. Genus whose terminals root every exported \code{family} tree. Defaults to \code{"Leuenbergeria"}.
+Distances and tree-space projections are computed on unrooted trees and do not depend on this rooting.}
 
-This differs from the rooting used elsewhere in \code{PhyloCactus}. The comparison is restricted to
-\strong{Cactaceae}, so the family filter removes the outgroup terminals used by the dating pipeline.
-\emph{Leuenbergeria} is sister to the rest of the family in the focal tree. The distances and the
-tree-space projection are computed on unrooted trees and do not depend on this choice; the
-rooting affects only the exported trees. All terminals of the genus are used, not one, for the reasons
-given in \code{resolve_rooting_outgroup()}, and the root is placed by \code{root_on_clade()}, which roots on
-the stem of the genus even when the tree as read is rooted inside it. Trees lacking the genus are left unrooted and flagged in
-\code{SUPP_rooting_summary}.}
+\item{tree_labels}{Named character vector or \code{NULL}. Legend labels for the trees in the tree-space figure.}
 
-\item{tree_labels}{Named character vector or \code{NULL}. Legend labels for the trees in the tree-space
-figure, named by the entries of \code{trees_mapping_list}. Labels of the form \code{"Author et al. (year)"}
-are typeset with \emph{et al.} in italics. Defaults to \code{NULL}, which labels the five reference trees
-of Tutorial 4 as \code{"Zuntini et al. (2024)"}, \code{"Thompson et al. (2024)"},
-\code{"Amaral et al. (2022)"}, \code{"de Vos et al. (2025)"} and \code{"Carruthers et al. (2026)"}, and the
-focal tree as \code{"This study"}.
-Supplied labels replace the defaults of the same name.}
+\item{family}{Character. Target family isolated before comparison. Defaults to \code{"Cactaceae"}.}
 
-\item{family}{Character. The family the comparison is restricted to: the terminals of each tree
-are kept only if the checklist places them in it, and the constraint table is read for its
-species. Defaults to \code{"Cactaceae"}.}
+\item{mined_trees}{Character vector naming the GenBank-mined species-level trees compared in set \code{A2}.
+Defaults to \code{c("FocalTree", "Thompson", "Amaral", "Carruthers")}.}
 }
 \value{
 A named list containing file paths for generated tables (\code{tables}), figures (\code{figures}), trees (\code{trees}), and the combined ggplot object (\code{plot}).
 }
 \description{
-Compares the focal tree produced by \code{PhyloCactus} with published phylogenies (e.g., Amaral \emph{et al.} 2022,
-Thompson \emph{et al.} 2024, Zuntini \emph{et al.} 2024, de Vos \emph{et al.} 2025, Carruthers \emph{et al.} 2026). Pairwise distances are computed with the
-Robinson-Foulds distance (Robinson & Foulds, 1981) and the Different Phylogenetic Information distance
-(\code{TreeDist}; Smith, 2020), both on unrooted trees, and projected into tree space by multidimensional scaling (MDS).
+Compares the focal tree produced by \code{PhyloCactus} with published phylogenies (Amaral \emph{et al}. 2022,
+Thompson \emph{et al}. 2024, Zuntini \emph{et al}. 2024, de Vos \emph{et al}. 2025, Carruthers \emph{et al}. 2026).
+Outgroup terminals outside \code{family} are dropped without pre-pruning published trees against the
+species checklist: because the focal tree is already curated against the checklist (Korotkova \emph{et al}., 2021),
+any species shared with the focal tree is accepted in the checklist, while retaining non-checklist
+names inside \code{family} preserves shared genera and allows evaluating taxonomic and sampling differences
+across the full trees.
+}
+\details{
+Pairwise distances are computed on unrooted trees across four comparison sets and projected into
+tree space by classical multidimensional scaling (MDS):
+\code{A1_shared_species_all} (species shared across all trees),
+\code{A2_shared_species_mined} (species shared across the GenBank-mined species-level trees \code{mined_trees}),
+\code{A3_shared_genera} (one representative species per genus shared across all trees), and
+\code{A4_all_present_species} (all present species across the full \code{family} trees, evaluated with the
+extended full-tree total-split Robinson-Foulds distance and normalized Different Phylogenetic Information).
 }
 \examples{
 \dontrun{
@@ -76,14 +73,14 @@ validate_phylogenies(
   ),
   checklist_csv = "checklist.csv",
   constraints_map = "taxonomy.csv",
-  out_dir = "9_Validation"
+  out_dir = "10_Validation"
 )
 }
 }
 \references{
 Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A., Gómez-Hinostrosa, C., Guerrero, P. C., Hernández, H. M.,
 Kohlbecker, A., Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D., Nyffeler, R., Sánchez, D., Schlumpberger, B. O.,
-& Berendsohn, W. G. (2021). Cactaceae at Caryophyllales.org – a dynamic online species-level taxonomic backbone for the family.
+& Berendsohn, W. G. (2021). Cactaceae at Caryophyllales.org, a dynamic online species-level taxonomic backbone for the family.
 \emph{Willdenowia}, 51(2), 251-270. \doi{10.3372/wi.51.51208}
 
 Robinson, D. F., & Foulds, L. R. (1981). Comparison of phylogenetic trees. \emph{Mathematical Biosciences}, 53(1-2), 131-147.

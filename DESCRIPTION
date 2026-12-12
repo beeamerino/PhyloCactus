@@ -2,7 +2,7 @@ Package: PhyloCactus
 Type: Package
 Title: Phylogenetic Inference, Divergence Time Estimation and 
     Molecular Identification for Cactaceae
-Version: 0.5.7
+Version: 0.5.8
 Authors@R: c(
     person("Beatriz M.", "Meriño", email = "beeatrizmerino@gmail.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0002-9518-2331")),
     person("Tania", "Hernández-Hernández", role = "ctb"),
@@ -65,4 +65,4 @@ Suggests:
 VignetteBuilder: knitr
 Remotes: ropensci/phylotaR
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

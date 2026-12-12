@@ -213,14 +213,25 @@ if (dir.exists(file.path("10_Validation", "trees"))) {
     r <- read.tree(file.path(val_out, "trees", sprintf("TREE_%s_%s.tre", ref, a)))
     common <- intersect(f$tip.label, r$tip.label)
     fp <- keep.tip(f, common); rp <- keep.tip(r, common)
-    if (grepl("^A4", a)) {   # genera: the constraint is pruned to the species that represents each genus
+    if (grepl("^A3", a)) {   # genera: the constraint is pruned to the species that represents each genus
       sp <- reps$representative_species_original[match(common, reps$genus)]
       cp <- keep.tip(con, sp); cp$tip.label <- common[match(cp$tip.label, sp)]
     } else cp <- keep.tip(con, common)
     Fb <- bipartitions(fp); Rb <- bipartitions(rp); Cb <- bipartitions(cp)
-    data.frame(set = substr(a, 1, 2), reference = ref, shared_terminals = length(common),
-               imposed_in_reference = sum(Cb %in% Rb), RF = rf_norm(Fb, Rb),
-               RF_without_constraint = rf_norm(setdiff(Fb, Cb), setdiff(Rb, Cb)))
+    sh_int <- sum(Fb %in% Rb); imp_in_r <- sum(Cb %in% Rb)
+    if (grepl("^A4", a)) {
+      Fb_full <- bipartitions(f); Rb_full <- bipartitions(r)
+      Cb_full <- bipartitions(keep.tip(con, f$tip.label))
+      tot_F <- length(Fb_full) + Ntip(f); tot_R <- length(Rb_full) + Ntip(r)
+      rf_val <- 1 - 2 * (sh_int + length(common)) / (tot_F + tot_R)
+      rf_noc <- 1 - 2 * ((sh_int - imp_in_r) + length(common)) / ((tot_F - length(Cb_full)) + (tot_R - imp_in_r))
+    } else {
+      rf_val <- rf_norm(Fb, Rb)
+      rf_noc <- rf_norm(setdiff(Fb, Cb), setdiff(Rb, Cb))
+    }
+    data.frame(set = substr(a, 1, 2), reference = ref, ref_terminals = Ntip(r),
+               shared_terminals = length(common), shared_bipartitions = sh_int,
+               imposed_in_reference = imp_in_r, RF = rf_val, RF_without_constraint = rf_noc)
   }))
   print(rf_without_constraint, digits = 3, row.names = FALSE)
 }

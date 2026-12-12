@@ -11,7 +11,7 @@ plot_tree_space(coordinates, metric = c("RF", "DPI"), tree_labels = NULL)
 \code{validate_phylogenies()} writes them to \code{SUPP_tree_space_coordinates.csv}: columns
 \code{analysis_id}, \code{analysis_label}, \code{tree}, \code{Dimension_1}, \code{Dimension_2} and \code{metric}.}
 
-\item{metric}{Character. Distance whose projection is drawn: \code{"RF"} (normalized Robinson-Foulds,
+\item{metric}{Character. Distance whose projection is drawn: \code{"RF"} (Robinson-Foulds,
 the default) or \code{"DPI"} (Different Phylogenetic Information).}
 
 \item{tree_labels}{Named character vector or \code{NULL}. Legend labels, as in \code{validate_phylogenies()}.}
@@ -20,8 +20,8 @@ the default) or \code{"DPI"} (Different Phylogenetic Information).}
 A \code{ggplot} object (assembled with \code{cowplot}).
 }
 \description{
-Draws the tree-space figure of \code{validate_phylogenies()}: one panel per taxon set (A1 to A4) with
-the classical multidimensional scaling (MDS) of the pairwise distances among the trees, and one
+Draws the tree-space figure of \code{validate_phylogenies()}: one panel per comparison set (\code{A1} to \code{A4})
+with the classical multidimensional scaling (MDS) of the pairwise distances among the trees, and one
 legend below. \code{validate_phylogenies()} calls it on the coordinates it computes; Tutorial 4 calls
 it on the coordinates of the reference run distributed in \code{inst/extdata}
 (\code{phylocactus_table_tree_space.csv}), so the figure is drawn without the reference trees or the

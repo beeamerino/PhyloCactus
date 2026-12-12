@@ -187,8 +187,8 @@ test_that("the readers of the checklist read the synthetic workbook", {
 test_that("the tree-space coordinates of the reference run are distributed and redraw Figure 1", {
   co <- utils::read.csv(.dd_extdata("phylocactus_table_tree_space.csv"), stringsAsFactors = FALSE)
   expect_true(all(c("analysis_id", "analysis_label", "tree", "Dimension_1", "Dimension_2", "metric") %in% names(co)))
-  expect_setequal(unique(co$analysis_id), c("A1_species_all4", "A2_species_3",
-                                            "A3_all_species_in_shared_genera", "A4_representative_shared_genera"))
+  expect_setequal(unique(co$analysis_id), c("A1_shared_species_all", "A2_shared_species_mined",
+                                            "A3_shared_genera", "A4_all_present_species"))
   expect_setequal(unique(co$metric), c("RF", "DPI"))
   p <- plot_tree_space(co, metric = "RF")
   expect_s3_class(p, "ggplot")

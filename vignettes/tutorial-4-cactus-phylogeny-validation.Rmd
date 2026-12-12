@@ -60,7 +60,7 @@ zuntini$tip.label <- sub("^[^_]+_Cactaceae_([^_]+_[^_]+)_.*$", "\\1", zuntini$ti
 ape::write.tree(zuntini, file.path(Sys.getenv("PHYLOCACTUS_REFERENCE_TREES"), "reference_zuntini_2024.tree"))
 ```
 
-The dated tree of Carruthers *et al*. (2026), `best.tre_dated` (md5 `8bc0675dc015668dd04cf6d4460ae67f`), has 128,270 terminals of euphyllophytes labelled `Genus_species__<NCBI taxid>`. The chunk below keeps the clade of Cactaceae, the most recent common ancestor of the terminals whose genus is accepted in the checklist (1142 terminals, none of another family), and shortens the labels to `Genus_species`, with hyphens written as underscores as the package writes the names of the checklist (*Pereskia diaz-romeroana* becomes `Pereskia_diaz_romeroana`). The names are not resolved: `validate_phylogenies()` keeps those the checklist accepts.
+The dated tree of Carruthers *et al*. (2026), `best.tre_dated` (md5 `8bc0675dc015668dd04cf6d4460ae67f`), has 128,270 terminals of euphyllophytes labelled `Genus_species__<NCBI taxid>`. The chunk below keeps the clade of Cactaceae, the most recent common ancestor of the terminals whose genus is accepted in the checklist (1142 terminals, none of another family), and shortens the labels to `Genus_species`, with hyphens written as underscores as the package writes the names of the checklist (*Pereskia diaz-romeroana* becomes `Pereskia_diaz_romeroana`). The names are not resolved: `validate_phylogenies()` retains all terminals of the clade and audits how many are accepted in the checklist.
 
 ```{r, eval = FALSE}
 # The Cactaceae of the dated tree of Carruthers et al. (2026), as reference_carruthers_2026.tree was built
@@ -175,43 +175,43 @@ if (run_astral_locally && nzchar(astral_jar) && file.exists(astral_jar) &&
 ### Topological comparison
 
 The focal tree is the chronogram from Module 10, whose topology is that of the maximum-likelihood tree (all 1205 bipartitions shared).
-`validate_phylogenies()` restricts every tree to Cactaceae and to the names accepted in the checklist, then computes pairwise distances on four taxon sets:
+`validate_phylogenies()` isolates the Cactaceae clade of every tree by dropping only outgroup terminals of other families, without pre-pruning published trees against the species checklist: because the focal tree is already curated against the checklist, any species shared with the focal tree is accepted in the checklist, while retaining non-checklist binomials inside Cactaceae preserves shared genera and allows measuring taxonomic and sampling divergence across the full trees (`SUPP_checklist_audit_summary.csv`). Pairwise distances are computed on four comparison sets:
 
-- **A1:** species shared by all trees
-- **A2:** species shared by the focal tree and the trees of Thompson *et al*. (2024) and Amaral *et al*. (2022)
-- **A3:** all species in the genera shared by all trees
-- **A4:** one species per genus shared by all trees
+- **A1 (`A1_shared_species_all`):** the 60 species shared by all six trees
+- **A2 (`A2_shared_species_mined`):** the 530 species shared by the four GenBank-mined species-level trees (`FocalTree`, Thompson *et al*. 2024, Amaral *et al*. 2022 and Carruthers *et al*. 2026)
+- **A3 (`A3_shared_genera`):** one representative species per genus across the 86 genera shared by all six trees
+- **A4 (`A4_all_present_species`):** all present Cactaceae species of each full tree (1180 in the focal tree and 172 to 1142 across the five published trees; 1722 unique names in union, including 15 to 261 non-checklist names per published tree)
 
-The normalized Robinson-Foulds distance (RF) is computed for each pair of trees. RF is the proportion of bipartitions that are not shared by the two trees and is computed on unrooted trees.
-The distance matrix is projected onto two dimensions by classical MDS; trees that lie close together have similar topologies.
+On sets A1 to A3, the normalized Robinson-Foulds distance (RF), the proportion of internal bipartitions not shared by two unrooted trees on their common terminal set, is computed for each pair of trees. On set A4, where trees keep all their present species without pruning unshared terminals, `validate_phylogenies()` computes the extended full-tree total-split RF distance, `1 - 2 * (shared internal bipartitions + shared species) / (total internal and terminal branches of both trees)`, together with the full-tree normalized Different Phylogenetic Information distance. Each distance matrix is projected onto two dimensions by classical MDS; trees that lie close together share more of their topology (and, in A4, more of their sampled and checklist-accepted species composition).
 
-**Rooting.** `validate_phylogenies()` roots every tree on *Leuenbergeria*.
-The Module 10 chronogram is rooted on Talinaceae, but the family filter removes all terminals outside Cactaceae, and *Leuenbergeria* is sister to the rest of the family in the focal tree.
+**Rooting.** `validate_phylogenies()` roots every exported Cactaceae tree on *Leuenbergeria*.
+The Module 10 chronogram is rooted on Talinaceae, but isolating Cactaceae removes all terminals outside the family, and *Leuenbergeria* is sister to the rest of the family in the focal tree.
 The genus can be changed with `rooting_genus`; trees without it are left unrooted and flagged in `SUPP_rooting_summary`.
 
-**The constraint.** The focal tree was inferred under the topological constraint of Module 8 (Tutorial 2), so part of its agreement with each reference is imposed by the constraint and not found by the data. On each shared taxon set, 9 to 17 of the bipartitions the focal tree shares with a reference are imposed by the constraint: 28 to 37 % of the shared bipartitions in the small sets A1 and A4, where the deep splits weigh most, and 5 to 8 % in the large sets of Thompson *et al*. (2024), Amaral *et al*. (2022) and Carruthers *et al*. (2026). The table below gives, for the reference run, the published RF beside the RF without the constrained bipartitions, removed from both trees of the pair. Every distance rises, by 0.010 to 0.100. For example, the RF of A1 against Zuntini *et al*. (2024) rises from 0.193 to 0.238. The order of the references by distance does not change in any set. Tutorial 2 weighs the constrained bipartitions absent from each reference by the support of the reference clades that contradict them: the two nuclear trees contradict none at the level of a tribe with support, while Amaral *et al*. (2022) contradicts one relationship at that level with support, the relationships among the tribes of Opuntioideae (Tephrocacteae with Opuntieae, ultrafast bootstrap 100), places *Frailea*, *Copiapoa* and *Calymmanthium* inside the clade of core Cactoideae I and II at 64, and places Rhipsalideae outside the rest of core Cactoideae at ultrafast bootstrap 87, below the 95 at which the documentation of `IQ-TREE` advises relying on that measure (Minh *et al*., 2013; Hoang *et al*., 2018). Amaral *et al*. (2022) inferred their tree under constraints of their own, on the main clades of Cactoideae (core Cactoideae I and II, and tribe Cacteae), so their supports on or next to those nodes are not independent evidence either.
+**The constraint.** The focal tree was inferred under the topological constraint of Module 8 (Tutorial 2), so part of its agreement with each reference is imposed by the constraint and not found by the data. Across the four comparison sets, 9 to 17 of the internal bipartitions the focal tree shares with a reference are imposed by the constraint: 28.6 to 36.4 % of the shared bipartitions in the 60-species and 86-genus sets A1 and A3, where deep splits weigh most, 17.1 and 25.9 % against the two exemplar trees in A4, and 4.1 to 9.0 % in the large species comparisons with Thompson *et al*. (2024), Amaral *et al*. (2022) and Carruthers *et al*. (2026) in A2 and A4. The table below gives, for the reference run, the RF beside the RF without the constrained bipartitions, removed from both trees of the pair. Every distance rises, by 0.002 to 0.097 before rounding (for example, in A1 against Zuntini *et al*. 2024 from 0.193 to 0.238), and the order of the references by distance does not change in any set. Tutorial 2 weighs the constrained bipartitions absent from each reference by the support of the reference clades that contradict them: the two nuclear trees contradict none at the level of a tribe with support, while Amaral *et al*. (2022) contradicts one relationship at that level with support, the relationships among the tribes of Opuntioideae (Tephrocacteae with Opuntieae, ultrafast bootstrap 100), places *Frailea*, *Copiapoa* and *Calymmanthium* inside the clade of core Cactoideae I and II at 64, and places Rhipsalideae outside the rest of core Cactoideae at ultrafast bootstrap 87, below the 95 at which the documentation of `IQ-TREE` advises relying on that measure (Minh *et al*., 2013; Hoang *et al*., 2018). Amaral *et al*. (2022) inferred their tree under constraints of their own, on the main clades of Cactoideae (core Cactoideae I and II, and tribe Cacteae), so their supports on or next to those nodes are not independent evidence either.
 
-| Set | Reference | Shared terminals | Imposed and in the reference | RF | RF without the constrained bipartitions |
-|---|---|---|---|---|---|
-| A1 | Zuntini | 60 | 14 | 0.193 | 0.238 |
-| A1 | Thompson | 60 | 12 | 0.386 | 0.465 |
-| A1 | Amaral | 60 | 12 | 0.421 | 0.512 |
-| A1 | de Vos | 60 | 14 | 0.228 | 0.286 |
-| A1 | Carruthers | 60 | 9 | 0.509 | 0.573 |
-| A2 | Thompson | 620 | 14 | 0.554 | 0.564 |
-| A2 | Amaral | 620 | 17 | 0.645 | 0.661 |
-| A3 | Zuntini | 117 | 15 | 0.421 | 0.469 |
-| A3 | Thompson | 732 | 14 | 0.627 | 0.637 |
-| A3 | Amaral | 629 | 17 | 0.677 | 0.695 |
-| A3 | de Vos | 86 | 15 | 0.325 | 0.388 |
-| A3 | Carruthers | 734 | 15 | 0.663 | 0.676 |
-| A4 | Zuntini | 76 | 15 | 0.342 | 0.416 |
-| A4 | Thompson | 76 | 12 | 0.425 | 0.483 |
-| A4 | Amaral | 76 | 14 | 0.479 | 0.579 |
-| A4 | de Vos | 76 | 14 | 0.315 | 0.368 |
-| A4 | Carruthers | 76 | 10 | 0.548 | 0.610 |
+| Set | Reference | Reference terminals | Shared terminals | Shared bipartitions | Imposed and in the reference | RF | RF without the constrained bipartitions |
+|---|---|---|---|---|---|---|---|
+| A1 | Zuntini | 60 | 60 | 46 | 14 | 0.193 | 0.238 |
+| A1 | de Vos | 60 | 60 | 44 | 14 | 0.228 | 0.286 |
+| A1 | Thompson | 60 | 60 | 35 | 12 | 0.386 | 0.465 |
+| A1 | Amaral | 60 | 60 | 33 | 12 | 0.421 | 0.512 |
+| A1 | Carruthers | 60 | 60 | 28 | 9 | 0.509 | 0.573 |
+| A2 | Thompson | 530 | 530 | 225 | 14 | 0.573 | 0.585 |
+| A2 | Carruthers | 530 | 530 | 203 | 13 | 0.615 | 0.627 |
+| A2 | Amaral | 530 | 530 | 189 | 17 | 0.641 | 0.661 |
+| A3 | de Vos | 86 | 86 | 49 | 14 | 0.410 | 0.478 |
+| A3 | Zuntini | 86 | 86 | 42 | 12 | 0.494 | 0.559 |
+| A3 | Thompson | 86 | 86 | 42 | 12 | 0.494 | 0.559 |
+| A3 | Amaral | 86 | 86 | 39 | 14 | 0.530 | 0.627 |
+| A3 | Carruthers | 86 | 86 | 33 | 10 | 0.602 | 0.667 |
+| A4 | Thompson | 1063 | 814 | 314 | 13 | 0.496 | 0.498 |
+| A4 | Carruthers | 1142 | 835 | 273 | 13 | 0.522 | 0.524 |
+| A4 | Amaral | 903 | 711 | 238 | 17 | 0.544 | 0.547 |
+| A4 | Zuntini | 217 | 160 | 70 | 12 | 0.835 | 0.842 |
+| A4 | de Vos | 172 | 103 | 58 | 15 | 0.881 | 0.890 |
 
-The chunk below computes this table from the outputs of `validate_phylogenies()` (the pruned trees in `trees/` and the distance table in `tables/` of its `out_dir`) and the distributed constraint tree. For each pair of the focal tree and a reference on a shared taxon set, it takes the bipartitions of the two pruned trees and those the constraint imposes on the shared terminals (the constraint tree pruned to them; in set A4, to the species that represents each genus), and computes the normalized RF with and without the constrained bipartitions, removed from both trees.
+The chunk below computes this table from the outputs of `validate_phylogenies()` (the trees in `trees/` and the distance table in `tables/` of its `out_dir`) and the distributed constraint tree.
 
 ```{r, eval = FALSE}
 library(ape)
@@ -240,14 +240,25 @@ rf_without_constraint <- do.call(rbind, lapply(seq_len(nrow(pairs)), function(i)
   r <- read.tree(file.path(val_out, "trees", sprintf("TREE_%s_%s.tre", ref, a)))
   common <- intersect(f$tip.label, r$tip.label)
   fp <- keep.tip(f, common); rp <- keep.tip(r, common)
-  if (grepl("^A4", a)) {   # genera: the constraint is pruned to the species that represents each genus
+  if (grepl("^A3", a)) {
     sp <- reps$representative_species_original[match(common, reps$genus)]
     cp <- keep.tip(con, sp); cp$tip.label <- common[match(cp$tip.label, sp)]
   } else cp <- keep.tip(con, common)
   Fb <- bipartitions(fp); Rb <- bipartitions(rp); Cb <- bipartitions(cp)
-  data.frame(set = substr(a, 1, 2), reference = ref, shared_terminals = length(common),
-             imposed_in_reference = sum(Cb %in% Rb), RF = rf_norm(Fb, Rb),
-             RF_without_constraint = rf_norm(setdiff(Fb, Cb), setdiff(Rb, Cb)))
+  sh_int <- sum(Fb %in% Rb); imp_in_r <- sum(Cb %in% Rb)
+  if (grepl("^A4", a)) {
+    Fb_full <- bipartitions(f); Rb_full <- bipartitions(r)
+    Cb_full <- bipartitions(keep.tip(con, f$tip.label))
+    tot_F <- length(Fb_full) + Ntip(f); tot_R <- length(Rb_full) + Ntip(r)
+    rf_val <- 1 - 2 * (sh_int + length(common)) / (tot_F + tot_R)
+    rf_noc <- 1 - 2 * ((sh_int - imp_in_r) + length(common)) / ((tot_F - length(Cb_full)) + (tot_R - imp_in_r))
+  } else {
+    rf_val <- rf_norm(Fb, Rb)
+    rf_noc <- rf_norm(setdiff(Fb, Cb), setdiff(Rb, Cb))
+  }
+  data.frame(set = substr(a, 1, 2), reference = ref, ref_terminals = Ntip(r),
+             shared_terminals = length(common), shared_bipartitions = sh_int,
+             imposed_in_reference = imp_in_r, RF = rf_val, RF_without_constraint = rf_noc)
 }))
 print(rf_without_constraint, digits = 3, row.names = FALSE)
 ```
@@ -303,7 +314,7 @@ if (length(existing_trees) > 1) {
 }
 ```
 
-```{r, fig.width=11.69, fig.height=8.27, warning=FALSE, message=FALSE, fig.cap="**Figure 1.** Tree space of the focal chronogram and the five published phylogenies: classical MDS of the normalized Robinson-Foulds (RF) distances, one panel per taxon set (A1 to A4). Trees close together have similar topologies. Under `common_set` each set is pruned to the species shared by all its trees before the projection; for A3 these are the species of A1, so panels A and C have the same points."}
+```{r, fig.width=11.69, fig.height=8.27, warning=FALSE, message=FALSE, fig.cap="**Figure 1.** Tree space of the focal chronogram and the five published phylogenies: classical MDS of the Robinson-Foulds (RF) distances across the four comparison sets A1 (60 shared species across all six trees), A2 (530 shared species across the four GenBank-mined trees), A3 (86 shared genera across all six trees) and A4 (all present Cactaceae species across the six full trees, 1722 unique names)."}
 library(PhyloCactus)
 
 # Tree-space coordinates of the reference run (SUPP_tree_space_coordinates.csv of Module 13)
