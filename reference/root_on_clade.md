@@ -28,7 +28,8 @@ root_on_clade(phy, outgroup)
 ## Value
 
 The rooted `phylo`, with the outgroup stem split equally between the two
-edges at the root. Errors, via
+edges at the root, or `phy` unchanged when it is already rooted on the
+outgroup. Errors, via
 [`ape::root()`](https://rdrr.io/pkg/ape/man/root.html), when the
 terminals are not a clade of the unrooted topology.
 
@@ -70,6 +71,12 @@ true root of 50 and an outgroup crown of 20, `treePL` returned a root of
 returned tree have half the length of the stem, the convention of the
 trees `RAxML-NG` writes rooted. A position other than the midpoint is
 set by editing those two edge lengths.
+
+A tree already rooted on the outgroup, whose root separates exactly the
+rooting terminals present from all the others, is returned unchanged,
+with the lengths of its two root edges as they are (from 0.5.7). The
+trees `RAxML-NG` writes with `--outgroup` arrive this way, so the split
+applies only to a root this function places.
 
 The search cannot place the root. Under time-reversible substitution
 models the likelihood is identical for every rooting of the same

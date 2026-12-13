@@ -652,7 +652,7 @@ print(utils::read.csv("11_barcoding/4_library/TABLE_barcoding_funnel.csv"))
 print(utils::read.csv("11_barcoding/5_folds/TABLE_barcoding_folds_summary.csv"))
 # Barcode gap per locus and model, with the candidate threshold and its decision
 print(utils::read.csv("11_barcoding/6_gap/TABLE_barcoding_gap_summary.csv"))
-# Negative controls: the label permutation per locus and scheme (column leakage: mean permuted accuracy
+# Negative controls: the label permutation per locus and scheme (column above_threshold: mean permuted accuracy
 # above the base rate plus three standard deviations), and the outgroup queries per locus
 print(utils::read.csv("11_barcoding/8_controls/TABLE_barcoding_cn1_verdict.csv"))
 print(utils::read.csv("11_barcoding/8_controls/TABLE_barcoding_cn2_outgroup.csv"))

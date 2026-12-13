@@ -621,15 +621,8 @@ excluded names are written to the run log and to
 alignment raises a warning, so a misspelled name cannot leave a locus in
 the matrix unnoticed.
 
-Set `exclude_markers = NULL` to build the full matrix. `phyC` is
-excluded below. Its cleaned alignment holds 25 outgroup terminals (16
-Anacampserotaceae, 8 Portulacaceae and one Talinaceae) against 167
-ingroup terminals (counted in
-`5_MAFFT_Cleaned/aligned_markers/phyC.fasta`), but only 0.196 of the
-outgroup 20-mers occur in the ingroup sequences
-(`TABLE_marker_homology_check.csv`, verdict “low”; 0.27 to 0.58 for
-`trnL_trnF`, `matK` and `rbcL`), so it is not established that its
-outgroup sequences are the same region as its ingroup sequences. The
+Set `exclude_markers = NULL` to build the full matrix. `phyC` is left
+out of the matrix below by the author’s choice for this analysis. The
 exclusion is a property of this matrix; `phyC` remains the more
 discriminating of the two nuclear markers for molecular identification
 (Module 14).

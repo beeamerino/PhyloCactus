@@ -149,8 +149,8 @@ the three tribes of Opuntioideae, where the constraint follows
 transcriptome trees and plastome trees place Opuntieae sister to the
 other two tribes (Majure *et al*., 2019, 2023), and the internal
 arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae
-plus BCT), which conflicts with Amaral *et al*. (2022) and is weakly
-supported in Zuntini *et al*. (2024).
+plus BCT), which conflicts with Amaral *et al*. (2022) and with Zuntini
+*et al*. (2024).
 
 ## Installation
 

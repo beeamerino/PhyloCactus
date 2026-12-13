@@ -124,11 +124,12 @@ accessions between training and evaluation is excluded by the check that
 [`build_barcoding_folds()`](https://beeamerino.github.io/PhyloCactus/reference/build_barcoding_folds.md)
 applies to every fold, which stops when a training set shares an
 accession with its evaluation set or, in scheme G, holds the species
-left out. The column `leakage` of the verdict table records whether the
-mean permuted accuracy is above the base rate plus three standard
-deviations, a lenient threshold, since the chance accuracy of a nearest
-neighbour under permutation is near the sum of the squared shares of the
-classes. Written as one row per permutation plus its verdict.
+left out. The column `above_threshold` of the verdict table (named
+`leakage` up to 0.5.6) records whether the mean permuted accuracy is
+above the base rate plus three standard deviations, a lenient threshold,
+since the chance accuracy of a nearest neighbour under permutation is
+near the sum of the squared shares of the classes. Written as one row
+per permutation plus its verdict.
 
 **Outgroup queries ("CN2"), alien to the clade.** Sequences of the
 outgroup, which are not in the library, are passed as queries. The table
