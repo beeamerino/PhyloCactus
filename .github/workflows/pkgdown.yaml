@@ -188,8 +188,22 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      - name: Deploy to GitHub pages
+      - name: Check that release tag is not behind master
+        id: ancestry
         if: github.event_name != 'pull_request'
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            git fetch origin master --depth=200
+            if ! git merge-base --is-ancestor origin/master HEAD; then
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              echo "Skipping gh-pages deploy: historical release tag ${{ github.ref_name }} is behind origin/master."
+              exit 0
+            fi
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to GitHub pages
+        if: github.event_name != 'pull_request' && steps.ancestry.outputs.deploy == 'true'
         uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:
           clean: true
