@@ -75,6 +75,26 @@ test_that("the reports of the website hold no local path and no host name", {
   }
 })
 
+test_that("the reports of the website embed the official Proposal E favicon and banner emblem", {
+  d <- .df_reports()
+  html <- list.files(d, pattern = "\\.html$", full.names = TRUE)
+  skip_if(length(html) == 0L, "no report on the website yet")
+  f_fav <- system.file("report", "favicon.png", package = "PhyloCactus")
+  f_logo <- system.file("report", "logo.png", package = "PhyloCactus")
+  skip_if(!nzchar(f_fav) || !nzchar(f_logo), "installed report icons not found")
+  expect_identical(unname(tools::md5sum(f_fav)), "ebd61d90177107e228e016983d7b1fb7")
+  expect_identical(unname(tools::md5sum(f_logo)), "648d5615058d45cf1ac79ada28a2be61")
+  fav_tag <- paste0("<link rel=\"icon\" type=\"image/png\" href=\"data:image/png;base64,",
+                    PhyloCactus:::.bc_base64(readBin(f_fav, "raw", file.size(f_fav))), "\"/>")
+  logo_tag <- paste0("<img alt=\"PhyloCactus logo\" src=\"data:image/png;base64,",
+                     PhyloCactus:::.bc_base64(readBin(f_logo, "raw", file.size(f_logo))), "\"/>")
+  for (f in html) {
+    x <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    expect_true(grepl(fav_tag, x, fixed = TRUE), info = basename(f))
+    expect_true(grepl(logo_tag, x, fixed = TRUE), info = basename(f))
+  }
+})
+
 # Decision E7-a of BMM (15-10): the index of the sample sheet of Tutorial 6 is distributed too.
 test_that("the index of the sample sheet of Tutorial 6 names public accessions only", {
   f <- file.path(.df_extdata(), "barcoding_example_samples_index.csv")

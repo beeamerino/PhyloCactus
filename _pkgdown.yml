@@ -2,6 +2,13 @@ url: https://beeamerino.github.io/PhyloCactus/
 template:
   bootstrap: 5
   bootswatch: yeti
+  opengraph:
+    image:
+      src: logo.png
+      alt: PhyloCactus official hexagonal logo
+  includes:
+    in_header: |
+      <link rel="icon" type="image/svg+xml" href="https://beeamerino.github.io/PhyloCactus/favicon.svg">
 navbar:
   structure:
     left:
