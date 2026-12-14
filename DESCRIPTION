@@ -60,6 +60,7 @@ Suggests:
     knitr,
     rmarkdown,
     openxlsx,
+    jsonlite,
     pkgdown,
     treeio
 VignetteBuilder: knitr
