@@ -28,6 +28,14 @@
   `"duplicate_name"`. When no record is dropped or flagged, an empty
   table with the same header is written. No distributed alignment, tree,
   chronogram, empirical table or identification library changes.
+- The hexagonal package emblem (`man/figures/logo.png`,
+  `man/figures/logo.svg`, `inst/report/logo.png`,
+  `inst/report/favicon.png` and site favicons), the workflow schemas
+  (`Fig1_PhyloCactus_Workflow`, updating step `13c` to `Tree-space MDS`,
+  and Tutorial 5 `Figure_TB8_barcoding_workflow`) and the eight public
+  HTML identification reports of Tutorial 6 are updated to the new
+  vector master under `0.5.9`, with embedded browser-tab favicons in
+  standalone reports and unchanged empirical outputs.
 
 ## PhyloCactus 0.5.8
 
