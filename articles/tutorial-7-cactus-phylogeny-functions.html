@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,13 +64,13 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 7: Core pipeline functions and methodological dictionary</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Tutorial 7: Core pipeline functions and methodological dictionary</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-13</h4>
+            <h4 data-toc-skip class="date">2026-12-14</h4>
       
-      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/v0.5.7/vignettes/tutorial-7-cactus-phylogeny-functions.Rmd" class="external-link"><code>vignettes/tutorial-7-cactus-phylogeny-functions.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-7-cactus-phylogeny-functions.Rmd" class="external-link"><code>vignettes/tutorial-7-cactus-phylogeny-functions.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-7-cactus-phylogeny-functions.Rmd</code></div>
     </div>
 
@@ -165,12 +165,25 @@ saturation test; the references cover the distance model only.</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/clean_taxonomic_names.html">clean_taxonomic_names()</a></code></td>
-<td align="left">Keeps the sequences whose name is in the checklist of
-Cactaceae, ignoring differences in spaces, hyphens and underscores, and
-renames them to the spelling of the checklist.</td>
+<td align="left">Keeps the sequences whose name matches the checklist of
+Cactaceae, ignoring differences in spaces, hyphens and underscores,
+renames them to the checklist spelling, retains one sequence per
+accepted name (<code>on_missing = "drop"</code> by default, without
+synonym or approximate matching), and writes
+<code>&lt;marker&gt;_clean_names_provenance.json</code> and
+<code>&lt;marker&gt;_clean_names_dropped_or_flagged.csv</code>.</td>
 <td align="left">Korotkova et al. (2021)</td>
 </tr>
 <tr class="even">
+<td align="left"><code><a href="../reference/integrate_and_clean_markers.html">integrate_and_clean_markers()</a></code></td>
+<td align="left">Joins filtered ingroup and outgroup alignments to their
+accession metadata, standardizes ingroup names against the checklist,
+writes <code>TABLE_checklist_provenance.json</code> and the sequence
+registries, and exports decoupled ingroup, outgroup and joint FASTA
+alignments.</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
 <td align="left"><code><a href="../reference/run_joint_realignment.html">run_joint_realignment()</a></code></td>
 <td align="left">Realigns each locus with <code>MAFFT</code> after the
 ingroup and outgroup sequences are combined.</td>
@@ -382,7 +395,10 @@ Red List category colors.</td>
 <td align="left">Names the clusters of the <code>phylotaR</code> mining
 of the phylogeny by locus, cuts records over 2000 bases to the extent of
 the shorter records of their locus, reconciles every name against the
-checklist and, optionally, adds the user’s own sequences.</td>
+checklist (<code>on_missing = "drop"</code> by default), writes
+<code>TABLE_barcoding_checklist_provenance.json</code> and
+<code>TABLE_barcoding_dropped_or_flagged.csv</code>, and optionally adds
+the user’s own sequences.</td>
 <td align="left">Bennett et al. (2018)</td>
 </tr>
 <tr class="even">

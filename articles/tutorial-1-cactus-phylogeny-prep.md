@@ -484,6 +484,10 @@ writes its outputs to separate subdirectories:
       `TABLE_sequence_registry_with_acceptance.csv`,
       `TABLE_duplicate_resolution_species_marker.csv`: Full
       sequence-level traceability and deduplication audit registries.
+    - `TABLE_checklist_provenance.json`: Per-run checklist provenance
+      record (`checklist_file`, `checklist_export_date`,
+      `checklist_md5`, `n_checklist_names`, `package_version`, and
+      `run_timestamp`).
 5.  `4_Cleaned/logs`: Contains the integration and curation log
     (`LOG_clean_integration_summary.txt`).
 

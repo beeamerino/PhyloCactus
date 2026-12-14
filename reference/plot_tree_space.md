@@ -2,9 +2,9 @@
 
 Draws the tree-space figure of
 [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md):
-one panel per taxon set (A1 to A4) with the classical multidimensional
-scaling (MDS) of the pairwise distances among the trees, and one legend
-below.
+one panel per comparison set (`A1` to `A4`) with the classical
+multidimensional scaling (MDS) of the pairwise distances among the
+trees, and one legend below.
 [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
 calls it on the coordinates it computes; Tutorial 4 calls it on the
 coordinates of the reference run distributed in `inst/extdata`
@@ -29,8 +29,8 @@ plot_tree_space(coordinates, metric = c("RF", "DPI"), tree_labels = NULL)
 
 - metric:
 
-  Character. Distance whose projection is drawn: `"RF"` (normalized
-  Robinson-Foulds, the default) or `"DPI"` (Different Phylogenetic
+  Character. Distance whose projection is drawn: `"RF"`
+  (Robinson-Foulds, the default) or `"DPI"` (Different Phylogenetic
   Information).
 
 - tree_labels:

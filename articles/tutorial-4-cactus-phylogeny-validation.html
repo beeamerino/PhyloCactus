@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,13 +64,13 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 4: Phylogenetic validation and comparative analyses</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Tutorial 4: Phylogenetic validation and comparative analyses</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-13</h4>
+            <h4 data-toc-skip class="date">2026-12-14</h4>
       
-      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/v0.5.7/vignettes/tutorial-4-cactus-phylogeny-validation.Rmd" class="external-link"><code>vignettes/tutorial-4-cactus-phylogeny-validation.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-4-cactus-phylogeny-validation.Rmd" class="external-link"><code>vignettes/tutorial-4-cactus-phylogeny-validation.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-4-cactus-phylogeny-validation.Rmd</code></div>
     </div>
 
@@ -219,8 +219,9 @@ terminals, none of another family), and shortens the labels to
 <code>Genus_species</code>, with hyphens written as underscores as the
 package writes the names of the checklist (<em>Pereskia
 diaz-romeroana</em> becomes <code>Pereskia_diaz_romeroana</code>). The
-names are not resolved: <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> keeps those
-the checklist accepts.</p>
+names are not resolved: <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> retains all
+terminals of the clade and audits how many are accepted in the
+checklist.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># The Cactaceae of the dated tree of Carruthers et al. (2026), as reference_carruthers_2026.tree was built</span></span>
 <span><span class="va">carruthers</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="st">"best.tre_dated"</span><span class="op">)</span></span>
@@ -347,76 +348,100 @@ to keep them.</p>
 </h3>
 <p>The focal tree is the chronogram from Module 10, whose topology is
 that of the maximum-likelihood tree (all 1205 bipartitions shared).
-<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> restricts every tree to Cactaceae
-and to the names accepted in the checklist, then computes pairwise
-distances on four taxon sets:</p>
+<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> isolates the Cactaceae clade of
+every tree by dropping only outgroup terminals of other families,
+without pre-pruning published trees against the species checklist:
+because the focal tree is already curated against the checklist, any
+species shared with the focal tree is accepted in the checklist, while
+retaining non-checklist binomials inside Cactaceae preserves shared
+genera and allows measuring taxonomic and sampling divergence across the
+full trees (<code>SUPP_checklist_audit_summary.csv</code>). Pairwise
+distances are computed on four comparison sets:</p>
 <ul>
 <li>
-<strong>A1:</strong> species shared by all trees</li>
+<strong>A1 (<code>A1_shared_species_all</code>):</strong> the 60
+species shared by all six trees</li>
 <li>
-<strong>A2:</strong> species shared by the focal tree and the trees
-of Thompson <em>et al</em>. (2024) and Amaral <em>et al</em>.
-(2022)</li>
+<strong>A2 (<code>A2_shared_species_mined</code>):</strong> the 530
+species shared by the four GenBank-mined species-level trees
+(<code>FocalTree</code>, Thompson <em>et al</em>. 2024, Amaral <em>et
+al</em>. 2022 and Carruthers <em>et al</em>. 2026)</li>
 <li>
-<strong>A3:</strong> all species in the genera shared by all
+<strong>A3 (<code>A3_shared_genera</code>):</strong> one
+representative species per genus across the 86 genera shared by all six
 trees</li>
 <li>
-<strong>A4:</strong> one species per genus shared by all trees</li>
+<strong>A4 (<code>A4_all_present_species</code>):</strong> all
+present Cactaceae species of each full tree (1180 in the focal tree and
+172 to 1142 across the five published trees; 1722 unique names in union,
+including 15 to 261 non-checklist names per published tree)</li>
 </ul>
-<p>The normalized Robinson-Foulds distance (RF) is computed for each
-pair of trees. RF is the proportion of bipartitions that are not shared
-by the two trees and is computed on unrooted trees. The distance matrix
-is projected onto two dimensions by classical MDS; trees that lie close
-together have similar topologies.</p>
+<p>On sets A1 to A3, the normalized Robinson-Foulds distance (RF), the
+proportion of internal bipartitions not shared by two unrooted trees on
+their common terminal set, is computed for each pair of trees. On set
+A4, where trees keep all their present species without pruning unshared
+terminals, <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> computes the extended
+full-tree total-split RF distance,
+<code>1 - 2 * (shared internal bipartitions + shared species) / (total internal and terminal branches of both trees)</code>,
+together with the full-tree normalized Different Phylogenetic
+Information distance. Each distance matrix is projected onto two
+dimensions by classical MDS; trees that lie close together share more of
+their topology (and, in A4, more of their sampled and checklist-accepted
+species composition).</p>
 <p><strong>Rooting.</strong> <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> roots
-every tree on <em>Leuenbergeria</em>. The Module 10 chronogram is rooted
-on Talinaceae, but the family filter removes all terminals outside
-Cactaceae, and <em>Leuenbergeria</em> is sister to the rest of the
-family in the focal tree. The genus can be changed with
+every exported Cactaceae tree on <em>Leuenbergeria</em>. The Module 10
+chronogram is rooted on Talinaceae, but isolating Cactaceae removes all
+terminals outside the family, and <em>Leuenbergeria</em> is sister to
+the rest of the family in the focal tree. The genus can be changed with
 <code>rooting_genus</code>; trees without it are left unrooted and
 flagged in <code>SUPP_rooting_summary</code>.</p>
 <p><strong>The constraint.</strong> The focal tree was inferred under
 the topological constraint of Module 8 (Tutorial 2), so part of its
 agreement with each reference is imposed by the constraint and not found
-by the data. On each shared taxon set, 9 to 17 of the bipartitions the
-focal tree shares with a reference are imposed by the constraint: 28 to
-37 % of the shared bipartitions in the small sets A1 and A4, where the
-deep splits weigh most, and 5 to 8 % in the large sets of Thompson
-<em>et al</em>. (2024), Amaral <em>et al</em>. (2022) and Carruthers
-<em>et al</em>. (2026). The table below gives, for the reference run,
-the published RF beside the RF without the constrained bipartitions,
-removed from both trees of the pair. Every distance rises, by 0.010 to
-0.100. For example, the RF of A1 against Zuntini <em>et al</em>. (2024)
-rises from 0.193 to 0.238. The order of the references by distance does
-not change in any set. Tutorial 2 weighs the constrained bipartitions
-absent from each reference by the support of the reference clades that
-contradict them: the two nuclear trees contradict none at the level of a
-tribe with support, while Amaral <em>et al</em>. (2022) contradicts one
-relationship at that level with support, the relationships among the
-tribes of Opuntioideae (Tephrocacteae with Opuntieae, ultrafast
-bootstrap 100), places <em>Frailea</em>, <em>Copiapoa</em> and
-<em>Calymmanthium</em> inside the clade of core Cactoideae I and II at
-64, and places Rhipsalideae outside the rest of core Cactoideae at
-ultrafast bootstrap 87, below the 95 at which the documentation of
-<code>IQ-TREE</code> advises relying on that measure (Minh <em>et
-al</em>., 2013; Hoang <em>et al</em>., 2018). Amaral <em>et al</em>.
-(2022) inferred their tree under constraints of their own, on the main
-clades of Cactoideae (core Cactoideae I and II, and tribe Cacteae), so
-their supports on or next to those nodes are not independent evidence
-either.</p>
-<table style="width:100%;" class="table">
+by the data. Across the four comparison sets, 9 to 17 of the internal
+bipartitions the focal tree shares with a reference are imposed by the
+constraint: 28.6 to 36.4 % of the shared bipartitions in the 60-species
+and 86-genus sets A1 and A3, where deep splits weigh most, 17.1 and 25.9
+% against the two exemplar trees in A4, and 4.1 to 9.0 % in the large
+species comparisons with Thompson <em>et al</em>. (2024), Amaral <em>et
+al</em>. (2022) and Carruthers <em>et al</em>. (2026) in A2 and A4. The
+table below gives, for the reference run, the RF beside the RF without
+the constrained bipartitions, removed from both trees of the pair. Every
+distance rises, by 0.002 to 0.097 before rounding (for example, in A1
+against Zuntini <em>et al</em>. 2024 from 0.193 to 0.238), and the order
+of the references by distance does not change in any set. Tutorial 2
+weighs the constrained bipartitions absent from each reference by the
+support of the reference clades that contradict them: the two nuclear
+trees contradict none at the level of a tribe with support, while Amaral
+<em>et al</em>. (2022) contradicts one relationship at that level with
+support, the relationships among the tribes of Opuntioideae
+(Tephrocacteae with Opuntieae, ultrafast bootstrap 100), places
+<em>Frailea</em>, <em>Copiapoa</em> and <em>Calymmanthium</em> inside
+the clade of core Cactoideae I and II at 64, and places Rhipsalideae
+outside the rest of core Cactoideae at ultrafast bootstrap 87, below the
+95 at which the documentation of <code>IQ-TREE</code> advises relying on
+that measure (Minh <em>et al</em>., 2013; Hoang <em>et al</em>., 2018).
+Amaral <em>et al</em>. (2022) inferred their tree under constraints of
+their own, on the main clades of Cactoideae (core Cactoideae I and II,
+and tribe Cacteae), so their supports on or next to those nodes are not
+independent evidence either.</p>
+<table class="table">
 <colgroup>
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
 </colgroup>
 <thead><tr class="header">
 <th>Set</th>
 <th>Reference</th>
+<th>Reference terminals</th>
 <th>Shared terminals</th>
+<th>Shared bipartitions</th>
 <th>Imposed and in the reference</th>
 <th>RF</th>
 <th>RF without the constrained bipartitions</th>
@@ -426,38 +451,48 @@ either.</p>
 <td>A1</td>
 <td>Zuntini</td>
 <td>60</td>
+<td>60</td>
+<td>46</td>
 <td>14</td>
 <td>0.193</td>
 <td>0.238</td>
 </tr>
 <tr class="even">
 <td>A1</td>
-<td>Thompson</td>
-<td>60</td>
-<td>12</td>
-<td>0.386</td>
-<td>0.465</td>
-</tr>
-<tr class="odd">
-<td>A1</td>
-<td>Amaral</td>
-<td>60</td>
-<td>12</td>
-<td>0.421</td>
-<td>0.512</td>
-</tr>
-<tr class="even">
-<td>A1</td>
 <td>de Vos</td>
 <td>60</td>
+<td>60</td>
+<td>44</td>
 <td>14</td>
 <td>0.228</td>
 <td>0.286</td>
 </tr>
 <tr class="odd">
 <td>A1</td>
+<td>Thompson</td>
+<td>60</td>
+<td>60</td>
+<td>35</td>
+<td>12</td>
+<td>0.386</td>
+<td>0.465</td>
+</tr>
+<tr class="even">
+<td>A1</td>
+<td>Amaral</td>
+<td>60</td>
+<td>60</td>
+<td>33</td>
+<td>12</td>
+<td>0.421</td>
+<td>0.512</td>
+</tr>
+<tr class="odd">
+<td>A1</td>
 <td>Carruthers</td>
 <td>60</td>
+<td>60</td>
+<td>28</td>
 <td>9</td>
 <td>0.509</td>
 <td>0.573</td>
@@ -465,111 +500,139 @@ either.</p>
 <tr class="even">
 <td>A2</td>
 <td>Thompson</td>
-<td>620</td>
+<td>530</td>
+<td>530</td>
+<td>225</td>
 <td>14</td>
-<td>0.554</td>
-<td>0.564</td>
+<td>0.573</td>
+<td>0.585</td>
 </tr>
 <tr class="odd">
 <td>A2</td>
-<td>Amaral</td>
-<td>620</td>
-<td>17</td>
-<td>0.645</td>
-<td>0.661</td>
-</tr>
-<tr class="even">
-<td>A3</td>
-<td>Zuntini</td>
-<td>117</td>
-<td>15</td>
-<td>0.421</td>
-<td>0.469</td>
-</tr>
-<tr class="odd">
-<td>A3</td>
-<td>Thompson</td>
-<td>732</td>
-<td>14</td>
+<td>Carruthers</td>
+<td>530</td>
+<td>530</td>
+<td>203</td>
+<td>13</td>
+<td>0.615</td>
 <td>0.627</td>
-<td>0.637</td>
 </tr>
 <tr class="even">
-<td>A3</td>
+<td>A2</td>
 <td>Amaral</td>
-<td>629</td>
+<td>530</td>
+<td>530</td>
+<td>189</td>
 <td>17</td>
-<td>0.677</td>
-<td>0.695</td>
+<td>0.641</td>
+<td>0.661</td>
 </tr>
 <tr class="odd">
 <td>A3</td>
 <td>de Vos</td>
 <td>86</td>
-<td>15</td>
-<td>0.325</td>
-<td>0.388</td>
+<td>86</td>
+<td>49</td>
+<td>14</td>
+<td>0.410</td>
+<td>0.478</td>
 </tr>
 <tr class="even">
 <td>A3</td>
-<td>Carruthers</td>
-<td>734</td>
-<td>15</td>
-<td>0.663</td>
-<td>0.676</td>
+<td>Zuntini</td>
+<td>86</td>
+<td>86</td>
+<td>42</td>
+<td>12</td>
+<td>0.494</td>
+<td>0.559</td>
 </tr>
 <tr class="odd">
-<td>A4</td>
-<td>Zuntini</td>
-<td>76</td>
-<td>15</td>
-<td>0.342</td>
-<td>0.416</td>
+<td>A3</td>
+<td>Thompson</td>
+<td>86</td>
+<td>86</td>
+<td>42</td>
+<td>12</td>
+<td>0.494</td>
+<td>0.559</td>
+</tr>
+<tr class="even">
+<td>A3</td>
+<td>Amaral</td>
+<td>86</td>
+<td>86</td>
+<td>39</td>
+<td>14</td>
+<td>0.530</td>
+<td>0.627</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>Carruthers</td>
+<td>86</td>
+<td>86</td>
+<td>33</td>
+<td>10</td>
+<td>0.602</td>
+<td>0.667</td>
 </tr>
 <tr class="even">
 <td>A4</td>
 <td>Thompson</td>
-<td>76</td>
-<td>12</td>
-<td>0.425</td>
-<td>0.483</td>
-</tr>
-<tr class="odd">
-<td>A4</td>
-<td>Amaral</td>
-<td>76</td>
-<td>14</td>
-<td>0.479</td>
-<td>0.579</td>
-</tr>
-<tr class="even">
-<td>A4</td>
-<td>de Vos</td>
-<td>76</td>
-<td>14</td>
-<td>0.315</td>
-<td>0.368</td>
+<td>1063</td>
+<td>814</td>
+<td>314</td>
+<td>13</td>
+<td>0.496</td>
+<td>0.498</td>
 </tr>
 <tr class="odd">
 <td>A4</td>
 <td>Carruthers</td>
-<td>76</td>
-<td>10</td>
-<td>0.548</td>
-<td>0.610</td>
+<td>1142</td>
+<td>835</td>
+<td>273</td>
+<td>13</td>
+<td>0.522</td>
+<td>0.524</td>
+</tr>
+<tr class="even">
+<td>A4</td>
+<td>Amaral</td>
+<td>903</td>
+<td>711</td>
+<td>238</td>
+<td>17</td>
+<td>0.544</td>
+<td>0.547</td>
+</tr>
+<tr class="odd">
+<td>A4</td>
+<td>Zuntini</td>
+<td>217</td>
+<td>160</td>
+<td>70</td>
+<td>12</td>
+<td>0.835</td>
+<td>0.842</td>
+</tr>
+<tr class="even">
+<td>A4</td>
+<td>de Vos</td>
+<td>172</td>
+<td>103</td>
+<td>58</td>
+<td>15</td>
+<td>0.881</td>
+<td>0.890</td>
 </tr>
 </tbody>
 </table>
 <p>The chunk below computes this table from the outputs of
-<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> (the pruned trees in
-<code>trees/</code> and the distance table in <code>tables/</code> of
-its <code>out_dir</code>) and the distributed constraint tree. For each
-pair of the focal tree and a reference on a shared taxon set, it takes
-the bipartitions of the two pruned trees and those the constraint
-imposes on the shared terminals (the constraint tree pruned to them; in
-set A4, to the species that represents each genus), and computes the
-normalized RF with and without the constrained bipartitions, removed
-from both trees.</p>
+<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> (the trees in <code>trees/</code>
+and the distance table in <code>tables/</code> of its
+<code>out_dir</code>) and the distributed constraint tree.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/emmanuelparadis/ape" class="external-link">ape</a></span><span class="op">)</span></span>
 <span><span class="va">val_out</span> <span class="op">&lt;-</span> <span class="st">"10_Validation"</span>    <span class="co"># out_dir of validate_phylogenies() in the run of this tutorial</span></span>
@@ -597,14 +660,25 @@ from both trees.</p>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"trees"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"TREE_%s_%s.tre"</span>, <span class="va">ref</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">intersect</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">tip.label</span>, <span class="va">r</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span></span>
 <span>  <span class="va">fp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">keep.tip</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">common</span><span class="op">)</span>; <span class="va">rp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">keep.tip</a></span><span class="op">(</span><span class="va">r</span>, <span class="va">common</span><span class="op">)</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^A4"</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span>   <span class="co"># genera: the constraint is pruned to the species that represents each genus</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^A3"</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">sp</span> <span class="op">&lt;-</span> <span class="va">reps</span><span class="op">$</span><span class="va">representative_species_original</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">common</span>, <span class="va">reps</span><span class="op">$</span><span class="va">genus</span><span class="op">)</span><span class="op">]</span></span>
 <span>    <span class="va">cp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">keep.tip</a></span><span class="op">(</span><span class="va">con</span>, <span class="va">sp</span><span class="op">)</span>; <span class="va">cp</span><span class="op">$</span><span class="va">tip.label</span> <span class="op">&lt;-</span> <span class="va">common</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">cp</span><span class="op">$</span><span class="va">tip.label</span>, <span class="va">sp</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="va">cp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">keep.tip</a></span><span class="op">(</span><span class="va">con</span>, <span class="va">common</span><span class="op">)</span></span>
 <span>  <span class="va">Fb</span> <span class="op">&lt;-</span> <span class="fu">bipartitions</span><span class="op">(</span><span class="va">fp</span><span class="op">)</span>; <span class="va">Rb</span> <span class="op">&lt;-</span> <span class="fu">bipartitions</span><span class="op">(</span><span class="va">rp</span><span class="op">)</span>; <span class="va">Cb</span> <span class="op">&lt;-</span> <span class="fu">bipartitions</span><span class="op">(</span><span class="va">cp</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>set <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">a</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, reference <span class="op">=</span> <span class="va">ref</span>, shared_terminals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">common</span><span class="op">)</span>,</span>
-<span>             imposed_in_reference <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Cb</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">Rb</span><span class="op">)</span>, RF <span class="op">=</span> <span class="fu">rf_norm</span><span class="op">(</span><span class="va">Fb</span>, <span class="va">Rb</span><span class="op">)</span>,</span>
-<span>             RF_without_constraint <span class="op">=</span> <span class="fu">rf_norm</span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">Fb</span>, <span class="va">Cb</span><span class="op">)</span>, <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">Rb</span>, <span class="va">Cb</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">sh_int</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Fb</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">Rb</span><span class="op">)</span>; <span class="va">imp_in_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Cb</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">Rb</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^A4"</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">Fb_full</span> <span class="op">&lt;-</span> <span class="fu">bipartitions</span><span class="op">(</span><span class="va">f</span><span class="op">)</span>; <span class="va">Rb_full</span> <span class="op">&lt;-</span> <span class="fu">bipartitions</span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
+<span>    <span class="va">Cb_full</span> <span class="op">&lt;-</span> <span class="fu">bipartitions</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">keep.tip</a></span><span class="op">(</span><span class="va">con</span>, <span class="va">f</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">tot_F</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">Fb_full</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span>; <span class="va">tot_R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">Rb_full</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
+<span>    <span class="va">rf_val</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">sh_int</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">common</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">tot_F</span> <span class="op">+</span> <span class="va">tot_R</span><span class="op">)</span></span>
+<span>    <span class="va">rf_noc</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="va">sh_int</span> <span class="op">-</span> <span class="va">imp_in_r</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">common</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">tot_F</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">Cb_full</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">tot_R</span> <span class="op">-</span> <span class="va">imp_in_r</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>    <span class="va">rf_val</span> <span class="op">&lt;-</span> <span class="fu">rf_norm</span><span class="op">(</span><span class="va">Fb</span>, <span class="va">Rb</span><span class="op">)</span></span>
+<span>    <span class="va">rf_noc</span> <span class="op">&lt;-</span> <span class="fu">rf_norm</span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">Fb</span>, <span class="va">Cb</span><span class="op">)</span>, <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">Rb</span>, <span class="va">Cb</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>set <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">a</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, reference <span class="op">=</span> <span class="va">ref</span>, ref_terminals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span>,</span>
+<span>             shared_terminals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">common</span><span class="op">)</span>, shared_bipartitions <span class="op">=</span> <span class="va">sh_int</span>,</span>
+<span>             imposed_in_reference <span class="op">=</span> <span class="va">imp_in_r</span>, RF <span class="op">=</span> <span class="va">rf_val</span>, RF_without_constraint <span class="op">=</span> <span class="va">rf_noc</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">rf_without_constraint</span>, digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><strong>What each reference can test.</strong> The tree of Zuntini
@@ -692,26 +766,25 @@ draws the figure that <code><a href="../reference/validate_phylogenies.html">val
 <span><span class="va">tree_space</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"phylocactus_table_tree_space.csv"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_tree_space.html">plot_tree_space</a></span><span class="op">(</span><span class="va">tree_space</span>, metric <span class="op">=</span> <span class="st">"RF"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-4-cactus-phylogeny-validation_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="**Figure 1.** Tree space of the focal chronogram and the five published phylogenies: classical MDS of the normalized Robinson-Foulds (RF) distances, one panel per taxon set (A1 to A4). Trees close together have similar topologies. Under `common_set` each set is pruned to the species shared by all its trees before the projection; for A3 these are the species of A1, so panels A and C have the same points." width="1122.24"><p class="caption">
+<img src="tutorial-4-cactus-phylogeny-validation_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="**Figure 1.** Tree space of the focal chronogram and the five published phylogenies: classical MDS of the Robinson-Foulds (RF) distances across the four comparison sets A1 (60 shared species across all six trees), A2 (530 shared species across the four GenBank-mined trees), A3 (86 shared genera across all six trees) and A4 (all present Cactaceae species across the six full trees, 1722 unique names)." width="1122.24"><p class="caption">
 <strong>Figure 1.</strong> Tree space of the focal chronogram and the
-five published phylogenies: classical MDS of the normalized
-Robinson-Foulds (RF) distances, one panel per taxon set (A1 to A4).
-Trees close together have similar topologies. Under
-<code>common_set</code> each set is pruned to the species shared by all
-its trees before the projection; for A3 these are the species of A1, so
-panels A and C have the same points.
+five published phylogenies: classical MDS of the Robinson-Foulds (RF)
+distances across the four comparison sets A1 (60 shared species across
+all six trees), A2 (530 shared species across the four GenBank-mined
+trees), A3 (86 shared genera across all six trees) and A4 (all present
+Cactaceae species across the six full trees, 1722 unique names).
 </p>
 </div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Table 1. Pairwise tree distances: normalized RF and DPI for
 each pair of trees and taxon set (first rows).</caption>
 <colgroup>
-<col width="14%">
+<col width="18%">
 <col width="39%">
-<col width="6%">
+<col width="5%">
 <col width="9%">
 <col width="8%">
-<col width="12%">
+<col width="11%">
 <col width="8%">
 </colgroup>
 <thead><tr class="header">
@@ -725,8 +798,8 @@ each pair of trees and taxon set (first rows).</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">A1_species_all4</td>
-<td align="left">A1. Shared species across comparative trees</td>
+<td align="left">A1_shared_species_all</td>
+<td align="left">A1. Shared species across all comparative trees</td>
 <td align="left">RF</td>
 <td align="left">Zuntini</td>
 <td align="left">FocalTree</td>
@@ -734,8 +807,8 @@ each pair of trees and taxon set (first rows).</caption>
 <td align="right">0.1929825</td>
 </tr>
 <tr class="even">
-<td align="left">A1_species_all4</td>
-<td align="left">A1. Shared species across comparative trees</td>
+<td align="left">A1_shared_species_all</td>
+<td align="left">A1. Shared species across all comparative trees</td>
 <td align="left">RF</td>
 <td align="left">Thompson</td>
 <td align="left">FocalTree</td>
@@ -743,8 +816,8 @@ each pair of trees and taxon set (first rows).</caption>
 <td align="right">0.3859649</td>
 </tr>
 <tr class="odd">
-<td align="left">A1_species_all4</td>
-<td align="left">A1. Shared species across comparative trees</td>
+<td align="left">A1_shared_species_all</td>
+<td align="left">A1. Shared species across all comparative trees</td>
 <td align="left">RF</td>
 <td align="left">Amaral</td>
 <td align="left">FocalTree</td>
@@ -752,8 +825,8 @@ each pair of trees and taxon set (first rows).</caption>
 <td align="right">0.4210526</td>
 </tr>
 <tr class="even">
-<td align="left">A1_species_all4</td>
-<td align="left">A1. Shared species across comparative trees</td>
+<td align="left">A1_shared_species_all</td>
+<td align="left">A1. Shared species across all comparative trees</td>
 <td align="left">RF</td>
 <td align="left">deVos</td>
 <td align="left">FocalTree</td>
@@ -761,8 +834,8 @@ each pair of trees and taxon set (first rows).</caption>
 <td align="right">0.2280702</td>
 </tr>
 <tr class="odd">
-<td align="left">A1_species_all4</td>
-<td align="left">A1. Shared species across comparative trees</td>
+<td align="left">A1_shared_species_all</td>
+<td align="left">A1. Shared species across all comparative trees</td>
 <td align="left">RF</td>
 <td align="left">Carruthers</td>
 <td align="left">FocalTree</td>
@@ -770,8 +843,8 @@ each pair of trees and taxon set (first rows).</caption>
 <td align="right">0.5087719</td>
 </tr>
 <tr class="even">
-<td align="left">A1_species_all4</td>
-<td align="left">A1. Shared species across comparative trees</td>
+<td align="left">A1_shared_species_all</td>
+<td align="left">A1. Shared species across all comparative trees</td>
 <td align="left">RF</td>
 <td align="left">Thompson</td>
 <td align="left">Zuntini</td>

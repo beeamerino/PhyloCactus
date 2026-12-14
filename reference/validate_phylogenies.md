@@ -1,12 +1,14 @@
 # Comparative Tree-Space Projection and Topological Validation Pipeline
 
 Compares the focal tree produced by `PhyloCactus` with published
-phylogenies (e.g., Amaral *et al.* 2022, Thompson *et al.* 2024, Zuntini
-*et al.* 2024, de Vos *et al.* 2025, Carruthers *et al.* 2026). Pairwise
-distances are computed with the Robinson-Foulds distance (Robinson &
-Foulds, 1981) and the Different Phylogenetic Information distance
-(`TreeDist`; Smith, 2020), both on unrooted trees, and projected into
-tree space by multidimensional scaling (MDS).
+phylogenies (Amaral *et al*. 2022, Thompson *et al*. 2024, Zuntini *et
+al*. 2024, de Vos *et al*. 2025, Carruthers *et al*. 2026). Outgroup
+terminals outside `family` are dropped without pre-pruning published
+trees against the species checklist: because the focal tree is already
+curated against the checklist (Korotkova *et al*., 2021), any species
+shared with the focal tree is accepted in the checklist, while retaining
+non-checklist names inside `family` preserves shared genera and allows
+evaluating taxonomic and sampling differences across the full trees.
 
 ## Usage
 
@@ -20,7 +22,8 @@ validate_phylogenies(
   pruning_strategy = c("common_set", "pairwise"),
   rooting_genus = "Leuenbergeria",
   tree_labels = NULL,
-  family = "Cactaceae"
+  family = "Cactaceae",
+  mined_trees = c("FocalTree", "Thompson", "Amaral", "Carruthers")
 )
 ```
 
@@ -33,18 +36,15 @@ validate_phylogenies(
 
 - checklist_csv:
 
-  Character. Path to accepted botanical checklist CSV or Excel file for
-  taxon name standardization (Korotkova *et al.*, 2021).
+  Character. Path to accepted botanical checklist CSV or Excel file
+  (Korotkova *et al*., 2021), used to identify accepted genera and
+  species of `family` and to audit non-checklist names without pruning
+  them.
 
 - constraints_map:
 
-  Character. Path to the taxonomy mapping CSV file (the constraint
-  table). It lists, in `SUPP_missing_species_constraints.csv`, the
-  species of each tree absent from the table; it does not decide which
-  species are compared. The family filter keeps the species of
-  **Cactaceae** in `checklist_csv` (Korotkova *et al.*, 2021): the sheet
-  named Cactaceae of an Excel checklist, or the rows whose `Family`
-  column is Cactaceae in a CSV checklist.
+  Character. Path to the taxonomy mapping CSV file
+  (`cactus_constraints.csv`).
 
 - out_dir:
 
@@ -53,55 +53,37 @@ validate_phylogenies(
 
 - min_tips:
 
-  Integer. Minimum number of tips for comparisons. Defaults to 4L.
+  Integer. Minimum number of shared tips for comparisons. Defaults to
+  `4L`.
 
 - pruning_strategy:
 
-  Character. Strategy for pruning trees before metric computation. Under
-  `"common_set"`, the shared intersection across all trees is used for
-  the multidimensional scaling (MDS) projection, whereas pairwise tables
-  retain all shared tips between each pair. Defaults to `"common_set"`.
-  Under `"common_set"` the species shared by all the trees of set A3 are
-  those of A1, so the projection of A3 is that of A1, and its label in
-  the tree-space coordinates says so.
+  Character. Retained for backward compatibility (`"common_set"` or
+  `"pairwise"`). Sets `A1` to `A3` have identical terminal sets across
+  their trees by construction, and `A4` compares all present species of
+  the full `family` trees without pruning unshared terminals.
 
 - rooting_genus:
 
-  Character. Genus whose terminals root every tree after the family
-  filter. Defaults to `"Leuenbergeria"`.
-
-  This differs from the rooting used elsewhere in `PhyloCactus`. The
-  comparison is restricted to **Cactaceae**, so the family filter
-  removes the outgroup terminals used by the dating pipeline.
-  *Leuenbergeria* is sister to the rest of the family in the focal tree.
-  The distances and the tree-space projection are computed on unrooted
-  trees and do not depend on this choice; the rooting affects only the
-  exported trees. All terminals of the genus are used, not one, for the
-  reasons given in
-  [`resolve_rooting_outgroup()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_rooting_outgroup.md),
-  and the root is placed by
-  [`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md),
-  which roots on the stem of the genus even when the tree as read is
-  rooted inside it. Trees lacking the genus are left unrooted and
-  flagged in `SUPP_rooting_summary`.
+  Character. Genus whose terminals root every exported `family` tree.
+  Defaults to `"Leuenbergeria"`. Distances and tree-space projections
+  are computed on unrooted trees and do not depend on this rooting.
 
 - tree_labels:
 
   Named character vector or `NULL`. Legend labels for the trees in the
-  tree-space figure, named by the entries of `trees_mapping_list`.
-  Labels of the form `"Author et al. (year)"` are typeset with *et al.*
-  in italics. Defaults to `NULL`, which labels the five reference trees
-  of Tutorial 4 as `"Zuntini et al. (2024)"`,
-  `"Thompson et al. (2024)"`, `"Amaral et al. (2022)"`,
-  `"de Vos et al. (2025)"` and `"Carruthers et al. (2026)"`, and the
-  focal tree as `"This study"`. Supplied labels replace the defaults of
-  the same name.
+  tree-space figure.
 
 - family:
 
-  Character. The family the comparison is restricted to: the terminals
-  of each tree are kept only if the checklist places them in it, and the
-  constraint table is read for its species. Defaults to `"Cactaceae"`.
+  Character. Target family isolated before comparison. Defaults to
+  `"Cactaceae"`.
+
+- mined_trees:
+
+  Character vector naming the GenBank-mined species-level trees compared
+  in set `A2`. Defaults to
+  `c("FocalTree", "Thompson", "Amaral", "Carruthers")`.
 
 ## Value
 
@@ -109,13 +91,25 @@ A named list containing file paths for generated tables (`tables`),
 figures (`figures`), trees (`trees`), and the combined ggplot object
 (`plot`).
 
+## Details
+
+Pairwise distances are computed on unrooted trees across four comparison
+sets and projected into tree space by classical multidimensional scaling
+(MDS): `A1_shared_species_all` (species shared across all trees),
+`A2_shared_species_mined` (species shared across the GenBank-mined
+species-level trees `mined_trees`), `A3_shared_genera` (one
+representative species per genus shared across all trees), and
+`A4_all_present_species` (all present species across the full `family`
+trees, evaluated with the extended full-tree total-split Robinson-Foulds
+distance and normalized Different Phylogenetic Information).
+
 ## References
 
 Korotkova, N., Aquino, D., Arias, S., Eggli, U., Franck, A.,
 Gómez-Hinostrosa, C., Guerrero, P. C., Hernández, H. M., Kohlbecker, A.,
 Köhler, M., Luther, K., Majure, L. C., Müller, A., Metzing, D.,
 Nyffeler, R., Sánchez, D., Schlumpberger, B. O., & Berendsohn, W. G.
-(2021). Cactaceae at Caryophyllales.org – a dynamic online species-level
+(2021). Cactaceae at Caryophyllales.org, a dynamic online species-level
 taxonomic backbone for the family. *Willdenowia*, 51(2), 251-270.
 [doi:10.3372/wi.51.51208](https://doi.org/10.3372/wi.51.51208)
 
@@ -139,7 +133,7 @@ validate_phylogenies(
   ),
   checklist_csv = "checklist.csv",
   constraints_map = "taxonomy.csv",
-  out_dir = "9_Validation"
+  out_dir = "10_Validation"
 )
 } # }
 ```

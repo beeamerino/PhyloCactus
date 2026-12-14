@@ -1,5 +1,64 @@
 # Changelog
 
+## PhyloCactus 0.5.9
+
+- [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md),
+  [`integrate_and_clean_markers()`](https://beeamerino.github.io/PhyloCactus/reference/integrate_and_clean_markers.md)
+  and
+  [`assemble_barcoding_dataset()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_barcoding_dataset.md)
+  write a per-run checklist provenance file
+  (`<marker>_clean_names_provenance.json`,
+  `tables/TABLE_checklist_provenance.json` and
+  `1_assembly/TABLE_barcoding_checklist_provenance.json`) recording
+  `checklist_file`, `checklist_export_date`, `checklist_md5`,
+  `n_checklist_names`, `package_version` and `run_timestamp`.
+- [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md)
+  and
+  [`assemble_barcoding_dataset()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_barcoding_dataset.md)
+  gain `on_missing = c("drop", "flag")` with `"drop"` as the default
+  (without synonym resolution or approximate string matching) and write
+  an accession-level report
+  (`<marker>_clean_names_dropped_or_flagged.csv` and
+  `1_assembly/TABLE_barcoding_dropped_or_flagged.csv`) with columns
+  `accession`, `original_name`, `reason`, `locus`, `action` and
+  `selection_criterion`, classifying every dropped, flagged or
+  deduplicated record into `"provisional_name"` (open nomenclature such
+  as `sp.`, `spp.`, `aff.`, `cf.`, `hybr.`, hybrid formulas or
+  alphanumeric isolate codes), `"not_in_checklist"` or
+  `"duplicate_name"`. When no record is dropped or flagged, an empty
+  table with the same header is written. No distributed alignment, tree,
+  chronogram, empirical table or identification library changes.
+
+## PhyloCactus 0.5.8
+
+- [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
+  isolates the clade of `family` by removing outgroup terminals of other
+  families without pre-pruning published trees against the species
+  checklist, and records checklist membership in
+  `SUPP_checklist_audit_summary.csv` and
+  `SUPP_species_not_in_checklist.csv`. Because the focal tree is curated
+  against the checklist, any species shared with the focal tree is
+  already accepted in the checklist, whereas retaining non-checklist
+  names inside `family` preserves accepted genera sampled under
+  unaccepted species binomials (86 shared genera across the six trees of
+  Tutorial 4 instead of 76).
+- [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
+  and
+  [`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md)
+  compare trees across four comparison sets (`A1_shared_species_all`,
+  species shared across all trees; `A2_shared_species_mined`, species
+  shared across the GenBank-mined species-level trees `mined_trees`, by
+  default `FocalTree`, `Thompson`, `Amaral` and `Carruthers`;
+  `A3_shared_genera`, one representative species per shared genus across
+  all trees; and `A4_all_present_species`, all present species of the
+  full `family` trees evaluated without pruning unshared terminals by
+  the extended full-tree total-split Robinson-Foulds distance and
+  normalized Different Phylogenetic Information).
+  `phylocactus_table_tree_distances.csv`,
+  `phylocactus_table_tree_space.csv` and Tutorial 4 are updated
+  accordingly. No alignment, tree, chronogram or identification library
+  changes.
+
 ## PhyloCactus 0.5.7
 
 Two changes to the code left open by the pre-submission audit of 4

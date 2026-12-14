@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,13 +64,13 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Tutorial 5: Molecular identification of cacti (DNA barcoding)</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Tutorial 5: Molecular identification of cacti (DNA barcoding)</h1>
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-13</h4>
+            <h4 data-toc-skip class="date">2026-12-14</h4>
       
-      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/v0.5.7/vignettes/tutorial-5-cactus-phylogeny-barcoding.Rmd" class="external-link"><code>vignettes/tutorial-5-cactus-phylogeny-barcoding.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-5-cactus-phylogeny-barcoding.Rmd" class="external-link"><code>vignettes/tutorial-5-cactus-phylogeny-barcoding.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-5-cactus-phylogeny-barcoding.Rmd</code></div>
     </div>
 
@@ -201,7 +201,13 @@ a cluster, and the number of parallel processes of step 7.</p>
 are named by locus, records over 2000 bases are cut to the extent the
 shorter records of their locus cover (most of them trnK-matK records cut
 to <code>matK</code>), and every accession is kept with its name
-reconciled against the checklist.</p>
+reconciled against the checklist (<code>on_missing = "drop"</code> by
+default). Under <code>11_barcoding/1_assembly/</code>, the step writes
+<code>TABLE_barcoding_checklist_provenance.json</code> with the
+checklist metadata and checksum and
+<code>TABLE_barcoding_dropped_or_flagged.csv</code> classifying every
+excluded or deduplicated accession as <code>"provisional_name"</code>,
+<code>"not_in_checklist"</code> or <code>"duplicate_name"</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/assemble_barcoding_dataset.html">assemble_barcoding_dataset</a></span><span class="op">(</span></span>
 <span>  wd_path <span class="op">=</span> <span class="st">"0_phylotaR_raw_Ingroup"</span>,</span>
