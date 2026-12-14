@@ -14,11 +14,8 @@ same code as the phylogeny, from GenBank metadata cached under
 `output_dir/cache/`. Names are reconciled against the checklist with the
 rule of
 [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md);
-by default (`on_missing = "drop"`), names that do not match are dropped
-and classified per accession in `TABLE_barcoding_dropped_or_flagged.csv`
-(`"provisional_name"`, `"not_in_checklist"` or `"duplicate_name"`),
-alongside `TABLE_barcoding_checklist_provenance.json`. Synonyms and
-approximate matches are not resolved.
+names that do not match are dropped and reported. Synonyms are not
+resolved.
 
 ## Usage
 
@@ -43,8 +40,7 @@ assemble_barcoding_dataset(
   own_dir = NULL,
   notify = FALSE,
   notify_to = NULL,
-  notify_credentials = NULL,
-  on_missing = c("drop", "flag")
+  notify_credentials = NULL
 )
 ```
 
@@ -164,25 +160,14 @@ assemble_barcoding_dataset(
   [`send_run_notification()`](https://beeamerino.github.io/PhyloCactus/reference/send_run_notification.md)
   as `to` and `credentials`.
 
-- on_missing:
-
-  Character. Action for accessions whose name is absent from the
-  checklist: `"drop"` (default) excludes them from the registry and
-  records `"dropped"`, whereas `"flag"` retains them under their cleaned
-  GenBank name and records `"flagged"` in
-  `TABLE_barcoding_dropped_or_flagged.csv`.
-
 ## Value
 
-Invisibly, a list with `registry`, `summary`, `marker_map`,
-`comparison`, `funnel` and `counts`. Files written under
-`output_dir/1_assembly/`: one FASTA per locus,
-`TABLE_barcoding_accession_registry.csv`,
+Invisibly, a list with `registry`, `summary`, `marker_map`, `comparison`
+and `counts`. Files written under `output_dir/1_assembly/`: one FASTA
+per locus, `TABLE_barcoding_accession_registry.csv`,
 `TABLE_barcoding_cluster_marker_assignment.csv`,
 `TABLE_barcoding_marker_assignment_comparison.csv` (when the phylogeny's
-table exists), `TABLE_barcoding_discarded_names.csv`,
-`TABLE_barcoding_dropped_or_flagged.csv`,
-`TABLE_barcoding_checklist_provenance.json` and
+table exists), `TABLE_barcoding_discarded_names.csv` and
 `TABLE_barcoding_replication_summary_assembly.csv`.
 
 ## References

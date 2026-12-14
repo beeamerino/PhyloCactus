@@ -1,42 +1,5 @@
 # Changelog
 
-## PhyloCactus 0.5.9
-
-- [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md),
-  [`integrate_and_clean_markers()`](https://beeamerino.github.io/PhyloCactus/reference/integrate_and_clean_markers.md)
-  and
-  [`assemble_barcoding_dataset()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_barcoding_dataset.md)
-  write a per-run checklist provenance file
-  (`<marker>_clean_names_provenance.json`,
-  `tables/TABLE_checklist_provenance.json` and
-  `1_assembly/TABLE_barcoding_checklist_provenance.json`) recording
-  `checklist_file`, `checklist_export_date`, `checklist_md5`,
-  `n_checklist_names`, `package_version` and `run_timestamp`.
-- [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md)
-  and
-  [`assemble_barcoding_dataset()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_barcoding_dataset.md)
-  gain `on_missing = c("drop", "flag")` with `"drop"` as the default
-  (without synonym resolution or approximate string matching) and write
-  an accession-level report
-  (`<marker>_clean_names_dropped_or_flagged.csv` and
-  `1_assembly/TABLE_barcoding_dropped_or_flagged.csv`) with columns
-  `accession`, `original_name`, `reason`, `locus`, `action` and
-  `selection_criterion`, classifying every dropped, flagged or
-  deduplicated record into `"provisional_name"` (open nomenclature such
-  as `sp.`, `spp.`, `aff.`, `cf.`, `hybr.`, hybrid formulas or
-  alphanumeric isolate codes), `"not_in_checklist"` or
-  `"duplicate_name"`. When no record is dropped or flagged, an empty
-  table with the same header is written. No distributed alignment, tree,
-  chronogram, empirical table or identification library changes.
-- The hexagonal package emblem (`man/figures/logo.png`,
-  `man/figures/logo.svg`, `inst/report/logo.png`,
-  `inst/report/favicon.png` and site favicons), the workflow schemas
-  (`Fig1_PhyloCactus_Workflow`, updating step `13c` to `Tree-space MDS`,
-  and Tutorial 5 `Figure_TB8_barcoding_workflow`) and the eight public
-  HTML identification reports of Tutorial 6 are updated to the new
-  vector master under `0.5.9`, with embedded browser-tab favicons in
-  standalone reports and unchanged empirical outputs.
-
 ## PhyloCactus 0.5.8
 
 - [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)

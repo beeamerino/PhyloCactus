@@ -125,12 +125,7 @@ options(phylocactus.tag_suffix = "")
 The clusters of the mining are named by locus, records over 2000 bases
 are cut to the extent the shorter records of their locus cover (most of
 them trnK-matK records cut to `matK`), and every accession is kept with
-its name reconciled against the checklist (`on_missing = "drop"` by
-default). Under `11_barcoding/1_assembly/`, the step writes
-`TABLE_barcoding_checklist_provenance.json` with the checklist metadata
-and checksum and `TABLE_barcoding_dropped_or_flagged.csv` classifying
-every excluded or deduplicated accession as `"provisional_name"`,
-`"not_in_checklist"` or `"duplicate_name"`.
+its name reconciled against the checklist.
 
 ``` r
 
