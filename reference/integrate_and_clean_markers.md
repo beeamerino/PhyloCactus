@@ -2,12 +2,13 @@
 
 Integrates independently curated ingroup and outgroup sequence datasets,
 standardizes species binomials against the accepted checklist (Korotkova
-et al. 2021), and exports decoupled FASTA sequence directories
-(`cleaned_markers_ingroup/`, `cleaned_markers_outgroup/`,
-`cleaned_markers_joint/`). Computes isolated molecular informativeness
-metrics (tips, length, variable sites, parsimony informative sites, GC
-content, and missingness) for the focal ingroup radiation to avoid
-outgroup-driven inflation artifacts.
+*et al*. 2021), writes per-run checklist provenance metadata to
+`tables/TABLE_checklist_provenance.json`, and exports decoupled FASTA
+sequence directories (`cleaned_markers_ingroup/`,
+`cleaned_markers_outgroup/`, `cleaned_markers_joint/`). Computes
+isolated molecular informativeness metrics (tips, length, variable
+sites, parsimony informative sites, GC content, and missingness) for the
+focal ingroup radiation to avoid outgroup-driven inflation artifacts.
 
 ## Usage
 
