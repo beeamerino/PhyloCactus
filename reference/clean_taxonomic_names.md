@@ -61,7 +61,8 @@ species binomials.
 Alongside `<marker>_clean_names.fasta`, every run writes two audit files
 in `output_clean_dir`: `<marker>_clean_names_provenance.json` (checklist
 file name, export date, `checklist_md5`, number of checklist names read,
-`PhyloCactus` version and ISO-8601 run timestamp) and
+`PhyloCactus` version, ISO-8601 run timestamp, `input_fasta_md5` and
+`on_missing`, checked on repeat calls when `force_process = FALSE`) and
 `<marker>_clean_names_dropped_or_flagged.csv` (`accession`,
 `original_name`, `reason`, `locus`, `action` and `selection_criterion`),
 classifying each unmatched or deduplicated record as

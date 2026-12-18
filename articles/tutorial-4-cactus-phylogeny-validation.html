@@ -5,11 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Tutorial 4: Phylogenetic validation and comparative analyses • PhyloCactus</title>
-<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.9">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.9">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.9">
-<link rel="manifest" href="../site.webmanifest?v=0.5.9">
+<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.10">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.10">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.10">
+<link rel="manifest" href="../site.webmanifest?v=0.5.10">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-4-cactus-phylogeny-validation.Rmd" class="external-link"><code>vignettes/tutorial-4-cactus-phylogeny-validation.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-4-cactus-phylogeny-validation.Rmd</code></div>
@@ -79,43 +79,57 @@ Meriño</h4>
 <div class="section level2">
 <h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
 </h2>
-<p>A tree inferred from public sequences can differ from published
-phylogenies because of its taxon sampling, its loci or its topological
-constraint, and the published trees differ among themselves in the same
-respects. Comparing them shows which relationships are shared and which
-differ.</p>
-<p>This tutorial compares the tree inferred in Tutorials 1 and 2 with
-five published phylogenies of Cactaceae.</p>
-<p>The reference trees are those of Amaral <em>et al</em>. (2022),
-Thompson <em>et al</em>. (2024), Zuntini <em>et al</em>. (2024), de Vos
-<em>et al</em>. (2025) and Carruthers <em>et al</em>. (2026). The trees
-of Zuntini <em>et al</em>. (2024) and de Vos <em>et al</em>. (2025) are
-based on hundreds of nuclear genes.</p>
-<p>The trees are compared with the Robinson-Foulds distance (Robinson
-&amp; Foulds, 1981) and the Different Phylogenetic Information distance
-(Smith, 2020), and the distances are projected into tree space by
-multidimensional scaling (MDS).</p>
+<p>Published trees of <strong>Cactaceae</strong> are rarely
+statistically independent draws of evolutionary history. Recent
+family-wide studies draw from either the same public GenBank pool or the
+same nuclear target-capture deep-node scaffolds while differing in
+taxonomic curation, outgroup rooting, constraint trees and concatenative
+versus coalescent inference. Topological comparison across those studies
+therefore does not benchmark a candidate estimate against a known true
+tree, but partitions structural agreement and conflict across shared
+species, shared genera and unpruned full-family terminal sets.</p>
+<p>Stage 4 of <code>PhyloCactus</code> (<code>0.5.10</code>, Module 13)
+compares the maximum-likelihood (ML) tree and <code>TreeAnnotator</code>
+chronogram inferred in Tutorials 1 and 2 against five published trees:
+the GenBank-mined supermatrix trees of Amaral <em>et al</em>. (2022),
+Thompson <em>et al</em>. (2026) and Carruthers <em>et al</em>. (2026),
+and the nuclear target-capture trees of Zuntini <em>et al</em>. (2024)
+and de Vos <em>et al</em>. (2025). In
+<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> and <code><a href="../reference/plot_tree_space.html">plot_tree_space()</a></code>,
+the module computes pairwise normalized Robinson-Foulds
+(<code>RF</code>; Robinson &amp; Foulds, 1981) and Different
+Phylogenetic Information (<code>DPI</code>; Smith, 2020) distances with
+and without constrained bipartitions, then projects all six topologies
+into classical multidimensional scaling (<code>MDS</code>) tree space.
+It concludes with a genus-level monophyly audit that separates
+unsupported soft polytomies from supported paraphyletic evolutionary
+grades and polyphyletic assemblages.</p>
 </div>
 <div class="section level2">
 <h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
 </h2>
 <div class="section level3">
-<h3 id="module-13-comparison-with-published-phylogenies">Module 13: comparison with published phylogenies<a class="anchor" aria-label="anchor" href="#module-13-comparison-with-published-phylogenies"></a>
+<h3 id="module-13-comparison-with-published-trees">Module 13: comparison with published trees<a class="anchor" aria-label="anchor" href="#module-13-comparison-with-published-trees"></a>
 </h3>
 <div class="section level4">
-<h4 id="reference-trees">Reference trees<a class="anchor" aria-label="anchor" href="#reference-trees"></a>
+<h4 id="published-trees">Published trees<a class="anchor" aria-label="anchor" href="#published-trees"></a>
 </h4>
-<p>The five reference trees are those of Amaral <em>et al</em>. (2022),
-Thompson <em>et al</em>. (2024), Zuntini <em>et al</em>. (2024) and
-Carruthers <em>et al</em>. (2026), and the species tree that de Vos
-<em>et al</em>. (2025) estimated with <code>ASTRAL-III</code> from their
-gene trees.</p>
-<p>The user obtains each tree from its source, saves the five in one
-folder under the names below, and sets the path of the folder in
-<code>~/.Renviron</code> as <code>PHYLOCACTUS_REFERENCE_TREES</code>.
-The comparison also reads the checklist of Cactaceae (Korotkova <em>et
-al</em>. 2021) from the local path in <code>PHYLOCACTUS_CHECKLIST</code>
-(<code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code>; Tutorial 1).</p>
+<p>Module 13 compares the <code>PhyloCactus</code> chronogram against
+five published trees arranged chronologically: Amaral <em>et al</em>.
+(2022), Zuntini <em>et al</em>. (2024), the <code>ASTRAL-III</code>
+nuclear species tree of de Vos <em>et al</em>. (2025), the
+<code>CactEcoDB</code> phylogeny of Thompson <em>et al</em>. (2026), and
+the Cactaceae clade extracted from the euphyllophyte megaphylogeny of
+Carruthers <em>et al</em>. (2026).</p>
+<p>Because <code>PhyloCactus</code> does not redistribute external
+comparative trees, download each Newick file from its archival deposit,
+save all five inside a local directory under the canonical filenames
+below, and store that folder path in <code>~/.Renviron</code> under
+<code>PHYLOCACTUS_REFERENCE_TREES</code>. Taxonomic auditing inside
+<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> simultaneously reads the
+Caryophyllales.org checklist (Korotkova <em>et al</em>., 2021) via
+<code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code>
+(<code>PHYLOCACTUS_CHECKLIST</code>; Tutorial 1).</p>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="16%">
@@ -126,12 +140,12 @@ al</em>. 2021) from the local path in <code>PHYLOCACTUS_CHECKLIST</code>
 <col width="16%">
 </colgroup>
 <thead><tr class="header">
-<th>File in the folder</th>
+<th>Local filename</th>
 <th>Study</th>
-<th>Where the file is</th>
-<th>File there</th>
-<th>md5 of the file the reference run read</th>
-<th>Licence of the source</th>
+<th>Archival deposit</th>
+<th>Deposit filename</th>
+<th>MD5 checksum verified</th>
+<th>Source licence</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -144,34 +158,33 @@ al</em>. 2021) from the local path in <code>PHYLOCACTUS_CHECKLIST</code>
 <td>CC BY 4.0 (Figshare record)</td>
 </tr>
 <tr class="even">
-<td><code>reference_thompson_2024.tree</code></td>
-<td>Thompson <em>et al</em>. (2024)</td>
-<td>GitHub, <a href="https://github.com/jamie-thompson/cactaceae" class="external-link uri">https://github.com/jamie-thompson/cactaceae</a>
-</td>
-<td><code>Alignment, accessions and tree/treepl_cacti.tre</code></td>
-<td><code>df479c182a14028aa710b508aebaa458</code></td>
-<td>None stated in the repository</td>
-</tr>
-<tr class="odd">
 <td><code>reference_zuntini_2024.tree</code></td>
 <td>Zuntini <em>et al</em>. (2024)</td>
-<td>Kew Tree of Life, release 4.0, SFTP server of Kew
-(<code>sftp.kew.org</code>, folder <code>pub/treeoflife</code>)</td>
+<td>Kew Tree of Life, release 4.0, SFTP (<code>sftp.kew.org</code>,
+<code>pub/treeoflife</code>)</td>
 <td>
 <code>treeoflife.all_support_values.4.0.tree</code>, pruned to
 Cactaceae (below)</td>
 <td><code>319e6985225858b836ab2ff37054b3e5</code></td>
-<td>CC BY 4.0 (release notes of release 4.0)</td>
+<td>CC BY 4.0 (release 4.0 notes)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>reference_devos_2025_astral.tree</code></td>
 <td>de Vos <em>et al</em>. (2025)</td>
-<td>Online Resource 4 of the article, <a href="https://doi.org/10.1007/s00606-025-01948-z" class="external-link uri">https://doi.org/10.1007/s00606-025-01948-z</a>
+<td>Online Resource 4, <a href="https://doi.org/10.1007/s00606-025-01948-z" class="external-link uri">https://doi.org/10.1007/s00606-025-01948-z</a>
 </td>
 <td><code>QC.Species_tree_astral.tree</code></td>
 <td><code>5ceb901a0555521da1a14f0815787362</code></td>
-<td>Article under CC BY 4.0; no separate licence for Online Resource
-4</td>
+<td>CC BY 4.0 (article licence)</td>
+</tr>
+<tr class="even">
+<td><code>reference_thompson_2026.tree</code></td>
+<td>Thompson <em>et al</em>. (2026)</td>
+<td>Figshare, <a href="https://doi.org/10.6084/m9.figshare.30940019" class="external-link uri">https://doi.org/10.6084/m9.figshare.30940019</a> (also
+GitHub, <a href="https://github.com/jamie-thompson/CactEcoDB" class="external-link uri">https://github.com/jamie-thompson/CactEcoDB</a>)</td>
+<td><code>CactEcoDB_phylogeny_V2.tre</code></td>
+<td><code>3862cc0b2b58fc6d1651969db4707bb1</code></td>
+<td>CC BY 4.0 (Figshare and <em>Scientific Data</em>)</td>
 </tr>
 <tr class="odd">
 <td><code>reference_carruthers_2026.tree</code></td>
@@ -181,27 +194,28 @@ Cactaceae (below)</td>
 <td>
 <code>best.tre_dated</code>, pruned to Cactaceae (below)</td>
 <td><code>cdb7218a73ae92c868ae837d18c3256f</code></td>
-<td>CC0 1.0 Universal (OSF project page)</td>
+<td>CC0 1.0 Universal (OSF project)</td>
 </tr>
 </tbody>
 </table>
-<p>The licences were read on the pages of the sources (OSF on 13
-November 2026; the others on 26 November 2026); the repository of
-Thompson <em>et al</em>. (2024) has no licence file, so its terms are
-those of the authors. The package distributes none of the five
-trees.</p>
-<p>Three files are used as their studies deposited them, and two are
-pruned from larger trees. The tree of Kew is pruned to its 218 terminals
-of Cactaceae, their labels are shortened from
+<p>All five archival tree deposits carry explicit open reuse licences
+(<code>CC BY 4.0</code> or <code>CC0 1.0 Universal</code>). Three
+deposits (<code>Amaral</code>, <code>de Vos</code> and
+<code>Thompson</code>) are read directly as distributed, whereas the two
+angiosperm- and euphyllophyte-wide trees (<code>Zuntini</code> and
+<code>Carruthers</code>) are pruned once to Cactaceae with the
+reproducible R snippets below.</p>
+<p>For Zuntini <em>et al</em>. (2024), the Kew Tree of Life release 4.0
+file is pruned to its 218 Cactaceae terminals, labels are trimmed from
 <code>Order_Family_Genus_species_&lt;run&gt;</code> to
-<code>Genus_species</code>, and one of the two terminals of
-<em>Trichocereus macrogonus</em> is dropped
-(<code>Trichocereus_macrogonus_var._pachanoi_ERR13173055</code>). The
-chunk below does this: its tree has the 217 terminals and the topology
-of the file of the reference run (Robinson-Foulds distance 0), without
-the node annotations of Kew, so its md5 differs.</p>
+<code>Genus_species</code>, and the infraspecific duplicate
+<code>Trichocereus_macrogonus_var._pachanoi_ERR13173055</code> is
+dropped. Removal of Kew’s bracketed node-support strings yields the
+identical 217-terminal topology (<code>RF = 0</code>) read by the
+reference run, although its file MD5 differs from the node-annotated
+copy in the table above.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The Cactaceae of the Kew Tree of Life, release 4.0, as reference_zuntini_2024.tree was built</span></span>
+<code class="sourceCode R"><span><span class="co"># Extract the 217 Cactaceae terminals from Kew Tree of Life release 4.0 (Zuntini et al., 2024)</span></span>
 <span><span class="va">kew</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="st">"treeoflife.all_support_values.4.0.tree"</span>, warn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
 <span><span class="va">kew</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span>text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"'\\[[^]]*\\]'"</span>, <span class="st">""</span>, <span class="va">kew</span><span class="op">)</span><span class="op">)</span>      <span class="co"># node annotations removed</span></span>
 <span><span class="va">cactaceae</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"_Cactaceae_"</span>, <span class="va">kew</span><span class="op">$</span><span class="va">tip.label</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -209,21 +223,19 @@ the node annotations of Kew, so its md5 differs.</p>
 <span><span class="va">zuntini</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">keep.tip</a></span><span class="op">(</span><span class="va">kew</span>, <span class="va">cactaceae</span><span class="op">)</span></span>
 <span><span class="va">zuntini</span><span class="op">$</span><span class="va">tip.label</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[^_]+_Cactaceae_([^_]+_[^_]+)_.*$"</span>, <span class="st">"\\1"</span>, <span class="va">zuntini</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span></span>
 <span><span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/write.tree.html" class="external-link">write.tree</a></span><span class="op">(</span><span class="va">zuntini</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PHYLOCACTUS_REFERENCE_TREES"</span><span class="op">)</span>, <span class="st">"reference_zuntini_2024.tree"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The dated tree of Carruthers <em>et al</em>. (2026),
-<code>best.tre_dated</code> (md5
-<code>8bc0675dc015668dd04cf6d4460ae67f</code>), has 128,270 terminals of
-euphyllophytes labelled <code>Genus_species__&lt;NCBI taxid&gt;</code>.
-The chunk below keeps the clade of Cactaceae, the most recent common
-ancestor of the terminals whose genus is accepted in the checklist (1142
-terminals, none of another family), and shortens the labels to
-<code>Genus_species</code>, with hyphens written as underscores as the
-package writes the names of the checklist (<em>Pereskia
-diaz-romeroana</em> becomes <code>Pereskia_diaz_romeroana</code>). The
-names are not resolved: <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> retains all
-terminals of the clade and audits how many are accepted in the
-checklist.</p>
+<p>For Carruthers <em>et al</em>. (2026), the full euphyllophyte
+chronogram <code>best.tre_dated</code> (<code>128,270</code> terminals
+labelled <code>Genus_species__&lt;NCBI taxid&gt;</code>, MD5
+<code>8bc0675dc015668dd04cf6d4460ae67f</code>) is subsetted to the most
+recent common ancestor of all terminals belonging to accepted Cactaceae
+genera (<code>1,142</code> Cactaceae terminals and zero non-cactus
+intruders). The extraction snippet strips trailing taxonomy IDs and
+converts hyphens inside epithets to underscores
+(<code>Pereskia_diaz_romeroana</code>) without synonym resolution so
+<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> can audit accepted versus
+non-checklist names across the complete subtree.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The Cactaceae of the dated tree of Carruthers et al. (2026), as reference_carruthers_2026.tree was built</span></span>
+<code class="sourceCode R"><span><span class="co"># Extract the 1,142-terminal Cactaceae clade from best.tre_dated (Carruthers et al., 2026)</span></span>
 <span><span class="va">carruthers</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="st">"best.tre_dated"</span><span class="op">)</span></span>
 <span><span class="va">genus</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"_.*$"</span>, <span class="st">""</span>, <span class="va">carruthers</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span></span>
 <span><span class="va">checklist</span> <span class="op">&lt;-</span> <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html" class="external-link">read_excel</a></span><span class="op">(</span><span class="fu"><a href="../reference/phylocactus_checklist.html">phylocactus_checklist</a></span><span class="op">(</span><span class="op">)</span>, sheet <span class="op">=</span> <span class="st">"Cactaceae"</span><span class="op">)</span></span>
@@ -238,21 +250,21 @@ checklist.</p>
 <h4 id="species-tree-from-the-gene-trees-of-de-vos-et-al--2025">Species tree from the gene trees of de Vos <em>et al</em>.
 (2025)<a class="anchor" aria-label="anchor" href="#species-tree-from-the-gene-trees-of-de-vos-et-al--2025"></a>
 </h4>
-<p>Gene trees estimated from multilocus and target-capture data often
-disagree. Part of this discordance has biological causes, such as
-incomplete lineage sorting (Kubatko &amp; Degnan, 2007) and
-hybridization.</p>
-<p><code>ASTRAL-III</code> (Zhang <em>et al</em>., 2018) estimates a
-species tree from a set of unrooted gene trees under the multispecies
-coalescent, by finding the species tree that shares the largest number
-of quartets with the gene trees. The <code>ASTRAL-III</code> Java
-archive (<code>.jar</code>) must be downloaded separately.</p>
+<p>Single-locus gene trees recovered across target-capture datasets
+frequently conflict with one another owing to incomplete lineage sorting
+(Kubatko &amp; Degnan, 2007), hybridization and gene-tree estimation
+error. Under the multispecies coalescent, <code>ASTRAL-III</code> (Zhang
+<em>et al</em>., 2018) summarizes unrooted nuclear gene trees by finding
+the species tree sharing the maximum number of induced four-taxon
+quartets, using a standalone Java archive (<code>.jar</code>) installed
+outside R.</p>
 </div>
 <div class="section level4">
 <h4 id="paths-in--renviron">Paths in <code>.Renviron</code><a class="anchor" aria-label="anchor" href="#paths-in--renviron"></a>
 </h4>
-<p>Store paths to local software and data in <code>~/.Renviron</code>.
-Shared scripts then contain no local paths.</p>
+<p>Local directory and <code>.jar</code> paths are declared in
+<code>~/.Renviron</code> so shared R analysis scripts run across
+workstations without hard-coded user paths.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Add these lines to your ~/.Renviron file (e.g., using usethis::edit_r_environ())</span></span>
 <span><span class="co"># PHYLOCACTUS_REFERENCE_TREES="/path/to/reference_trees"</span></span>
@@ -270,18 +282,16 @@ Shared scripts then contain no local paths.</p>
 <div class="section level4">
 <h4 id="running-astral-iii">Running <code>ASTRAL-III</code><a class="anchor" aria-label="anchor" href="#running-astral-iii"></a>
 </h4>
-<p>de Vos <em>et al</em>. (2025) sequenced the Angiosperms353 loci. The
-reference tree used here is the <code>ASTRAL-III</code> species tree the
-study published (<code>QC.Species_tree_astral.tree</code>, Online
-Resource 4), whose terminals carry species names. It can be estimated
-again from their gene trees, after the tip labels are converted to
-species names with the sample metadata of the study.</p>
-<p>The chunk below renames the tips of the gene trees, writes them to a
-file, and runs <code>ASTRAL-III</code>. With
-<code>run_astral_locally &lt;- FALSE</code>, the default, it copies the
-species tree saved in the folder of reference trees instead. Output
-files are written to a temporary directory; change <code>val_dir</code>
-to keep them.</p>
+<p>de Vos <em>et al</em>. (2025) sequenced nuclear
+<code>Angiosperms353</code> target-capture loci across Cactaceae and
+distributed their <code>ASTRAL-III</code> species tree
+(<code>QC.Species_tree_astral.tree</code>, Online Resource 4) with
+binomial terminal labels. Users can either copy that archived published
+tree directly (<code>run_astral_locally &lt;- FALSE</code>, the default
+below) or map <code>PAFTOL</code> and <code>ENA</code> run identifiers
+to species binomials across the individual collapsed gene trees and
+re-estimate the coalescent species tree locally with
+<code>ASTRAL-III</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Target output paths in the validation directory</span></span>
 <span><span class="va">val_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"10_Validation"</span><span class="op">)</span></span>
@@ -289,7 +299,7 @@ to keep them.</p>
 <span><span class="va">output_tree</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_dir</span>, <span class="st">"QC.Species_tree_astral.tree"</span><span class="op">)</span></span>
 <span><span class="va">renamed_gene_trees_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_dir</span>, <span class="st">"QC.Species_tree_astral_rename.tree"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Set to TRUE to run ASTRAL-III; FALSE (default) copies the precomputed tree.</span></span>
+<span><span class="co"># Set to TRUE to run ASTRAL-III; FALSE (default) copies the archived published tree.</span></span>
 <span><span class="va">run_astral_locally</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span>
 <span></span>
 <span><span class="va">astral_jar</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"ASTRAL_PATH"</span><span class="op">)</span></span>
@@ -301,20 +311,20 @@ to keep them.</p>
 <span>  <span class="va">java_bin</span> <span class="op">&lt;-</span> <span class="st">"/opt/homebrew/opt/openjdk/bin/java"</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="va">run_astral_locally</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">astral_jar</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">astral_jar</span><span class="op">)</span> <span class="op">&amp;&amp;</span> </span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">devos_gene_trees</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">devos_gene_trees</span><span class="op">)</span> <span class="op">&amp;&amp;</span> </span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">devos_metadata</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">devos_metadata</span><span class="op">)</span> <span class="op">&amp;&amp;</span> </span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="va">run_astral_locally</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">astral_jar</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">astral_jar</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">devos_gene_trees</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">devos_gene_trees</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">devos_metadata</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">devos_metadata</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">java_bin</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  </span>
+<span></span>
 <span>  <span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">devos_metadata</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="va">meta</span><span class="op">$</span><span class="va">species_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">" "</span>, <span class="st">"_"</span>, <span class="va">meta</span><span class="op">$</span><span class="va">`Scientific name`</span><span class="op">)</span></span>
 <span>  <span class="va">meta</span><span class="op">$</span><span class="va">Sample_from_tree</span> <span class="op">&lt;-</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_extract.html" class="external-link">str_extract</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">`Name in tree`</span>, <span class="st">"P[0-9]+"</span><span class="op">)</span></span>
-<span>  </span>
+<span></span>
 <span>  <span class="va">map_sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">species_name</span>, <span class="va">meta</span><span class="op">$</span><span class="va">Sample_from_tree</span><span class="op">)</span></span>
 <span>  <span class="va">map_srr</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">species_name</span>, <span class="va">meta</span><span class="op">$</span><span class="va">`ENA run acc.`</span><span class="op">)</span></span>
-<span>  </span>
+<span></span>
 <span>  <span class="va">gene_trees</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="va">devos_gene_trees</span><span class="op">)</span></span>
-<span>  </span>
+<span></span>
 <span>  <span class="va">rename_tips</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tree</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">tips</span> <span class="op">&lt;-</span> <span class="va">tree</span><span class="op">$</span><span class="va">tip.label</span></span>
 <span>    <span class="va">paftol_to_sample</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
@@ -327,17 +337,17 @@ to keep them.</p>
 <span>    <span class="va">tree</span><span class="op">$</span><span class="va">tip.label</span> <span class="op">&lt;-</span> <span class="va">species_vec</span></span>
 <span>    <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">tree</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
-<span>  </span>
+<span></span>
 <span>  <span class="va">gene_trees</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">gene_trees</span>, <span class="va">rename_tips</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">gene_trees</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="st">"multiPhylo"</span></span>
 <span>  <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/write.tree.html" class="external-link">write.tree</a></span><span class="op">(</span><span class="va">gene_trees</span>, file <span class="op">=</span> <span class="va">renamed_gene_trees_file</span><span class="op">)</span></span>
-<span>  </span>
-<span>  <span class="va">cmd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote</a></span><span class="op">(</span><span class="va">java_bin</span><span class="op">)</span>, <span class="st">"-jar"</span>, <span class="fu"><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote</a></span><span class="op">(</span><span class="va">astral_jar</span><span class="op">)</span>, </span>
-<span>               <span class="st">"-i"</span>, <span class="fu"><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote</a></span><span class="op">(</span><span class="va">renamed_gene_trees_file</span><span class="op">)</span>, </span>
+<span></span>
+<span>  <span class="va">cmd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote</a></span><span class="op">(</span><span class="va">java_bin</span><span class="op">)</span>, <span class="st">"-jar"</span>, <span class="fu"><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote</a></span><span class="op">(</span><span class="va">astral_jar</span><span class="op">)</span>,</span>
+<span>               <span class="st">"-i"</span>, <span class="fu"><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote</a></span><span class="op">(</span><span class="va">renamed_gene_trees_file</span><span class="op">)</span>,</span>
 <span>               <span class="st">"-o"</span>, <span class="fu"><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote</a></span><span class="op">(</span><span class="va">output_tree</span><span class="op">)</span>, <span class="st">"2&gt;/dev/null"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/system.html" class="external-link">system</a></span><span class="op">(</span><span class="va">cmd</span><span class="op">)</span></span>
 <span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="co"># Copy the de Vos et al. (2025) species tree saved in the folder of reference trees</span></span>
+<span>  <span class="co"># Copy the de Vos et al. (2025) species tree saved in PHYLOCACTUS_REFERENCE_TREES</span></span>
 <span>  <span class="va">ref_devos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PHYLOCACTUS_REFERENCE_TREES"</span><span class="op">)</span>, <span class="st">"reference_devos_2025_astral.tree"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="va">ref_devos</span>, <span class="va">output_tree</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -346,297 +356,359 @@ to keep them.</p>
 <div class="section level3">
 <h3 id="topological-comparison">Topological comparison<a class="anchor" aria-label="anchor" href="#topological-comparison"></a>
 </h3>
-<p>The focal tree is the chronogram from Module 10, whose topology is
-that of the maximum-likelihood tree (all 1205 bipartitions shared).
-<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> isolates the Cactaceae clade of
-every tree by dropping only outgroup terminals of other families,
-without pre-pruning published trees against the species checklist:
-because the focal tree is already curated against the checklist, any
-species shared with the focal tree is accepted in the checklist, while
-retaining non-checklist binomials inside Cactaceae preserves shared
-genera and allows measuring taxonomic and sampling divergence across the
-full trees (<code>SUPP_checklist_audit_summary.csv</code>). Pairwise
-distances are computed on four comparison sets:</p>
-<ul>
-<li>
-<strong>A1 (<code>A1_shared_species_all</code>):</strong> the 60
-species shared by all six trees</li>
-<li>
-<strong>A2 (<code>A2_shared_species_mined</code>):</strong> the 530
-species shared by the four GenBank-mined species-level trees
-(<code>FocalTree</code>, Thompson <em>et al</em>. 2024, Amaral <em>et
-al</em>. 2022 and Carruthers <em>et al</em>. 2026)</li>
-<li>
-<strong>A3 (<code>A3_shared_genera</code>):</strong> one
-representative species per genus across the 86 genera shared by all six
-trees</li>
-<li>
-<strong>A4 (<code>A4_all_present_species</code>):</strong> all
-present Cactaceae species of each full tree (1180 in the focal tree and
-172 to 1142 across the five published trees; 1722 unique names in union,
-including 15 to 261 non-checklist names per published tree)</li>
-</ul>
-<p>On sets A1 to A3, the normalized Robinson-Foulds distance (RF), the
-proportion of internal bipartitions not shared by two unrooted trees on
-their common terminal set, is computed for each pair of trees. On set
-A4, where trees keep all their present species without pruning unshared
-terminals, <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> computes the extended
-full-tree total-split RF distance,
-<code>1 - 2 * (shared internal bipartitions + shared species) / (total internal and terminal branches of both trees)</code>,
-together with the full-tree normalized Different Phylogenetic
-Information distance. Each distance matrix is projected onto two
-dimensions by classical MDS; trees that lie close together share more of
-their topology (and, in A4, more of their sampled and checklist-accepted
-species composition).</p>
-<p><strong>Rooting.</strong> <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> roots
-every exported Cactaceae tree on <em>Leuenbergeria</em>. The Module 10
-chronogram is rooted on Talinaceae, but isolating Cactaceae removes all
-terminals outside the family, and <em>Leuenbergeria</em> is sister to
-the rest of the family in the focal tree. The genus can be changed with
-<code>rooting_genus</code>; trees without it are left unrooted and
-flagged in <code>SUPP_rooting_summary</code>.</p>
-<p><strong>The constraint.</strong> The focal tree was inferred under
-the topological constraint of Module 8 (Tutorial 2), so part of its
-agreement with each reference is imposed by the constraint and not found
-by the data. Across the four comparison sets, 9 to 17 of the internal
-bipartitions the focal tree shares with a reference are imposed by the
-constraint: 28.6 to 36.4 % of the shared bipartitions in the 60-species
-and 86-genus sets A1 and A3, where deep splits weigh most, 17.1 and 25.9
-% against the two exemplar trees in A4, and 4.1 to 9.0 % in the large
-species comparisons with Thompson <em>et al</em>. (2024), Amaral <em>et
-al</em>. (2022) and Carruthers <em>et al</em>. (2026) in A2 and A4. The
-table below gives, for the reference run, the RF beside the RF without
-the constrained bipartitions, removed from both trees of the pair. Every
-distance rises, by 0.002 to 0.097 before rounding (for example, in A1
-against Zuntini <em>et al</em>. 2024 from 0.193 to 0.238), and the order
-of the references by distance does not change in any set. Tutorial 2
-weighs the constrained bipartitions absent from each reference by the
-support of the reference clades that contradict them: the two nuclear
-trees contradict none at the level of a tribe with support, while Amaral
-<em>et al</em>. (2022) contradicts one relationship at that level with
-support, the relationships among the tribes of Opuntioideae
-(Tephrocacteae with Opuntieae, ultrafast bootstrap 100), places
-<em>Frailea</em>, <em>Copiapoa</em> and <em>Calymmanthium</em> inside
-the clade of core Cactoideae I and II at 64, and places Rhipsalideae
-outside the rest of core Cactoideae at ultrafast bootstrap 87, below the
-95 at which the documentation of <code>IQ-TREE</code> advises relying on
-that measure (Minh <em>et al</em>., 2013; Hoang <em>et al</em>., 2018).
-Amaral <em>et al</em>. (2022) inferred their tree under constraints of
-their own, on the main clades of Cactoideae (core Cactoideae I and II,
-and tribe Cacteae), so their supports on or next to those nodes are not
-independent evidence either.</p>
+<p>The tree evaluated for this study is the Module 10
+<code>TreeAnnotator</code> chronogram
+(<code>phylocactus_chronogram_hpd.tree</code>), which shares all 1,205
+internal bipartitions of the Module 8 ML tree. Inside
+<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code>, outgroup terminals from non-cactus
+families are removed to isolate the Cactaceae clade of each input tree
+without pre-pruning published trees against the Caryophyllales.org
+checklist. Because this study’s chronogram already contains only
+checklist-accepted binomials, every species shared with it is
+automatically accepted, whereas keeping non-checklist binomials inside
+the published trees preserves shared genus representatives and enables
+full-tree taxonomic auditing
+(<code>SUPP_checklist_audit_summary.csv</code>).</p>
+<p>Pairwise topological distances are evaluated across four
+complementary taxon sets (<code>A1</code> to <code>A4</code>). Set
+<code>A1</code> (<code>A1_shared_species_all</code>) prunes all six
+trees to the <code>60</code> species (<code>54</code> genera) shared
+across every study, whereas set <code>A2</code>
+(<code>A2_shared_species_mined</code>) prunes the four GenBank-mined
+species-level trees (this study, Amaral <em>et al</em>., 2022, Thompson
+<em>et al</em>., 2026 and Carruthers <em>et al</em>., 2026) to their
+<code>524</code> shared species across <code>96</code> genera. Set
+<code>A3</code> (<code>A3_shared_genera</code>) retains one
+representative species per genus across the <code>86</code> genera
+present in all six trees. Set <code>A4</code>
+(<code>A4_all_present_species</code>) compares all present Cactaceae
+terminals without pruning unshared species, covering <code>1,180</code>
+terminals in this study and <code>172</code> to <code>1,142</code>
+across the five published trees (<code>1,722</code> unique names in
+union, with <code>15</code> to <code>261</code> non-checklist names per
+published tree).</p>
+<p>On sets <code>A1</code> through <code>A3</code>,
+<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> computes standard normalized
+<code>RF</code> distance (the proportion of non-shared internal
+bipartitions between two unrooted trees on identical terminal sets)
+alongside normalized <code>DPI</code> (Smith, 2020). On set
+<code>A4</code>, where trees retain unshared terminals, it evaluates the
+extended full-tree <code>RF</code> distance
+(<code>1 - 2 * (shared internal bipartitions + shared species) / (total internal and terminal branches of both trees)</code>)
+together with full-tree normalized <code>DPI</code>. Classical
+<code>MDS</code> projects each <code>6 x 6</code> (or <code>4 x 4</code>
+in <code>A2</code>) pairwise distance matrix into two orthogonal axes so
+trees sharing greater topological structure (and, in <code>A4</code>,
+greater species overlap) cluster together.</p>
+<div class="section level4">
+<h4 id="outgroup-rooting-on-leuenbergeria">Outgroup rooting on <em>Leuenbergeria</em><a class="anchor" aria-label="anchor" href="#outgroup-rooting-on-leuenbergeria"></a>
+</h4>
+<p>When exporting family-level Newick trees to
+<code>10_Validation/trees/</code>, <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code>
+roots every isolated Cactaceae topology on <em>Leuenbergeria</em>, which
+is sister to all remaining Cactaceae once Portulacineae outgroups are
+removed from the Talinaceae-rooted Module 10 chronogram. Users adapting
+the function to another plant family can supply an alternative basal
+genus via <code>rooting_genus</code> (trees lacking that genus remain
+unrooted and are logged in <code>SUPP_rooting_summary.csv</code>); all
+<code>RF</code> and <code>DPI</code> distances themselves are computed
+on unrooted bipartitions and are invariant to root placement.</p>
+</div>
+<div class="section level4">
+<h4 id="shared-bipartitions-imposed-by-the-constraint-tree">Shared bipartitions imposed by the constraint tree<a class="anchor" aria-label="anchor" href="#shared-bipartitions-imposed-by-the-constraint-tree"></a>
+</h4>
+<p>Because our ML tree was estimated under the 34-node constraint tree
+of Module 8 (Tutorial 2), part of its bipartition overlap with each
+published tree reflects shared deep-node assumptions rather than
+independent sequence signal. Across the 18 pairwise comparisons in
+<code>A1</code> through <code>A4</code>, <code>9</code> to
+<code>20</code> shared internal bipartitions derive from the constraint
+tree. Those imposed nodes account for <code>28.0%</code> to
+<code>36.4%</code> of shared bipartitions in the deep-node sets
+<code>A1</code> (<code>60</code> species) and <code>A3</code>
+(<code>86</code> genera), <code>17.1%</code> and <code>25.9%</code>
+against the two smaller nuclear trees in <code>A4</code>, and
+<code>4.8%</code> to <code>9.0%</code> across the species-dense
+comparisons against Amaral <em>et al</em>. (2022), Thompson <em>et
+al</em>. (2026) and Carruthers <em>et al</em>. (2026) in <code>A2</code>
+and <code>A4</code>.</p>
+<p>When constrained bipartitions are removed from both trees of each
+pair, every <code>RF</code> distance rises by <code>0.002</code> to
+<code>0.097</code> (<code>+0.0018</code> to <code>+0.0967</code>
+unrounded, such as <code>0.193</code> to <code>0.238</code> against
+Zuntini <em>et al</em>., 2024 in <code>A1</code> and <code>0.398</code>
+to <code>0.463</code> against Thompson <em>et al</em>., 2026 in
+<code>A3</code>) without changing any tree rank order. As shown in
+Tutorial 2 (Module 8), neither Zuntini <em>et al</em>. (2024) nor de Vos
+<em>et al</em>. (2025) contradicts any constrained tribal relationship
+with statistical support. Amaral <em>et al</em>. (2022) recovers
+Tephrocacteae with Opuntieae at <code>IQ-TREE</code> ultrafast bootstrap
+<code>100</code> and nests <em>Frailea</em>, <em>Copiapoa</em> and
+<em>Calymmanthium</em> inside core Cactoideae I plus II at
+<code>64</code>. Under their own constraint tree on core Cactoideae I,
+core Cactoideae II and Cacteae, Amaral <em>et al</em>. (2022) also place
+Rhipsalideae outside remaining core Cactoideae at ultrafast bootstrap
+<code>87</code> (below the <code>95</code> cutoff of Minh <em>et
+al</em>., 2013 and Hoang <em>et al</em>., 2018).</p>
 <table class="table">
 <colgroup>
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
+<col width="7%">
+<col width="7%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
 </colgroup>
 <thead><tr class="header">
 <th>Set</th>
-<th>Reference</th>
-<th>Reference terminals</th>
-<th>Shared terminals</th>
-<th>Shared bipartitions</th>
-<th>Imposed and in the reference</th>
-<th>RF</th>
-<th>RF without the constrained bipartitions</th>
+<th>Published tree</th>
+<th align="right">Terminals in published tree</th>
+<th align="right">Shared terminals</th>
+<th align="right">Shared bipartitions</th>
+<th align="right">Imposed by constraint tree</th>
+<th align="right">Constrained share (%)</th>
+<th align="right">RF</th>
+<th align="right">RF without constraint</th>
+<th align="right">DPI</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>A1</td>
-<td>Zuntini</td>
-<td>60</td>
-<td>60</td>
-<td>46</td>
-<td>14</td>
-<td>0.193</td>
-<td>0.238</td>
+<td>Zuntini <em>et al</em>. (2024)</td>
+<td align="right">60</td>
+<td align="right">60</td>
+<td align="right">46</td>
+<td align="right">14</td>
+<td align="right">30.4</td>
+<td align="right">0.193</td>
+<td align="right">0.238</td>
+<td align="right">0.143</td>
 </tr>
 <tr class="even">
 <td>A1</td>
-<td>de Vos</td>
-<td>60</td>
-<td>60</td>
-<td>44</td>
-<td>14</td>
-<td>0.228</td>
-<td>0.286</td>
+<td>de Vos <em>et al</em>. (2025)</td>
+<td align="right">60</td>
+<td align="right">60</td>
+<td align="right">44</td>
+<td align="right">14</td>
+<td align="right">31.8</td>
+<td align="right">0.228</td>
+<td align="right">0.286</td>
+<td align="right">0.135</td>
 </tr>
 <tr class="odd">
 <td>A1</td>
-<td>Thompson</td>
-<td>60</td>
-<td>60</td>
-<td>35</td>
-<td>12</td>
-<td>0.386</td>
-<td>0.465</td>
+<td>Thompson <em>et al</em>. (2026)</td>
+<td align="right">60</td>
+<td align="right">60</td>
+<td align="right">38</td>
+<td align="right">13</td>
+<td align="right">34.2</td>
+<td align="right">0.333</td>
+<td align="right">0.412</td>
+<td align="right">0.229</td>
 </tr>
 <tr class="even">
 <td>A1</td>
-<td>Amaral</td>
-<td>60</td>
-<td>60</td>
-<td>33</td>
-<td>12</td>
-<td>0.421</td>
-<td>0.512</td>
+<td>Amaral <em>et al</em>. (2022)</td>
+<td align="right">60</td>
+<td align="right">60</td>
+<td align="right">33</td>
+<td align="right">12</td>
+<td align="right">36.4</td>
+<td align="right">0.421</td>
+<td align="right">0.512</td>
+<td align="right">0.251</td>
 </tr>
 <tr class="odd">
 <td>A1</td>
-<td>Carruthers</td>
-<td>60</td>
-<td>60</td>
-<td>28</td>
-<td>9</td>
-<td>0.509</td>
-<td>0.573</td>
+<td>Carruthers <em>et al</em>. (2026)</td>
+<td align="right">60</td>
+<td align="right">60</td>
+<td align="right">28</td>
+<td align="right">9</td>
+<td align="right">32.1</td>
+<td align="right">0.509</td>
+<td align="right">0.573</td>
+<td align="right">0.350</td>
 </tr>
 <tr class="even">
 <td>A2</td>
-<td>Thompson</td>
-<td>530</td>
-<td>530</td>
-<td>225</td>
-<td>14</td>
-<td>0.573</td>
-<td>0.585</td>
+<td>Thompson <em>et al</em>. (2026)</td>
+<td align="right">524</td>
+<td align="right">524</td>
+<td align="right">245</td>
+<td align="right">19</td>
+<td align="right">7.8</td>
+<td align="right">0.530</td>
+<td align="right">0.548</td>
+<td align="right">0.250</td>
 </tr>
 <tr class="odd">
 <td>A2</td>
-<td>Carruthers</td>
-<td>530</td>
-<td>530</td>
-<td>203</td>
-<td>13</td>
-<td>0.615</td>
-<td>0.627</td>
+<td>Carruthers <em>et al</em>. (2026)</td>
+<td align="right">524</td>
+<td align="right">524</td>
+<td align="right">202</td>
+<td align="right">13</td>
+<td align="right">6.4</td>
+<td align="right">0.612</td>
+<td align="right">0.624</td>
+<td align="right">0.310</td>
 </tr>
 <tr class="even">
 <td>A2</td>
-<td>Amaral</td>
-<td>530</td>
-<td>530</td>
-<td>189</td>
-<td>17</td>
-<td>0.641</td>
-<td>0.661</td>
+<td>Amaral <em>et al</em>. (2022)</td>
+<td align="right">524</td>
+<td align="right">524</td>
+<td align="right">188</td>
+<td align="right">17</td>
+<td align="right">9.0</td>
+<td align="right">0.639</td>
+<td align="right">0.659</td>
+<td align="right">0.308</td>
 </tr>
 <tr class="odd">
 <td>A3</td>
-<td>de Vos</td>
-<td>86</td>
-<td>86</td>
-<td>49</td>
-<td>14</td>
-<td>0.410</td>
-<td>0.478</td>
+<td>Thompson <em>et al</em>. (2026)</td>
+<td align="right">86</td>
+<td align="right">86</td>
+<td align="right">50</td>
+<td align="right">14</td>
+<td align="right">28.0</td>
+<td align="right">0.398</td>
+<td align="right">0.463</td>
+<td align="right">0.228</td>
 </tr>
 <tr class="even">
 <td>A3</td>
-<td>Zuntini</td>
-<td>86</td>
-<td>86</td>
-<td>42</td>
-<td>12</td>
-<td>0.494</td>
-<td>0.559</td>
+<td>de Vos <em>et al</em>. (2025)</td>
+<td align="right">86</td>
+<td align="right">86</td>
+<td align="right">49</td>
+<td align="right">14</td>
+<td align="right">28.6</td>
+<td align="right">0.410</td>
+<td align="right">0.478</td>
+<td align="right">0.208</td>
 </tr>
 <tr class="odd">
 <td>A3</td>
-<td>Thompson</td>
-<td>86</td>
-<td>86</td>
-<td>42</td>
-<td>12</td>
-<td>0.494</td>
-<td>0.559</td>
+<td>Zuntini <em>et al</em>. (2024)</td>
+<td align="right">86</td>
+<td align="right">86</td>
+<td align="right">42</td>
+<td align="right">12</td>
+<td align="right">28.6</td>
+<td align="right">0.494</td>
+<td align="right">0.559</td>
+<td align="right">0.241</td>
 </tr>
 <tr class="even">
 <td>A3</td>
-<td>Amaral</td>
-<td>86</td>
-<td>86</td>
-<td>39</td>
-<td>14</td>
-<td>0.530</td>
-<td>0.627</td>
+<td>Amaral <em>et al</em>. (2022)</td>
+<td align="right">86</td>
+<td align="right">86</td>
+<td align="right">39</td>
+<td align="right">14</td>
+<td align="right">35.9</td>
+<td align="right">0.530</td>
+<td align="right">0.627</td>
+<td align="right">0.313</td>
 </tr>
 <tr class="odd">
 <td>A3</td>
-<td>Carruthers</td>
-<td>86</td>
-<td>86</td>
-<td>33</td>
-<td>10</td>
-<td>0.602</td>
-<td>0.667</td>
+<td>Carruthers <em>et al</em>. (2026)</td>
+<td align="right">86</td>
+<td align="right">86</td>
+<td align="right">33</td>
+<td align="right">10</td>
+<td align="right">30.3</td>
+<td align="right">0.602</td>
+<td align="right">0.667</td>
+<td align="right">0.359</td>
 </tr>
 <tr class="even">
 <td>A4</td>
-<td>Thompson</td>
-<td>1063</td>
-<td>814</td>
-<td>314</td>
-<td>13</td>
-<td>0.496</td>
-<td>0.498</td>
+<td>Thompson <em>et al</em>. (2026)</td>
+<td align="right">1,052</td>
+<td align="right">806</td>
+<td align="right">328</td>
+<td align="right">20</td>
+<td align="right">6.1</td>
+<td align="right">0.491</td>
+<td align="right">0.495</td>
+<td align="right">0.573</td>
 </tr>
 <tr class="odd">
 <td>A4</td>
-<td>Carruthers</td>
-<td>1142</td>
-<td>835</td>
-<td>273</td>
-<td>13</td>
-<td>0.522</td>
-<td>0.524</td>
+<td>Carruthers <em>et al</em>. (2026)</td>
+<td align="right">1,142</td>
+<td align="right">835</td>
+<td align="right">273</td>
+<td align="right">13</td>
+<td align="right">4.8</td>
+<td align="right">0.522</td>
+<td align="right">0.524</td>
+<td align="right">0.579</td>
 </tr>
 <tr class="even">
 <td>A4</td>
-<td>Amaral</td>
-<td>903</td>
-<td>711</td>
-<td>238</td>
-<td>17</td>
-<td>0.544</td>
-<td>0.547</td>
+<td>Amaral <em>et al</em>. (2022)</td>
+<td align="right">903</td>
+<td align="right">711</td>
+<td align="right">238</td>
+<td align="right">17</td>
+<td align="right">7.1</td>
+<td align="right">0.544</td>
+<td align="right">0.547</td>
+<td align="right">0.614</td>
 </tr>
 <tr class="odd">
 <td>A4</td>
-<td>Zuntini</td>
-<td>217</td>
-<td>160</td>
-<td>70</td>
-<td>12</td>
-<td>0.835</td>
-<td>0.842</td>
+<td>Zuntini <em>et al</em>. (2024)</td>
+<td align="right">217</td>
+<td align="right">160</td>
+<td align="right">70</td>
+<td align="right">12</td>
+<td align="right">17.1</td>
+<td align="right">0.835</td>
+<td align="right">0.842</td>
+<td align="right">0.931</td>
 </tr>
 <tr class="even">
 <td>A4</td>
-<td>de Vos</td>
-<td>172</td>
-<td>103</td>
-<td>58</td>
-<td>15</td>
-<td>0.881</td>
-<td>0.890</td>
+<td>de Vos <em>et al</em>. (2025)</td>
+<td align="right">172</td>
+<td align="right">103</td>
+<td align="right">58</td>
+<td align="right">15</td>
+<td align="right">25.9</td>
+<td align="right">0.881</td>
+<td align="right">0.890</td>
+<td align="right">0.956</td>
 </tr>
 </tbody>
 </table>
-<p>The chunk below computes this table from the outputs of
-<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> (the trees in <code>trees/</code>
-and the distance table in <code>tables/</code> of its
-<code>out_dir</code>) and the distributed constraint tree.</p>
+<p>In R, the snippet below recalculates all 18 rows of the constrained
+versus unconstrained <code>RF</code> table from
+<code>10_Validation/trees/</code>,
+<code>TABLE_pairwise_tree_distances_main.csv</code> and
+<code>phylocactus_constraint_tree.tree</code>
+(<code>TABLE_rf_without_constraint.csv</code>), and summarises the
+monophyly and pure-block counts of the 15 Cactaceae clades of
+<code>cactus_constraints.csv</code> across the six topologies
+(<code>TABLE_15clade_summary.csv</code>).</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/emmanuelparadis/ape" class="external-link">ape</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/emmanuelparadis/ape" class="external-link">ape</a></span><span class="op">)</span></span>
 <span><span class="va">val_out</span> <span class="op">&lt;-</span> <span class="st">"10_Validation"</span>    <span class="co"># out_dir of validate_phylogenies() in the run of this tutorial</span></span>
 <span><span class="va">con</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"phylocactus_constraint_tree.tree"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">con</span><span class="op">$</span><span class="va">tip.label</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/standardize_taxon.html">standardize_taxon</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">con</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bipartitions</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">unroot</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span>; <span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/boot.phylo.html" class="external-link">prop.part</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span>; <span class="va">lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">pp</span>, <span class="st">"labels"</span><span class="op">)</span>; <span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">lab</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">lab</span><span class="op">)</span></span>
@@ -646,16 +718,25 @@ and the distance table in <code>tables/</code> of its
 <span>  <span class="op">}</span>, <span class="st">""</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">rf_norm</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span>, <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rf_norm</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fl">1</span> <span class="op">-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">b</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">dist_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"tables"</span>, <span class="st">"TABLE_pairwise_tree_distances_main.csv"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">reps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"tables"</span>, <span class="st">"SUPP_genus_representatives.csv"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dist_csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"tables"</span>, <span class="st">"TABLE_pairwise_tree_distances_main.csv"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">dist_csv</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">dist_csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"phylocactus_table_tree_distances.csv"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">dist_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">dist_csv</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">reps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"tables"</span>, <span class="st">"SUPP_genus_representatives.csv"</span><span class="op">)</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">reps</span> <span class="op">&lt;-</span> <span class="va">reps</span><span class="op">[</span><span class="va">reps</span><span class="op">$</span><span class="va">tree</span> <span class="op">==</span> <span class="st">"FocalTree"</span>, <span class="op">]</span></span>
 <span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="va">dist_tab</span><span class="op">[</span><span class="va">dist_tab</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"RF"</span> <span class="op">&amp;</span> <span class="op">(</span><span class="va">dist_tab</span><span class="op">$</span><span class="va">tree_1</span> <span class="op">==</span> <span class="st">"FocalTree"</span> <span class="op">|</span> <span class="va">dist_tab</span><span class="op">$</span><span class="va">tree_2</span> <span class="op">==</span> <span class="st">"FocalTree"</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">pairs</span><span class="op">$</span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">$</span><span class="va">tree_1</span> <span class="op">==</span> <span class="st">"FocalTree"</span>, <span class="va">pairs</span><span class="op">$</span><span class="va">tree_2</span>, <span class="va">pairs</span><span class="op">$</span><span class="va">tree_1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">rf_without_constraint</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">pairs</span><span class="op">$</span><span class="va">analysis_id</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">ref</span> <span class="op">&lt;-</span> <span class="va">pairs</span><span class="op">$</span><span class="va">reference</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span>  <span class="va">tset</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^A4"</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[0-9,]+ present species"</span>, <span class="st">"All present species"</span>, <span class="va">pairs</span><span class="op">$</span><span class="va">analysis_label</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>    <span class="va">pairs</span><span class="op">$</span><span class="va">analysis_label</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span>  <span class="op">}</span></span>
 <span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"trees"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"TREE_FocalTree_%s.tre"</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"trees"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"TREE_%s_%s.tre"</span>, <span class="va">ref</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">intersect</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">tip.label</span>, <span class="va">r</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span></span>
@@ -676,76 +757,219 @@ and the distance table in <code>tables/</code> of its
 <span>    <span class="va">rf_val</span> <span class="op">&lt;-</span> <span class="fu">rf_norm</span><span class="op">(</span><span class="va">Fb</span>, <span class="va">Rb</span><span class="op">)</span></span>
 <span>    <span class="va">rf_noc</span> <span class="op">&lt;-</span> <span class="fu">rf_norm</span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">Fb</span>, <span class="va">Cb</span><span class="op">)</span>, <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">Rb</span>, <span class="va">Cb</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>set <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">a</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, reference <span class="op">=</span> <span class="va">ref</span>, ref_terminals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span>,</span>
-<span>             shared_terminals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">common</span><span class="op">)</span>, shared_bipartitions <span class="op">=</span> <span class="va">sh_int</span>,</span>
-<span>             imposed_in_reference <span class="op">=</span> <span class="va">imp_in_r</span>, RF <span class="op">=</span> <span class="va">rf_val</span>, RF_without_constraint <span class="op">=</span> <span class="va">rf_noc</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    analysis_id           <span class="op">=</span> <span class="va">a</span>,</span>
+<span>    taxon_set             <span class="op">=</span> <span class="va">tset</span>,</span>
+<span>    reference             <span class="op">=</span> <span class="va">ref</span>,</span>
+<span>    ref_terminals         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span>,</span>
+<span>    shared_terminals      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">common</span><span class="op">)</span>,</span>
+<span>    shared_bipartitions   <span class="op">=</span> <span class="va">sh_int</span>,</span>
+<span>    imposed_by_constraint <span class="op">=</span> <span class="va">imp_in_r</span>,</span>
+<span>    constrained_share_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">imp_in_r</span> <span class="op">/</span> <span class="va">sh_int</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    RF                    <span class="op">=</span> <span class="va">rf_val</span>,</span>
+<span>    RF_without_constraint <span class="op">=</span> <span class="va">rf_noc</span>,</span>
+<span>    stringsAsFactors      <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">rf_without_constraint</span>, digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><strong>What each reference can test.</strong> The tree of Zuntini
-<em>et al</em>. (2024) is built on a constrained backbone of at most
-five samples per family, so its deep relationships within Cactaceae are
-not an independent test of the constraint (Tutorial 2). The tree of
-Thompson <em>et al</em>. (2024) carries no support values, and its root
-is set at 37.24 Ma, the upper end of the 95 % HPD interval of the
-Cactaceae crown in Ramírez-Barahona <em>et al</em>. (2020), so its ages
-are not independent of calibration scheme 2 (Tutorial 2, Module 10). It
-is a comparison tree only, and a distance to it says nothing on the
-support of a conflict. The tree of Amaral <em>et al</em>. (2022) was
-inferred from GenBank sequences mined with <code>phylotaR</code>, the
-source of this package too, aligned with <code>MAFFT</code>,
-concatenated and analysed with <code>IQ-TREE</code> 2.1 under
-constraints on core Cactoideae and on Cacteae, with five outgroup
-species. The tree used here is that of their matrix with up to 80 %
-missing data (<code>Tree_80MD.tre</code>, 908 terminals, five of them
-outgroups; the final dataset of 921 species reported by the authors is
-that tree crossed with occurrence records), chosen by the authors among
-matrices with 40, 60 and 80 % missing data. Its supports are ultrafast
-bootstrap values of <code>IQ-TREE</code> 2, which are not on the scale
-of the standard bootstrap. It shares its source of data with the focal
-tree and is not an independent test of it. The tree of Carruthers <em>et
-al</em>. (2026) grafts species-level trees onto the dated backbone of
-Zuntini <em>et al</em>. (2024). Each species-level tree was inferred
-with <code>RAxML</code> 8.2.12 from GenBank sequences assembled with
-<code>PyPHLAWD</code>, under a topological constraint built from the
-NCBI taxonomy. The monophyly of the genera in that tree follows from the
-constraint, and its sequences come from GenBank, as those of the focal
-tree do, so it is not an independent test of the focal tree either.</p>
-<p><strong>Trees compared.</strong> The five reference trees are read
-from the folder in <code>PHYLOCACTUS_REFERENCE_TREES</code>. The focal
-tree is the chronogram produced in Module 10,
-<code>8_Dating/Zuntini2024_young/dated_summary_hpd.tree</code>.</p>
-<p>The chunk below runs the comparison on the user’s machine. Figure 1
-and Table 1 are then drawn from the tree-space coordinates and the
-pairwise distances of the reference run; <code><a href="../reference/plot_tree_space.html">plot_tree_space()</a></code>
-draws the figure that <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> returns.</p>
+<span></span>
+<span><span class="va">set_order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A1_shared_species_all"</span>, <span class="st">"A2_shared_species_mined"</span>, <span class="st">"A3_shared_genera"</span>, <span class="st">"A4_all_present_species"</span><span class="op">)</span></span>
+<span><span class="va">chrono_refs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Amaral"</span>, <span class="st">"Zuntini"</span>, <span class="st">"deVos"</span>, <span class="st">"Thompson"</span>, <span class="st">"Carruthers"</span><span class="op">)</span></span>
+<span><span class="va">rf_without_constraint</span> <span class="op">&lt;-</span> <span class="va">rf_without_constraint</span><span class="op">[</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">rf_without_constraint</span><span class="op">$</span><span class="va">analysis_id</span>, <span class="va">set_order</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">rf_without_constraint</span><span class="op">$</span><span class="va">reference</span>, <span class="va">chrono_refs</span><span class="op">)</span><span class="op">)</span>,</span>
+<span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">rf_without_constraint</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span></span>
+<span>  <span class="va">rf_without_constraint</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"tables"</span>, <span class="st">"TABLE_rf_without_constraint.csv"</span><span class="op">)</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">rf_without_constraint</span>, digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 15-clade Cactaceae monophyly and pure-block summary across the five published trees and this study</span></span>
+<span><span class="va">reference_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PHYLOCACTUS_REFERENCE_TREES"</span><span class="op">)</span></span>
+<span><span class="va">ml_tree_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="st">"7_Phylogenetics"</span>, <span class="st">"cactus_support.raxml.support"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">ml_tree_file</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ml_tree_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"phylocactus_ml_tree.tree"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">clade_tree_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  amaral_2022     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_amaral_2022.tree"</span><span class="op">)</span>,</span>
+<span>  zuntini_2024    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_zuntini_2024.tree"</span><span class="op">)</span>,</span>
+<span>  devos_2025      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_devos_2025_astral.tree"</span><span class="op">)</span>,</span>
+<span>  thompson_2026   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_thompson_2026.tree"</span><span class="op">)</span>,</span>
+<span>  carruthers_2026 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_carruthers_2026.tree"</span><span class="op">)</span>,</span>
+<span>  this_study      <span class="op">=</span> <span class="va">ml_tree_file</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">clade_tree_paths</span> <span class="op">&lt;-</span> <span class="va">clade_tree_paths</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">clade_tree_paths</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">clade_tree_paths</span><span class="op">)</span><span class="op">]</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">clade_tree_paths</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"cactus_constraints.csv"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="va">g_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">cc</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Genus"</span>, <span class="st">"Clade"</span>, <span class="st">"Subfam"</span>, <span class="st">"Family"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">fifteen_clades</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">g_map</span><span class="op">$</span><span class="va">Clade</span><span class="op">[</span><span class="va">g_map</span><span class="op">$</span><span class="va">Family</span> <span class="op">==</span> <span class="st">"Cactaceae"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">genus_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"_.*$"</span>, <span class="st">""</span>, <span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="va">clade_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tips</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">genus_of</span><span class="op">(</span><span class="va">tips</span><span class="op">)</span></span>
+<span>    <span class="va">cl</span> <span class="op">&lt;-</span> <span class="va">g_map</span><span class="op">$</span><span class="va">Clade</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">g</span>, <span class="va">g_map</span><span class="op">$</span><span class="va">Genus</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">cl</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"unassigned ("</span>, <span class="va">g</span>, <span class="st">")"</span><span class="op">)</span>, <span class="va">cl</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">is_valid_split</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tr</span>, <span class="va">tips</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">tips</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">intersect</a></span><span class="op">(</span><span class="va">tips</span>, <span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tips</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1L</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tips</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tips</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tips</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span>    <span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/boot.phylo.html" class="external-link">prop.part</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">unroot</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span><span class="op">)</span>; <span class="va">lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">pp</span>, <span class="st">"labels"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">pp</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">lab</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">tips</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setequal</a></span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">lab</span>, <span class="va">lab</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>, <span class="va">tips</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">prep_clade_tree</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">tal</span> <span class="op">&lt;-</span> <span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">[</span><span class="fu">genus_of</span><span class="op">(</span><span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Talinum"</span>, <span class="st">"Talinella"</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="va">por</span> <span class="op">&lt;-</span> <span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">[</span><span class="fu">genus_of</span><span class="op">(</span><span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Portulaca"</span><span class="op">]</span></span>
+<span>    <span class="va">cand</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Talinaceae <span class="op">=</span> <span class="va">tal</span>, Portulaca <span class="op">=</span> <span class="va">por</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tal</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">por</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">)</span> <span class="va">cand</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>outgroup_pair <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">tal</span>, <span class="va">por</span><span class="op">)</span><span class="op">)</span>, <span class="va">cand</span><span class="op">)</span></span>
+<span>    <span class="va">cand</span> <span class="op">&lt;-</span> <span class="va">cand</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">cand</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">]</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">og</span> <span class="kw">in</span> <span class="va">cand</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="kw">if</span> <span class="op">(</span><span class="fu">is_valid_split</span><span class="op">(</span><span class="va">tr</span>, <span class="va">og</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">root</a></span><span class="op">(</span><span class="va">tr</span>, outgroup <span class="op">=</span> <span class="va">og</span>, resolve.root <span class="op">=</span> <span class="cn">TRUE</span>, edgelabel <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="va">tr</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">pure_clade_blocks</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tr</span>, <span class="va">cls</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span>; <span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/boot.phylo.html" class="external-link">prop.part</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span>; <span class="va">ch</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">tr</span><span class="op">$</span><span class="va">edge</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">tr</span><span class="op">$</span><span class="va">edge</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>; <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="va">desc</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="va">x</span> <span class="op">&lt;=</span> <span class="va">n</span><span class="op">)</span> <span class="va">x</span> <span class="kw">else</span> <span class="va">pp</span><span class="op">[[</span><span class="va">x</span> <span class="op">-</span> <span class="va">n</span><span class="op">]</span><span class="op">]</span></span>
+<span>    <span class="va">rec</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>; <span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">cls</span><span class="op">[</span><span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>      <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cl</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="va">out</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1L</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>clade <span class="op">=</span> <span class="va">cl</span>, tips <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>        <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="op">}</span></span>
+<span>      <span class="kw">for</span> <span class="op">(</span><span class="va">z</span> <span class="kw">in</span> <span class="va">ch</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="fu">rec</span><span class="op">(</span><span class="va">z</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="fu">rec</span><span class="op">(</span><span class="va">n</span> <span class="op">+</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">out</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span></span>
+<span>  <span class="va">clade_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">tr_name</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">clade_tree_paths</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">t0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="va">clade_tree_paths</span><span class="op">[[</span><span class="va">tr_name</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="va">t0</span><span class="op">$</span><span class="va">tip.label</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/standardize_taxon.html">standardize_taxon</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">t0</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">prep_clade_tree</span><span class="op">(</span><span class="va">t0</span><span class="op">)</span></span>
+<span>    <span class="va">cls_all</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu">clade_of</span><span class="op">(</span><span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span>, <span class="va">tr</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span></span>
+<span>    <span class="va">assigned_tips</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cls_all</span><span class="op">)</span><span class="op">[</span><span class="va">cls_all</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">fifteen_clades</span><span class="op">]</span></span>
+<span>    <span class="va">tc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">extract.clade</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/pkg/ape/man/mrca.html" class="external-link">getMRCA</a></span><span class="op">(</span><span class="va">tr</span>, <span class="va">assigned_tips</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">t15</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">keep.tip</a></span><span class="op">(</span><span class="va">tc</span>, <span class="va">assigned_tips</span><span class="op">)</span></span>
+<span>    <span class="va">cls15</span> <span class="op">&lt;-</span> <span class="va">cls_all</span><span class="op">[</span><span class="va">t15</span><span class="op">$</span><span class="va">tip.label</span><span class="op">]</span></span>
+<span>    <span class="va">bl</span> <span class="op">&lt;-</span> <span class="fu">pure_clade_blocks</span><span class="op">(</span><span class="va">t15</span>, <span class="va">cls15</span><span class="op">)</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">cl</span> <span class="kw">in</span> <span class="va">fifteen_clades</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">bk</span> <span class="op">&lt;-</span> <span class="va">bl</span><span class="op">[</span><span class="va">bl</span><span class="op">$</span><span class="va">clade</span> <span class="op">==</span> <span class="va">cl</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span>      <span class="va">tips_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cls15</span><span class="op">)</span><span class="op">[</span><span class="va">cls15</span> <span class="op">==</span> <span class="va">cl</span><span class="op">]</span></span>
+<span>      <span class="va">clade_rows</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">clade_rows</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1L</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        tree         <span class="op">=</span> <span class="va">tr_name</span>,</span>
+<span>        clade        <span class="op">=</span> <span class="va">cl</span>,</span>
+<span>        terminals    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tips_cl</span><span class="op">)</span>,</span>
+<span>        blocks       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">bk</span><span class="op">)</span>,</span>
+<span>        block_sizes  <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">bk</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">bk</span><span class="op">$</span><span class="va">tips</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span> <span class="kw">else</span> <span class="st">"0"</span>,</span>
+<span>        monophyletic <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tips_cl</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/is.monophyletic.html" class="external-link">is.monophyletic</a></span><span class="op">(</span><span class="va">t15</span>, <span class="va">tips_cl</span><span class="op">)</span> <span class="kw">else</span> <span class="cn">NA</span>,</span>
+<span>        stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">clade_summary_15</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">clade_rows</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span></span>
+<span>    <span class="va">clade_summary_15</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">val_out</span>, <span class="st">"tables"</span>, <span class="st">"TABLE_15clade_summary.csv"</span><span class="op">)</span>,</span>
+<span>    row.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level4">
+<h4 id="independence-and-evidentiary-scope-of-the-five-published-trees">Independence and evidentiary scope of the five published trees<a class="anchor" aria-label="anchor" href="#independence-and-evidentiary-scope-of-the-five-published-trees"></a>
+</h4>
+<p>Pairwise distances among the five published trees depend on shared
+input sequences, shared deep-node scaffolds and missing nodal support.
+Zuntini <em>et al</em>. (2024) grafted family subtrees onto a
+constrained backbone tree sampling at most five species per family
+(<code>217</code> Cactaceae terminals retained here, <code>197</code>
+accepted and <code>20</code> non-checklist), so its basal cactus
+divergences do not test our constraint tree independently (Tutorial 2).
+Conversely, de Vos <em>et al</em>. (2025; <code>172</code> terminals,
+<code>157</code> accepted and <code>15</code> non-checklist) estimated
+an unconstrained <code>ASTRAL-III</code> coalescent species tree from
+nuclear <code>Angiosperms353</code> loci, but our constraint tree
+incorporates several of their tribal relationships directly.</p>
+<p>Among the three GenBank-mined supermatrix studies, the
+<code>CactEcoDB</code> chronogram of Thompson <em>et al</em>. (2026)
+spans <code>1,052</code> Cactaceae terminals (<code>877</code> accepted
+in the <code>2026-07-01</code> checklist and <code>175</code>
+non-checklist across <code>125</code> genera, <code>0</code> outgroups).
+It was inferred in <code>RAxML</code> v8 from an 18-locus GenBank
+supermatrix (<code>15</code> plastid and <code>3</code> nuclear loci,
+<code>16,466</code> bp) with <code>15</code> deep clades constrained to
+de Vos <em>et al</em>. (2025) and dated in <code>treePL</code> to a
+Cactaceae crown age of <code>29.00 Ma</code> under secondary bounds from
+Ramírez-Barahona <em>et al</em>. (2020; Scheme 2 of Module 10). Because
+its Newick file distributes no node support values and shares GenBank
+records, deep-clade constraints and calibration sources with
+<code>PhyloCactus</code>, distances to Thompson <em>et al</em>. (2026)
+quantify species-level curation agreement rather than independent nodal
+support.</p>
+<p>Amaral <em>et al</em>. (2022) mined GenBank clusters with
+<code>phylotaR</code>, aligned them with <code>MAFFT</code>, and
+inferred an <code>IQ-TREE</code> <code>2.1</code> supermatrix tree under
+up to <code>80%</code> missing data (<code>Tree_80MD.tre</code>,
+<code>903</code> Cactaceae terminals plus <code>5</code> outgroups,
+<code>726</code> accepted and <code>177</code> non-checklist). Their
+search applied a constraint tree on core Cactoideae and Cacteae and
+reported ultrafast bootstrap scores not directly comparable to standard
+<code>FBP</code>. Finally, Carruthers <em>et al</em>. (2026;
+<code>1,142</code> Cactaceae terminals, <code>881</code> accepted and
+<code>261</code> non-checklist) grafted <code>PyPHLAWD</code>-assembled
+GenBank subtrees estimated in <code>RAxML</code> <code>8.2.12</code>
+under NCBI-taxonomy genus-monophyly constraints onto the backbone
+chronogram of Zuntini <em>et al</em>. (2024), meaning generic monophyly
+in that tree is imposed rather than estimated.</p>
+</div>
+<div class="section level4">
+<h4 id="running-the-validation-and-plotting-tree-space">Running the validation and plotting tree space<a class="anchor" aria-label="anchor" href="#running-the-validation-and-plotting-tree-space"></a>
+</h4>
+<p>When <code>PHYLOCACTUS_REFERENCE_TREES</code> and
+<code>PHYLOCACTUS_CHECKLIST</code> are configured locally, the block
+below runs <code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> against the Module 10
+chronogram
+(<code>8_Dating/Zuntini2024_young/dated_summary_hpd.tree</code>, falling
+back to <code>phylocactus_chronogram_hpd.tree</code> in
+<code>inst/extdata</code>). Beneath it, Figure 1 and Table 1 render
+directly from the precomputed reference-run coordinates
+(<code>phylocactus_table_tree_space.csv</code>) and pairwise distances
+(<code>phylocactus_table_tree_distances.csv</code>) bundled with
+<code>PhyloCactus</code> (<code>0.5.10</code>) via
+<code><a href="../reference/plot_tree_space.html">plot_tree_space()</a></code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># The focal tree is the chronogram of this run; the reference trees and the checklist are read from</span></span>
-<span><span class="co"># local paths (PHYLOCACTUS_REFERENCE_TREES, PHYLOCACTUS_CHECKLIST).</span></span>
+<span><span class="co"># Evaluate the Module 10 chronogram against the five published trees in PHYLOCACTUS_REFERENCE_TREES</span></span>
 <span><span class="va">focal_tree</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="st">"8_Dating"</span>, <span class="st">"Zuntini2024_young"</span>, <span class="st">"dated_summary_hpd.tree"</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">focal_tree</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">focal_tree</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"phylocactus_chronogram_hpd.tree"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">reference_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PHYLOCACTUS_REFERENCE_TREES"</span><span class="op">)</span></span>
+<span><span class="va">thompson_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_thompson_2026.tree"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">thompson_file</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">thompson_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_thompson_2024.tree"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
 <span><span class="va">tree_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  FocalTree   <span class="op">=</span> <span class="va">focal_tree</span>,</span>
-<span>  Zuntini     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_zuntini_2024.tree"</span><span class="op">)</span>,</span>
-<span>  Thompson    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_thompson_2024.tree"</span><span class="op">)</span>,</span>
-<span>  Amaral      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_amaral_2022.tree"</span><span class="op">)</span>,</span>
-<span>  deVos       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_devos_2025_astral.tree"</span><span class="op">)</span>,</span>
-<span>  Carruthers  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_carruthers_2026.tree"</span><span class="op">)</span></span>
+<span>  FocalTree  <span class="op">=</span> <span class="va">focal_tree</span>,</span>
+<span>  Amaral     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_amaral_2022.tree"</span><span class="op">)</span>,</span>
+<span>  Zuntini    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_zuntini_2024.tree"</span><span class="op">)</span>,</span>
+<span>  deVos      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_devos_2025_astral.tree"</span><span class="op">)</span>,</span>
+<span>  Thompson   <span class="op">=</span> <span class="va">thompson_file</span>,</span>
+<span>  Carruthers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">reference_dir</span>, <span class="st">"reference_carruthers_2026.tree"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Drop trees whose files are missing</span></span>
+<span><span class="co"># Retain trees present on disk</span></span>
 <span><span class="va">existing_trees</span> <span class="op">&lt;-</span> <span class="va">tree_paths</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tree_paths</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">existing_trees</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">checklist_file</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phylocactus_checklist.html">phylocactus_checklist</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">constraints_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"cactus_constraints.csv"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="co"># validate_phylogenies() harmonizes tip names, computes RF and DPI distances,</span></span>
-<span>  <span class="co"># and projects them into tree space.</span></span>
 <span>  <span class="va">validation_outputs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_phylogenies.html">validate_phylogenies</a></span><span class="op">(</span></span>
 <span>    trees_mapping_list <span class="op">=</span> <span class="va">existing_trees</span>,</span>
 <span>    checklist_csv <span class="op">=</span> <span class="va">checklist_file</span>,</span>
@@ -757,7 +981,7 @@ draws the figure that <code><a href="../reference/validate_phylogenies.html">val
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">validation_outputs</span><span class="op">$</span><span class="va">plot</span></span>
 <span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Set PHYLOCACTUS_REFERENCE_TREES to the folder of the reference trees to run the validation."</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Set PHYLOCACTUS_REFERENCE_TREES to the folder of the published trees to run validate_phylogenies()."</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
@@ -766,26 +990,42 @@ draws the figure that <code><a href="../reference/validate_phylogenies.html">val
 <span><span class="va">tree_space</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"phylocactus_table_tree_space.csv"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_tree_space.html">plot_tree_space</a></span><span class="op">(</span><span class="va">tree_space</span>, metric <span class="op">=</span> <span class="st">"RF"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-4-cactus-phylogeny-validation_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="**Figure 1.** Tree space of the focal chronogram and the five published phylogenies: classical MDS of the Robinson-Foulds (RF) distances across the four comparison sets A1 (60 shared species across all six trees), A2 (530 shared species across the four GenBank-mined trees), A3 (86 shared genera across all six trees) and A4 (all present Cactaceae species across the six full trees, 1722 unique names)." width="1122.24"><p class="caption">
-<strong>Figure 1.</strong> Tree space of the focal chronogram and the
-five published phylogenies: classical MDS of the Robinson-Foulds (RF)
-distances across the four comparison sets A1 (60 shared species across
-all six trees), A2 (530 shared species across the four GenBank-mined
-trees), A3 (86 shared genera across all six trees) and A4 (all present
-Cactaceae species across the six full trees, 1722 unique names).
+<img src="tutorial-4-cactus-phylogeny-validation_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="**Figure 1.** Classical MDS tree space of pairwise normalized Robinson-Foulds (`RF`) distances between the chronogram of this study (`1,180` Cactaceae terminals) and five published trees across four comparison sets. (**A**) `A1`, `60` shared species across `54` genera (`MDS axis 1` `46.3%`, `MDS axis 2` `31.0%`), and (**B**) `A2`, `524` shared species across `96` genera in the four GenBank-mined trees (`41.0%` and `34.9%`). (**C**) `A3`, `86` shared genera across all six trees (`32.4%` and `27.6%`), and (**D**) `A4`, full-tree `RF` across all present Cactaceae terminals (`1,722` unique names, `60.7%` and `11.6%`). Panels use `coord_fixed()`, origin crosshairs, `phylocactus_colours(&quot;trees&quot;)` and a chronological legend: `This study (1,180)`, `Amaral et al., 2022 (903)`, `Zuntini et al., 2024 (217)`, `de Vos et al., 2025 (172)`, `Thompson et al., 2026 (1,052)` and `Carruthers et al., 2026 (1,142)`." width="1122.24"><p class="caption">
+<strong>Figure 1.</strong> Classical MDS tree space of pairwise
+normalized Robinson-Foulds (<code>RF</code>) distances between the
+chronogram of this study (<code>1,180</code> Cactaceae terminals) and
+five published trees across four comparison sets. (<strong>A</strong>)
+<code>A1</code>, <code>60</code> shared species across <code>54</code>
+genera (<code>MDS axis 1</code> <code>46.3%</code>,
+<code>MDS axis 2</code> <code>31.0%</code>), and (<strong>B</strong>)
+<code>A2</code>, <code>524</code> shared species across <code>96</code>
+genera in the four GenBank-mined trees (<code>41.0%</code> and
+<code>34.9%</code>). (<strong>C</strong>) <code>A3</code>,
+<code>86</code> shared genera across all six trees (<code>32.4%</code>
+and <code>27.6%</code>), and (<strong>D</strong>) <code>A4</code>,
+full-tree <code>RF</code> across all present Cactaceae terminals
+(<code>1,722</code> unique names, <code>60.7%</code> and
+<code>11.6%</code>). Panels use <code><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed()</a></code>, origin
+crosshairs, <code>phylocactus_colours("trees")</code> and a
+chronological legend: <code>This study (1,180)</code>,
+<code>Amaral et al., 2022 (903)</code>,
+<code>Zuntini et al., 2024 (217)</code>,
+<code>de Vos et al., 2025 (172)</code>,
+<code>Thompson et al., 2026 (1,052)</code> and
+<code>Carruthers et al., 2026 (1,142)</code>.
 </p>
 </div>
 <table style="width:100%;" class="table">
-<caption>Table 1. Pairwise tree distances: normalized RF and DPI for
-each pair of trees and taxon set (first rows).</caption>
+<caption>Table 1. Pairwise tree distances: normalized RF and DPI across
+comparison sets (first six rows).</caption>
 <colgroup>
-<col width="18%">
-<col width="39%">
-<col width="5%">
+<col width="21%">
+<col width="27%">
+<col width="6%">
+<col width="10%">
 <col width="9%">
-<col width="8%">
-<col width="11%">
-<col width="8%">
+<col width="13%">
+<col width="9%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">analysis_id</th>
@@ -799,7 +1039,7 @@ each pair of trees and taxon set (first rows).</caption>
 <tbody>
 <tr class="odd">
 <td align="left">A1_shared_species_all</td>
-<td align="left">A1. Shared species across all comparative trees</td>
+<td align="left">60 shared species (6 trees)</td>
 <td align="left">RF</td>
 <td align="left">Zuntini</td>
 <td align="left">FocalTree</td>
@@ -808,16 +1048,16 @@ each pair of trees and taxon set (first rows).</caption>
 </tr>
 <tr class="even">
 <td align="left">A1_shared_species_all</td>
-<td align="left">A1. Shared species across all comparative trees</td>
+<td align="left">60 shared species (6 trees)</td>
 <td align="left">RF</td>
 <td align="left">Thompson</td>
 <td align="left">FocalTree</td>
 <td align="right">60</td>
-<td align="right">0.3859649</td>
+<td align="right">0.3333333</td>
 </tr>
 <tr class="odd">
 <td align="left">A1_shared_species_all</td>
-<td align="left">A1. Shared species across all comparative trees</td>
+<td align="left">60 shared species (6 trees)</td>
 <td align="left">RF</td>
 <td align="left">Amaral</td>
 <td align="left">FocalTree</td>
@@ -826,7 +1066,7 @@ each pair of trees and taxon set (first rows).</caption>
 </tr>
 <tr class="even">
 <td align="left">A1_shared_species_all</td>
-<td align="left">A1. Shared species across all comparative trees</td>
+<td align="left">60 shared species (6 trees)</td>
 <td align="left">RF</td>
 <td align="left">deVos</td>
 <td align="left">FocalTree</td>
@@ -835,7 +1075,7 @@ each pair of trees and taxon set (first rows).</caption>
 </tr>
 <tr class="odd">
 <td align="left">A1_shared_species_all</td>
-<td align="left">A1. Shared species across all comparative trees</td>
+<td align="left">60 shared species (6 trees)</td>
 <td align="left">RF</td>
 <td align="left">Carruthers</td>
 <td align="left">FocalTree</td>
@@ -844,60 +1084,82 @@ each pair of trees and taxon set (first rows).</caption>
 </tr>
 <tr class="even">
 <td align="left">A1_shared_species_all</td>
-<td align="left">A1. Shared species across all comparative trees</td>
+<td align="left">60 shared species (6 trees)</td>
 <td align="left">RF</td>
 <td align="left">Thompson</td>
 <td align="left">Zuntini</td>
 <td align="right">60</td>
-<td align="right">0.3157895</td>
+<td align="right">0.2631579</td>
 </tr>
 </tbody>
 </table>
-<p><code>TABLE_pairwise_tree_distances_main.csv</code> lists the
-distances for every pair of trees and every taxon set, and
-<code>FIG_tree_space_main.pdf</code> shows the tree-space projections.
-The distances summarize overall agreement between topologies; they do
-not identify which clades are in conflict.</p>
+<p>Full pairwise distance matrices across all tree pairs and both
+metrics (<code>RF</code> and <code>DPI</code>) are exported to
+<code>TABLE_pairwise_tree_distances_main.csv</code> alongside
+<code>FIG_tree_space_main.pdf</code>. Because global tree-to-tree
+distances summarize aggregate bipartition discordance without
+pinpointing which lineages conflict, the final section audits monophyly
+genus by genus across the ML tree.</p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="monophyly-of-the-genera">Monophyly of the genera<a class="anchor" aria-label="anchor" href="#monophyly-of-the-genera"></a>
 </h3>
-<p>Of the 102 genera of Cactaceae with two species or more in the tree,
-39 are not monophyletic in the maximum-likelihood tree of the reference
-run (<code>phylocactus_ml_tree.tree</code>, rooted on Talinaceae). For
-27 of them the non-monophyly rests only on nodes under FBP 70: once
-those nodes are collapsed, the genus is compatible with the tree, so its
-split is a soft polytomy, a lack of signal, which the incomplete
-sampling of the genus and the few, little-variable loci probably
-explain, and not evidence against the genus. The largest are
-<em>Mammillaria</em> (118 species, 52 of them single-locus),
-<em>Pilosocereus</em> (37 species in 8 fragments, whose best-supported
-contradicting clade has FBP 7), <em>Selenicereus</em>,
-<em>Cochemiea</em> and <em>Parodia</em>.</p>
-<p>The other 12 genera are contradicted by at least one unconstrained
-clade of FBP 70 or more, and in each case the clade places one or a few
-species of another accepted genus inside the genus, or a few of its
-species inside another: <em>Pachycereus</em> with <em>Carnegiea</em>
-(FBP 97, a clade of two terminals), <em>Eriosyce</em> with
-<em>Rimacactus</em> (96), <em>Cephalocereus</em> and
-<em>Lophocereus</em> with each other (two clades, FBP 89 and 72),
-<em>Espostoa</em> with <em>Rauhocereus</em> (87), <em>Rapicactus</em>
-and <em>Acharagma</em> with each other (two clades, FBP 87 and 85),
-<em>Homalocephala</em> with <em>Astrophytum</em> and
-<em>Echinocactus</em> (85), <em>Lophophora</em> with <em>Obregonia</em>
-(72), <em>Matucana</em> with <em>Borzicactus</em> (71), and
-<em>Echinopsis</em> and <em>Chamaecereus</em> with each other (70). In
-this tree each conflict rests on few terminals, and this table does not
-separate a question of generic delimitation from the identification of
-the sequenced vouchers or from the composite terminals of Tutorial 1.
-Without the 214 single-locus terminals, 32 genera stay non-monophyletic,
-4 become monophyletic (<em>Homalocephala</em>, <em>Cochemiea</em>,
-<em>Parodia</em>, <em>Rebutia</em>) and 3 keep fewer than two
+<p>Across the <code>102</code> accepted Cactaceae genera sampled by two
+or more species in the ML tree (<code>phylocactus_ml_tree.tree</code>,
+rooted on Talinaceae), <code>39</code> do not form a single clade on the
+raw binary topology. For <code>27</code> of those <code>39</code>
+genera, however, apparent non-monophyly rests exclusively on weakly
+supported bifurcations with <code>FBP &lt; 70</code>. When nodes below
+<code>FBP 70</code> are collapsed into soft polytomies, all
+<code>27</code> genera become compatible with monophyly, pointing to
+sparse locus coverage rather than supported conflict against generic
+circumscription. The largest examples in this unresolved class are
+<em>Mammillaria</em> (<code>118</code> sampled species, <code>52</code>
+single-locus), <em>Pilosocereus</em> (<code>37</code> species across
+<code>8</code> fragments, maximum contradicting <code>FBP = 7</code>),
+<em>Selenicereus</em>, <em>Cochemiea</em> and <em>Parodia</em>.</p>
+<p>The remaining <code>12</code> non-monophyletic genera are
+contradicted by at least one unconstrained node with
+<code>FBP &gt;= 70</code>, and distinguishing <strong>paraphyletic
+evolutionary grades</strong> from <strong>polyphyletic
+fragmentation</strong> clarifies their systematic status. Five supported
+cases form classic Cactaceae paraphyletic grades in which a
+morphologically specialized segregate genus nests inside a broader
+ancestral genus with strong plastid support, leaving the enclosing genus
+as an evolutionary grade rather than a clade. Those five grades comprise
+<em>Carnegiea</em> nested within <em>Pachycereus</em>
+(<code>FBP 97</code>), <em>Rimacactus</em> within <em>Eriosyce</em>
+(<code>FBP 96</code>), <em>Rauhocereus</em> within <em>Espostoa</em>
+(<code>FBP 87</code>), <em>Obregonia</em> within <em>Lophophora</em>
+(<code>FBP 72</code>), and <em>Borzicactus</em> within <em>Matucana</em>
+(<code>FBP 71</code>).</p>
+<p>Other supported conflicts reflect reciprocal interdigitation or
+polyphyletic separation across two or more clades, including
+<em>Cephalocereus</em> and <em>Lophocereus</em> (<code>FBP 89</code> and
+<code>72</code>), <em>Rapicactus</em> and <em>Acharagma</em>
+(<code>FBP 87</code> and <code>85</code>), <em>Homalocephala</em>
+relative to <em>Astrophytum</em> and <em>Echinocactus</em>
+(<code>FBP 85</code>), and <em>Echinopsis</em> with
+<em>Chamaecereus</em> (<code>FBP 70</code>). Because each conflict
+involves only a handful of GenBank accessions, topology alone cannot
+separate genuine generic paraphyly or plastid capture from misidentified
+herbarium or horticultural submissions or composite species terminals
+assembled in Stage 1. When the <code>214</code> single-locus terminals
+are removed, <code>32</code> genera remain non-monophyletic, four
+recover monophyly (<em>Homalocephala</em>, <em>Cochemiea</em>,
+<em>Parodia</em> and <em>Rebutia</em>), and three drop below two sampled
 species.</p>
-<p>“Fragments” counts the maximal clades made only of species of the
-genus; “Highest FBP of a contradicting clade” is the support of the
-best-supported unconstrained clade that holds part of the genus and
-other terminals, and the next column names the other genera in it.</p>
+<p>In the audit table below, <code>Fragments</code> counts maximal
+single-genus clades, <code>Highest FBP of a contradicting clade</code>
+records the strongest unconstrained node uniting part of the genus with
+another accepted genus, and <code>Reading</code> separates supported
+topological conflict (<code>FBP &gt;= 70</code>) from unresolved soft
+polytomies (<code>FBP &lt; 70</code>). To turn the same curated Stage 1
+GenBank clusters into a 15-locus reference library capable of auditing
+mislabelled accessions and classifying unknown cactus specimens,
+continue to <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html">Tutorial
+5: Molecular identification of cacti (DNA barcoding)</a>.</p>
 <table class="table">
 <colgroup>
 <col width="12%">
@@ -928,7 +1190,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>96</td>
 <td><em>Rimacactus</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (paraphyletic grade, FBP &gt;= 70)</td>
 </tr>
 <tr class="even">
 <td><em>Matucana</em></td>
@@ -938,7 +1200,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>71</td>
 <td><em>Borzicactus</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (paraphyletic grade, FBP &gt;= 70)</td>
 </tr>
 <tr class="odd">
 <td><em>Cephalocereus</em></td>
@@ -948,7 +1210,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>89</td>
 <td><em>Lophocereus</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (FBP &gt;= 70)</td>
 </tr>
 <tr class="even">
 <td><em>Espostoa</em></td>
@@ -958,7 +1220,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>87</td>
 <td><em>Rauhocereus</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (paraphyletic grade, FBP &gt;= 70)</td>
 </tr>
 <tr class="odd">
 <td><em>Echinopsis</em></td>
@@ -968,7 +1230,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>70</td>
 <td><em>Chamaecereus</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (FBP &gt;= 70)</td>
 </tr>
 <tr class="even">
 <td><em>Pachycereus</em></td>
@@ -978,7 +1240,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>97</td>
 <td><em>Carnegiea</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (paraphyletic grade, FBP &gt;= 70)</td>
 </tr>
 <tr class="odd">
 <td><em>Rapicactus</em></td>
@@ -988,7 +1250,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>87</td>
 <td><em>Acharagma</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (FBP &gt;= 70)</td>
 </tr>
 <tr class="even">
 <td><em>Homalocephala</em></td>
@@ -1000,7 +1262,7 @@ other terminals, and the next column names the other genera in it.</p>
 <em>Astrophytum</em>, <em>Echinocactus</em>
 </td>
 <td>monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (FBP &gt;= 70)</td>
 </tr>
 <tr class="odd">
 <td><em>Lophocereus</em></td>
@@ -1010,7 +1272,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>89</td>
 <td><em>Cephalocereus</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (FBP &gt;= 70)</td>
 </tr>
 <tr class="even">
 <td><em>Lophophora</em></td>
@@ -1020,7 +1282,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>72</td>
 <td><em>Obregonia</em></td>
 <td>fewer than 2 species</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (paraphyletic grade, FBP &gt;= 70)</td>
 </tr>
 <tr class="odd">
 <td><em>Acharagma</em></td>
@@ -1030,7 +1292,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>87</td>
 <td><em>Rapicactus</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (FBP &gt;= 70)</td>
 </tr>
 <tr class="even">
 <td><em>Chamaecereus</em></td>
@@ -1040,7 +1302,7 @@ other terminals, and the next column names the other genera in it.</p>
 <td>70</td>
 <td><em>Echinopsis</em></td>
 <td>not monophyletic</td>
-<td>supported conflict (FBP 70 or more)</td>
+<td>supported conflict (FBP &gt;= 70)</td>
 </tr>
 <tr class="odd">
 <td><em>Mammillaria</em></td>
@@ -1339,22 +1601,6 @@ other terminals, and the next column names the other genera in it.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
-</h2>
-<p>This tutorial completes the core workflow of
-<code>PhyloCactus</code>: assembly of a multilocus supermatrix from
-GenBank, maximum-likelihood inference with bootstrap support, divergence
-time estimation with penalized likelihood, integration of IUCN Red List
-data, figures, and comparison with published phylogenies.</p>
-<p>Stage 5 of the package, molecular identification by DNA barcoding
-(Module 14), builds a reference library of Cactaceae from the same
-<code>phylotaR</code> mining, measures how well it tells genera and
-species apart, and identifies a sample against it (Tutorials 5 and
-6).</p>
-<p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html">Continue
-to Tutorial 5: Molecular identification of cacti (DNA barcoding)</a></p>
-</div>
-<div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
@@ -1396,8 +1642,9 @@ families. <em>Nature Ecology &amp; Evolution</em>, 4(9), 1232–1238. <a href="h
 metrics for comparing phylogenetic trees. <em>Bioinformatics</em>,
 36(20), 5007–5013. <a href="https://doi.org/10.1093/bioinformatics/btaa614" class="external-link uri">https://doi.org/10.1093/bioinformatics/btaa614</a>
 </li>
-<li>Thompson <em>et al</em>., 2024. Identifying the multiple drivers of
-cactus diversification. <em>Nature Communications</em>, 15(1), 7282. <a href="https://doi.org/10.1038/s41467-024-51666-2" class="external-link uri">https://doi.org/10.1038/s41467-024-51666-2</a>
+<li>Thompson <em>et al</em>., 2026. CactEcoDB: trait, spatial,
+environmental, phylogenetic and diversification data for the cactus
+family. <em>Scientific Data</em>, 13(1), 623. <a href="https://doi.org/10.1038/s41597-026-06936-7" class="external-link uri">https://doi.org/10.1038/s41597-026-06936-7</a>
 </li>
 <li>Zhang <em>et al</em>., 2018. ASTRAL-III: polynomial time species
 tree reconstruction from partially resolved gene trees. <em>BMC

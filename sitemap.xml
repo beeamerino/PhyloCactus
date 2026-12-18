@@ -24,6 +24,7 @@
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/assemble_outgroup_phylotar.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/assert_constraint_columns.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/audit_calibration_support.html</loc></url>
+<url><loc>https://beeamerino.github.io/PhyloCactus/reference/audit_nonmonophyletic_genera.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/augment_treedata_with_registry.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/barcoding_outgroup_taxids.html</loc></url>
@@ -42,6 +43,8 @@
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/collect_bootstraps.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/compute_group_nodes.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/curate_barcoding_markers.html</loc></url>
+<url><loc>https://beeamerino.github.io/PhyloCactus/reference/evaluate_calibration_schemes.html</loc></url>
+<url><loc>https://beeamerino.github.io/PhyloCactus/reference/evaluate_identification_rates.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/extract_barcoding_plastome_loci.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/extract_species_binomial.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/fetch_genbank_metadata.html</loc></url>
@@ -95,6 +98,7 @@
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/standardize_taxon.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/summarise_barcoding_genus_discrimination.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/summarise_barcoding_metrics.html</loc></url>
+<url><loc>https://beeamerino.github.io/PhyloCactus/reference/summarise_free_node_support.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/summarise_iucn_registry.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/sweep_barcoding_threshold.html</loc></url>
 <url><loc>https://beeamerino.github.io/PhyloCactus/reference/theme_phylocactus.html</loc></url>

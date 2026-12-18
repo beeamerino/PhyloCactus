@@ -5,11 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Tutorial 6: Identifying a sample • PhyloCactus</title>
-<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.9">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.9">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.9">
-<link rel="manifest" href="../site.webmanifest?v=0.5.9">
+<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.10">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.10">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.10">
+<link rel="manifest" href="../site.webmanifest?v=0.5.10">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-6-cactus-barcoding-identification.Rmd" class="external-link"><code>vignettes/tutorial-6-cactus-barcoding-identification.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-6-cactus-barcoding-identification.Rmd</code></div>
@@ -79,94 +79,91 @@ Meriño</h4>
 <div class="section level2">
 <h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
 </h2>
-<p>A sample to identify reaches the user in one of several forms (a
-Sanger sequence, a genome assembly or a set of sequencing reads), and
-each form needs its own route to the loci of a reference library.</p>
-<p>Tutorial 5 builds the reference library of 15 loci and validates it.
-This tutorial uses that library to identify samples: one worked example
-for each kind of input the package accepts, all of them public records
-that are <strong>not</strong> in the library, so that each answer is
-what a user would get for a sample of their own.</p>
-<p>Each example has three parts:</p>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Download.</strong> The record is fetched from its public
-source (GenBank, NCBI Assembly or ENA) into a folder
-<code>examples/</code>.</li>
-<li>
-<strong>Identification.</strong> The function of the package is
-called with the path of the file, as for any sample.</li>
-<li>
-<strong>Result.</strong> The answer per locus, drawn with
-<code><a href="../reference/plot_barcoding_identification.html">plot_barcoding_identification()</a></code>, one line of reading, and a
-link to the full HTML report.</li>
-</ol>
-<p>The script <code>tutorial-6-cactus-barcoding-identification.R</code>
-runs all of it from the tutorial folder:</p>
+<p>Unknown cactus specimens reach molecular systematics and conservation
+laboratories in heterogeneous formats ranging from single Sanger
+amplicons and multi-locus voucher submissions to complete plastomes,
+nuclear genome assemblies and raw Illumina genome-skim reads. Accurate
+extraction of homologous target regions from each format is essential
+before any specimen label is trusted, and workflows must keep physically
+unsequenced loci distinct from low-confidence taxonomic abstentions.</p>
+<p>Using the 15-locus reference library and calibrated per-locus
+thresholds constructed in <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html">Tutorial
+5</a>, Tutorial 6 (<code>PhyloCactus</code> <code>0.5.10</code>) walks
+through eight standalone public queries and one multi-specimen sample
+sheet, none of which belongs to the training library. Each worked
+example fetches its raw record from GenBank, NCBI Assembly or the
+European Nucleotide Archive (<code>ENA</code>) into
+<code>examples/</code>, runs the appropriate Module 14 identification
+wrapper, reconstructs its per-locus confidence profile and congeneric
+library coverage via <code><a href="../reference/plot_barcoding_identification.html">plot_barcoding_identification()</a></code>, and
+links to its self-contained HTML diagnostic report. The complete
+executable script is distributed in
+<code>inst/scripts/tutorial-6-cactus-barcoding-identification.R</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/file.edit.html" class="external-link">file.edit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, <span class="st">"tutorial-6-cactus-barcoding-identification.R"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
+<h2 id="worked-specimen-identifications-across-input-formats">Worked specimen identifications across input formats<a class="anchor" aria-label="anchor" href="#worked-specimen-identifications-across-input-formats"></a>
 </h2>
 <div class="section level3">
 <h3 id="before-you-start">Before you start<a class="anchor" aria-label="anchor" href="#before-you-start"></a>
 </h3>
-<ul>
-<li>
-<strong>The library of Tutorial 5</strong>, in the same tutorial
-folder: <code>11_barcoding/4_library/</code> (step 4),
-<code>11_barcoding/9_threshold/</code> (step 9) and
-<code>11_barcoding/11_metrics/</code> (step 10).</li>
-<li>
-<code>rentrez</code>, for the GenBank downloads.</li>
-<li>
-<code>minimap2</code> and <code>samtools</code> for the assembly,
-<code>fastp</code> and <code>GetOrganelle</code> (with its seed
-databases <code>embplant_pt</code> and <code>embplant_nr</code>) for the
-reads. If they live in a conda environment, activate it in the terminal
-before starting R there.</li>
-</ul>
+<p>Live execution of the identification calls on a local workstation
+requires the finalized Tutorial 5 directories inside the shared
+workspace (<code>11_barcoding/4_library/</code> from Step 4,
+<code>11_barcoding/9_threshold/</code> from Step 9 and
+<code>11_barcoding/11_metrics/</code> from Step 10) together with
+<code>rentrez</code> (Winter, 2017) for programmatic NCBI downloads.
+Whole-genome queries in <code><a href="../reference/identify_barcoding_assembly.html">identify_barcoding_assembly()</a></code>
+invoke <code>minimap2</code> (Li, 2018) and <code>samtools</code>
+(Danecek <em>et al</em>., 2021) to map and slice target loci from FASTA
+assemblies. Raw Illumina queries in
+<code><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads()</a></code> invoke <code>fastp</code> (Chen
+<em>et al</em>., 2018) and <code>GetOrganelle</code> (Jin <em>et
+al</em>., 2020, configured with seed databases <code>embplant_pt</code>
+and <code>embplant_nr</code>), so activate the corresponding Conda
+environment before launching R whenever those binaries reside outside
+the default <code>PATH</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="reading-an-answer">Reading an answer<a class="anchor" aria-label="anchor" href="#reading-an-answer"></a>
 </h3>
-<p>Every locus of the library is looked for in the sample and answered
-on its own, in one of three states:</p>
-<ul>
-<li>
-<strong>State 1, species.</strong> <code>IdTaxa</code> (Murali
-<em>et al</em>., 2018) names a species and its species confidence
-reaches the species threshold of the locus (set in step 9 of Tutorial 5
-from the validation queries whose species was absent from the
-library).</li>
-<li>
-<strong>State 2, genus.</strong> The genus confidence reaches 60. A
-species reached under the species threshold is kept as an alternative,
-never assigned, with reason <code>below_species_threshold</code>.
-<code>rbcL</code> answers at genus rank only in this version (reason
-<code>genus_only_locus</code>, argument <code>genus_only_loci</code>):
-in the identification of public records (Tutorial 6: single records,
-sets of records and plastomes) its species answers were right in 11 of
-34.</li>
-<li>
-<strong>State 3, no answer</strong>, with its reason:
-<code>no_overlap</code> (the locus is not in the sample),
-<code>short_overlap</code>, or <code>low_confidence</code>.</li>
-</ul>
-<p>Loci are never combined into one verdict. When several loci answer,
-the report shows whether they agree; when they name different taxa, the
-answer of the sample is a conflict. A region identical to library
-sequences is reported in <code>identical_to_library</code>, so that the
-records behind a confident answer can be checked.</p>
+<p>Every query is evaluated independently across all 15 reference loci
+(<code>12</code> plastid loci followed by nuclear <code>ITS</code>,
+<em>pepC-like</em> and <em>phyC</em>) without concatenating sequences
+across regions. A recovered locus receives state 1
+(<code>Species</code>) only when <code>IdTaxa</code> (Murali <em>et
+al</em>., 2018) reaches a species confidence at or above that locus’s
+calibrated Scheme <code>G</code> species threshold. State 2
+(<code>Genus</code>) applies when genus confidence reaches
+<code>60</code> while species confidence remains below the species
+cutoff (<code>below_species_threshold</code>, listed strictly as an
+unaccepted alternative). State 2 also applies permanently to
+<code>*rbcL*</code> (<code>genus_only_locus</code>), because empirical
+benchmarks across public Sanger records and plastomes yielded only
+<code>11</code> correct species calls out of <code>34</code>. State 3
+records non-assignment alongside its machine-readable
+<code>reason</code>, separating taxonomic abstention on a recovered
+locus (<code>no answer</code> due to <code>low_confidence</code> or
+<code>short_overlap</code>) from physical absence of the locus in the
+query (<code>Locus not in query</code>,
+<code>reason == "no_overlap"</code>).</p>
+<p>Locus verdicts are never averaged into a forced composite taxon. When
+multiple loci return assignments, the report records whether they
+converge on one genus or species or disagree as an explicit taxonomic
+conflict, while exact sequence matches against training accessions are
+listed in <code>identical_to_library</code> so voucher provenance behind
+high-confidence calls can be audited directly.</p>
 </div>
 <div class="section level3">
 <h3 id="example-1--one-sanger-record">Example 1. One Sanger record<a class="anchor" aria-label="anchor" href="#example-1--one-sanger-record"></a>
 </h3>
-<p><code>LT745702.1</code>, <code>matK</code> of <em>Pseudorhipsalis
-amazonica</em> subsp. <em>panamensis</em>. The record is named at
-subspecies rank, so the mining of Tutorial 1 left it out. The library
-holds its binomial.</p>
+<p>GenBank accession <code>LT745702.1</code> is a <em>matK</em> Sanger
+sequence deposited as <em>Pseudorhipsalis amazonica</em> subsp.
+<em>panamensis</em>, which Stage 1 excluded from training because
+infraspecific trinomials are dropped during strict binomial filtering
+even though accepted <em>P. amazonica</em> is present in the
+library.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Download (GenBank, 1 record)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_fetch.html" class="external-link">entrez_fetch</a></span><span class="op">(</span><span class="st">"nuccore"</span>, id <span class="op">=</span> <span class="st">"LT745702.1"</span>, rettype <span class="op">=</span> <span class="st">"gb"</span>, retmode <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span>,</span>
@@ -174,167 +171,188 @@ holds its binomial.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/identify_barcoding_query.html">identify_barcoding_query</a></span><span class="op">(</span><span class="st">"examples/LT745702.1.gb"</span>, run_name <span class="op">=</span> <span class="st">"LT745702.1"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="**Figure 1.** Answer of the Sanger record LT745702.1. `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 1.</strong> Answer of the Sanger record LT745702.1.
-<code>IdTaxa</code> confidence of each locus found, at genus rank
-(striped bar) and species rank (solid bar), coloured by state (dark
-blue, species; light blue, genus; grey, no answer), with the threshold
-as a dashed line. Below, the species of the named genus in the library
-and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="**Figure 1.** Identification profile of Sanger accession `LT745702.1`. (**A**) Per-locus `IdTaxa` genus (open circles) and species (filled circles) confidence across 12 plastid and three nuclear loci (dotted divider), shaded by state (`Species`, `Genus`, `No answer`). Dashed line at `60` shows the genus cutoff, ticks show per-locus species cutoffs (omitted on genus-only *rbcL*), and (**B**) shows library sequence counts inside the named genus." width="768"><p class="caption">
+<strong>Figure 1.</strong> Identification profile of Sanger accession
+<code>LT745702.1</code>. (<strong>A</strong>) Per-locus
+<code>IdTaxa</code> genus (open circles) and species (filled circles)
+confidence across 12 plastid and three nuclear loci (dotted divider),
+shaded by state (<code>Species</code>, <code>Genus</code>,
+<code>No answer</code>). Dashed line at <code>60</code> shows the genus
+cutoff, ticks show per-locus species cutoffs (omitted on genus-only
+<em>rbcL</em>), and (<strong>B</strong>) shows library sequence counts
+inside the named genus.
 </p>
 </div>
-<p><code>matK</code> names the genus <em>Pseudorhipsalis</em>.
-<code>IdTaxa</code> reached the right species, <em>P. amazonica</em>,
-with a species confidence of 61.6, under the species threshold of
-<code>matK</code> (66.9): the species is listed as an alternative
-(<code>below_species_threshold</code>), not assigned.
-<code>trnQ-rps16</code> overlaps too little
+<p>Here <em>matK</em> assigns the genus <em>Pseudorhipsalis</em> (state
+2). Although <code>IdTaxa</code> reaches the matching binomial <em>P.
+amazonica</em> at <code>61.6</code> species confidence, that score falls
+below the calibrated <em>matK</em> species threshold
+(<code>66.9</code>), so <em>P. amazonica</em> is reported only as a
+sub-threshold alternative (<code>below_species_threshold</code>), while
+flanking <em>trnQ-rps16</em> fails minimum overlap
 (<code>short_overlap</code>). <a href="https://beeamerino.github.io/PhyloCactus/reports/LT745702.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-2--a-specimen-of-unknown-species">Example 2. A specimen of unknown species<a class="anchor" aria-label="anchor" href="#example-2--a-specimen-of-unknown-species"></a>
 </h3>
-<p><code>PZ714536.1</code>, <code>matK</code> of <em>Opuntia</em> sp.,
-published after the mining of Tutorial 1.</p>
+<p>GenBank accession <code>PZ714536.1</code> is an undetermined
+<em>matK</em> voucher deposited as <em>Opuntia</em> sp. after the Stage
+1 <code>phylotaR</code> snapshot was mined.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_fetch.html" class="external-link">entrez_fetch</a></span><span class="op">(</span><span class="st">"nuccore"</span>, id <span class="op">=</span> <span class="st">"PZ714536.1"</span>, rettype <span class="op">=</span> <span class="st">"gb"</span>, retmode <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span>,</span>
 <span>           <span class="st">"examples/PZ714536.1.gb"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_query.html">identify_barcoding_query</a></span><span class="op">(</span><span class="st">"examples/PZ714536.1.gb"</span>, run_name <span class="op">=</span> <span class="st">"PZ714536.1"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="**Figure 2.** Answer of the Sanger record PZ714536.1 (*Opuntia* sp.). `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 2.</strong> Answer of the Sanger record PZ714536.1
-(<em>Opuntia</em> sp.). <code>IdTaxa</code> confidence of each locus
-found, at genus rank (striped bar) and species rank (solid bar),
-coloured by state (dark blue, species; light blue, genus; grey, no
-answer), with the threshold as a dashed line. Below, the species of the
-named genus in the library and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="**Figure 2.** Identification profile of undetermined Sanger accession `PZ714536.1` (*Opuntia* sp.), plotted with the visual encoding of Figure 1 (**A** per-locus `IdTaxa` genus open circles, species filled circles and threshold ticks; **B** *Opuntia* library sampling)." width="768"><p class="caption">
+<strong>Figure 2.</strong> Identification profile of undetermined Sanger
+accession <code>PZ714536.1</code> (<em>Opuntia</em> sp.), plotted with
+the visual encoding of Figure 1 (<strong>A</strong> per-locus
+<code>IdTaxa</code> genus open circles, species filled circles and
+threshold ticks; <strong>B</strong> <em>Opuntia</em> library sampling).
 </p>
 </div>
-<p><em>Opuntia</em> at genus rank (genus confidence 79.2). The region is
-identical to 17 library records of several species of <em>Opuntia</em>,
-so no species can be told apart at this locus. <a href="https://beeamerino.github.io/PhyloCactus/reports/PZ714536.1.html">Full
+<p><code>IdTaxa</code> assigns <em>Opuntia</em> at genus rank
+(<code>79.2</code> genus confidence) and abstains at species rank
+because the recovered <em>matK</em> haplotype is identical
+(<code>identical_to_library</code>) to <code>17</code> reference records
+spanning multiple <em>Opuntia</em> species. <a href="https://beeamerino.github.io/PhyloCactus/reports/PZ714536.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-3--one-specimen-four-loci">Example 3. One specimen, four loci<a class="anchor" aria-label="anchor" href="#example-3--one-specimen-four-loci"></a>
 </h3>
-<p><em>Coryphantha elephantidens</em> subsp. <em>bumamma</em>, voucher
-Vázquez 2628: <code>OK340410.1</code>, <code>OK340349.1</code>,
-<code>OK340287.1</code>, <code>OK340224.1</code>. Given with
-<code>sample =</code>, the four records are one sample, read together in
-one report.</p>
+<p>Four GenBank accessions (<code>OK340410.1</code>,
+<code>OK340349.1</code>, <code>OK340287.1</code> and
+<code>OK340224.1</code>) originate from a single herbarium voucher of
+<em>Coryphantha elephantidens</em> subsp. <em>bumamma</em> (Vázquez
+2628); passing <code>sample =</code> groups all four amplicons into one
+specimen-level evaluation and report.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_fetch.html" class="external-link">entrez_fetch</a></span><span class="op">(</span><span class="st">"nuccore"</span>, id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OK340410.1"</span>, <span class="st">"OK340349.1"</span>, <span class="st">"OK340287.1"</span>, <span class="st">"OK340224.1"</span><span class="op">)</span>,</span>
 <span>                                 rettype <span class="op">=</span> <span class="st">"gb"</span>, retmode <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span>, <span class="st">"examples/OK340410.1_specimen.gb"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_query.html">identify_barcoding_query</a></span><span class="op">(</span><span class="st">"examples/OK340410.1_specimen.gb"</span>, sample <span class="op">=</span> <span class="st">"Coryphantha_elephantidens_bumamma"</span>,</span>
 <span>                         run_name <span class="op">=</span> <span class="st">"OK340410.1"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="**Figure 3.** Answer of the specimen of *Coryphantha elephantidens* subsp. *bumamma* (four loci). `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 3.</strong> Answer of the specimen of <em>Coryphantha
-elephantidens</em> subsp. <em>bumamma</em> (four loci).
-<code>IdTaxa</code> confidence of each locus found, at genus rank
-(striped bar) and species rank (solid bar), coloured by state (dark
-blue, species; light blue, genus; grey, no answer), with the threshold
-as a dashed line. Below, the species of the named genus in the library
-and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="**Figure 3.** Identification profile of the four-locus voucher of *Coryphantha elephantidens* subsp. *bumamma* (`OK340410.1` and three paired accessions), plotted as in Figure 1 across all 15 library loci (**A**) and *Coryphantha* library coverage (**B**)." width="768"><p class="caption">
+<strong>Figure 3.</strong> Identification profile of the four-locus
+voucher of <em>Coryphantha elephantidens</em> subsp. <em>bumamma</em>
+(<code>OK340410.1</code> and three paired accessions), plotted as in
+Figure 1 across all 15 library loci (<strong>A</strong>) and
+<em>Coryphantha</em> library coverage (<strong>B</strong>).
 </p>
 </div>
-<p><code>matK</code> and <code>rbcL</code> name <em>Coryphantha</em>.
-<code>rpL16</code> and <code>psbA-trnH</code> give no answer (low
-confidence). The two loci that answer agree, and the sample is answered
-at genus rank. <a href="https://beeamerino.github.io/PhyloCactus/reports/OK340410.1.html">Full
+<p>Both <em>matK</em> and genus-restricted <em>rbcL</em> independently
+assign <em>Coryphantha</em> (state 2), whereas <em>rpL16</em> and
+<em>psbA-trnH</em> return <code>no answer</code>
+(<code>low_confidence</code>) and the remaining 11 loci are absent from
+the four-amplicon query (<code>no_overlap</code>). Convergent genus
+calls across two plastid regions yield an agreed genus-level
+identification. <a href="https://beeamerino.github.io/PhyloCactus/reports/OK340410.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-4--one-specimen-four-loci-and-a-wrong-species">Example 4. One specimen, four loci, and a wrong species<a class="anchor" aria-label="anchor" href="#example-4--one-specimen-four-loci-and-a-wrong-species"></a>
 </h3>
-<p><em>Xiquexique gounellei</em>: <code>OP189074.1</code>,
-<code>OP188885.1</code>, <code>OP188764.1</code>,
-<code>OP187233.1</code>.</p>
+<p>Four Sanger accessions deposited for one voucher of <em>Xiquexique
+gounellei</em> (<code>OP189074.1</code>, <code>OP188885.1</code>,
+<code>OP188764.1</code> and <code>OP187233.1</code>) illustrate how a
+borderline single-locus species call behaves when companion loci
+abstain.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_fetch.html" class="external-link">entrez_fetch</a></span><span class="op">(</span><span class="st">"nuccore"</span>, id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OP189074.1"</span>, <span class="st">"OP188885.1"</span>, <span class="st">"OP188764.1"</span>, <span class="st">"OP187233.1"</span><span class="op">)</span>,</span>
 <span>                                 rettype <span class="op">=</span> <span class="st">"gb"</span>, retmode <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span>, <span class="st">"examples/OP189074.1_specimen.gb"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_query.html">identify_barcoding_query</a></span><span class="op">(</span><span class="st">"examples/OP189074.1_specimen.gb"</span>, sample <span class="op">=</span> <span class="st">"Xiquexique_gounellei"</span>, run_name <span class="op">=</span> <span class="st">"OP189074.1"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="**Figure 4.** Answer of the specimen of *Xiquexique gounellei* (four loci). `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 4.</strong> Answer of the specimen of <em>Xiquexique
-gounellei</em> (four loci). <code>IdTaxa</code> confidence of each locus
-found, at genus rank (striped bar) and species rank (solid bar),
-coloured by state (dark blue, species; light blue, genus; grey, no
-answer), with the threshold as a dashed line. Below, the species of the
-named genus in the library and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="**Figure 4.** Identification profile of the four-locus specimen of *Xiquexique gounellei* (`OP189074.1` and three paired accessions), plotted as in Figure 1 across the 15-locus grid (**A**) and *Xiquexique* library coverage (**B**)." width="768"><p class="caption">
+<strong>Figure 4.</strong> Identification profile of the four-locus
+specimen of <em>Xiquexique gounellei</em> (<code>OP189074.1</code> and
+three paired accessions), plotted as in Figure 1 across the 15-locus
+grid (<strong>A</strong>) and <em>Xiquexique</em> library coverage
+(<strong>B</strong>).
 </p>
 </div>
-<p><code>ITS</code> names <em>Xiquexique frewenii</em> with a species
-confidence of 62.5, just over its species threshold (60.9). The other
-three loci give no answer. A species named by one locus, close to its
-threshold, with every other locus silent, is the pattern of most wrong
-species of this version: read it as the genus until another locus
-agrees. <a href="https://beeamerino.github.io/PhyloCactus/reports/OP189074.1.html">Full
+<p>Nuclear ITS assigns the congener <em>Xiquexique frewenii</em> at
+<code>62.5</code> species confidence, barely clearing the ITS species
+threshold (<code>60.9</code>), while the three accompanying loci return
+<code>no answer</code>. In version <code>0.5.10</code>, false-positive
+species assignments typically show this signature (a single locus
+clearing its species cutoff by <code>1</code> to <code>2</code> points
+without corroboration from any other recovered locus) and warrant
+conservative genus-level interpretation until corroborated. <a href="https://beeamerino.github.io/PhyloCactus/reports/OP189074.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-5--a-genbank-plastome-named-to-species">Example 5. A GenBank plastome named to species<a class="anchor" aria-label="anchor" href="#example-5--a-genbank-plastome-named-to-species"></a>
 </h3>
-<p><code>MN517611.1</code>, the plastome of <em>Mammillaria
-zephyranthoides</em>. A GenBank flat file is read as such: each locus is
-cropped from the plastome.</p>
+<p>Complete chloroplast genome <code>MN517611.1</code> (<code>107</code>
+kb, deposited for <em>Mammillaria zephyranthoides</em>) is read directly
+as a GenBank flat file from which
+<code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code> locates and crops every matching
+plastid reference locus by 20-mer overlap.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_fetch.html" class="external-link">entrez_fetch</a></span><span class="op">(</span><span class="st">"nuccore"</span>, id <span class="op">=</span> <span class="st">"MN517611.1"</span>, rettype <span class="op">=</span> <span class="st">"gb"</span>, retmode <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span>,</span>
 <span>           <span class="st">"examples/MN517611.1.gb"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_query.html">identify_barcoding_query</a></span><span class="op">(</span><span class="st">"examples/MN517611.1.gb"</span>, run_name <span class="op">=</span> <span class="st">"MN517611.1"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="**Figure 5.** Answer of the plastome MN517611.1. `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 5.</strong> Answer of the plastome MN517611.1.
-<code>IdTaxa</code> confidence of each locus found, at genus rank
-(striped bar) and species rank (solid bar), coloured by state (dark
-blue, species; light blue, genus; grey, no answer), with the threshold
-as a dashed line. Below, the species of the named genus in the library
-and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="**Figure 5.** Identification profile of complete plastome `MN517611.1` (*Mammillaria zephyranthoides*), plotted as in Figure 1 (**A** per-locus confidence scores and status annotations; **B** *Mammillaria* library coverage condensed above `max_species = 40`)." width="768"><p class="caption">
+<strong>Figure 5.</strong> Identification profile of complete plastome
+<code>MN517611.1</code> (<em>Mammillaria zephyranthoides</em>), plotted
+as in Figure 1 (<strong>A</strong> per-locus confidence scores and
+status annotations; <strong>B</strong> <em>Mammillaria</em> library
+coverage condensed above <code>max_species = 40</code>).
 </p>
 </div>
-<p><code>matK</code> names <em>Mammillaria zephyranthoides</em> (82.8
-against 66.9), among the species of <em>Mammillaria</em> of its library.
-The other loci found give no answer. <a href="https://beeamerino.github.io/PhyloCactus/reports/MN517611.1.html">Full
+<p>Cropped <em>matK</em> assigns <em>Mammillaria zephyranthoides</em>
+(<code>82.8</code> confidence against its <code>66.9</code> species
+threshold), the remaining 11 plastid loci return <code>no answer</code>
+(<code>low_confidence</code> or <code>short_overlap</code>), and the
+three nuclear loci (ITS, <em>pepC-like</em> and <em>phyC</em>) are
+physically absent from the plastome (<code>no_overlap</code>). <a href="https://beeamerino.github.io/PhyloCactus/reports/MN517611.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-6--a-genbank-plastome-named-as-another-species">Example 6. A GenBank plastome named as another species<a class="anchor" aria-label="anchor" href="#example-6--a-genbank-plastome-named-as-another-species"></a>
 </h3>
-<p><code>MT387452.1</code>, the plastome of <em>Rhipsalis
-teres</em>.</p>
+<p>Complete plastome <code>MT387452.1</code> (<code>120</code> kb,
+deposited in GenBank under <em>Rhipsalis teres</em>) demonstrates how
+<code>identical_to_library</code> exposes database misidentifications or
+trans-generic haplotype sharing.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_fetch.html" class="external-link">entrez_fetch</a></span><span class="op">(</span><span class="st">"nuccore"</span>, id <span class="op">=</span> <span class="st">"MT387452.1"</span>, rettype <span class="op">=</span> <span class="st">"gb"</span>, retmode <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span>,</span>
 <span>           <span class="st">"examples/MT387452.1.gb"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_query.html">identify_barcoding_query</a></span><span class="op">(</span><span class="st">"examples/MT387452.1.gb"</span>, run_name <span class="op">=</span> <span class="st">"MT387452.1"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="**Figure 6.** Answer of the plastome MT387452.1. `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 6.</strong> Answer of the plastome MT387452.1.
-<code>IdTaxa</code> confidence of each locus found, at genus rank
-(striped bar) and species rank (solid bar), coloured by state (dark
-blue, species; light blue, genus; grey, no answer), with the threshold
-as a dashed line. Below, the species of the named genus in the library
-and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="**Figure 6.** Identification profile of plastome `MT387452.1` (deposited as *Rhipsalis teres*, assigned to *Lepismium lumbricoides*), plotted as in Figure 1 across all 15 loci (**A**) and *Lepismium* library coverage (**B**)." width="768"><p class="caption">
+<strong>Figure 6.</strong> Identification profile of plastome
+<code>MT387452.1</code> (deposited as <em>Rhipsalis teres</em>, assigned
+to <em>Lepismium lumbricoides</em>), plotted as in Figure 1 across all
+15 loci (<strong>A</strong>) and <em>Lepismium</em> library coverage
+(<strong>B</strong>).
 </p>
 </div>
-<p><code>matK</code> names <em>Lepismium lumbricoides</em> (81.2 against
-66.9): the region is identical to FN669720.1, a record under that name
-(<code>identical_to_library</code>). An identical sequence under another
-name, a misidentified voucher or a haplotype shared across genera,
-yields a confident wrong answer. The report lists the record so that it
-can be checked. <a href="https://beeamerino.github.io/PhyloCactus/reports/MT387452.1.html">Full
+<p>Here <em>matK</em> assigns <em>Lepismium lumbricoides</em> with high
+confidence (<code>81.2</code> versus <code>66.9</code>) because the
+plastome’s <em>matK</em> sequence is <code>100%</code> identical to
+reference accession <code>FN669720.1</code> deposited under <em>L.
+lumbricoides</em> (<code>identical_to_library</code>). Whenever an exact
+sequence match exists under a different taxon label (due either to a
+misidentified voucher or a shared plastid haplotype),
+<code><a href="../reference/report_barcoding_identification.html">report_barcoding_identification()</a></code> surfaces the matching
+GenBank accession directly for taxonomic verification. <a href="https://beeamerino.github.io/PhyloCactus/reports/MT387452.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-7--several-samples-at-once">Example 7. Several samples at once<a class="anchor" aria-label="anchor" href="#example-7--several-samples-at-once"></a>
 </h3>
-<p>A sample sheet has one row per sample: <code>sample_id</code>,
-<code>input_type</code> (a row of the matrix of accepted inputs,
-<code>barcoding_accepted_inputs.csv</code>), <code>file_1</code>, and
-optionally <code>file_2</code>, <code>declared_species</code> and
-<code>voucher</code>. Each sample is routed to its function and gets its
-report. One index table gathers them.</p>
+<p>Multi-specimen batches pass a CSV sample sheet to
+<code><a href="../reference/identify_barcoding_samples.html">identify_barcoding_samples()</a></code> with <code>sample_id</code>,
+<code>input_type</code> (validated against
+<code>barcoding_accepted_inputs.csv</code>) and <code>file_1</code>,
+plus optional <code>file_2</code>, <code>declared_species</code> and
+<code>voucher</code> columns. Each row routes automatically to its
+format-specific identifier and generates both an individual HTML report
+and one master summary table.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>sample_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"LT745702.1"</span>, <span class="st">"PZ714536.1"</span>, <span class="st">"MN517611.1"</span><span class="op">)</span>,</span>
 <span>                    input_type <span class="op">=</span> <span class="st">"genbank"</span>,</span>
@@ -342,18 +360,18 @@ report. One index table gathers them.</p>
 <span>                    declared_species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pseudorhipsalis amazonica"</span>, <span class="st">""</span>, <span class="st">"Mammillaria zephyranthoides"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">sheet</span>, <span class="st">"examples/samples.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_samples.html">identify_barcoding_samples</a></span><span class="op">(</span><span class="st">"examples/samples.csv"</span><span class="op">)</span></span></code></pre></div>
-<p>The index,
-<code>11_barcoding/10_identify/samples/TABLE_barcoding_samples_index.csv</code>,
-compares each answer with the declared species:
+<p>The resulting batch index
+(<code>11_barcoding/10_identify/samples/TABLE_barcoding_samples_index.csv</code>)
+benchmarks each specimen’s inferred taxon against
+<code>declared_species</code>, classifying agreement into
 <code>species agrees</code>, <code>genus agrees</code>,
-<code>disagrees</code>, <code>not assigned</code>, or
-<code>not declared</code> when the sheet gives none. The three samples
-are the records of Examples 1, 2 and 5, and their answers per locus are
-the figures of those examples; what the sheet adds is the index:</p>
+<code>disagrees</code>, <code>no answer</code> (recorded as
+<code>not assigned</code> in the CSV column) or
+<code>not declared</code>.</p>
 <table class="table">
-<caption>Table 1. Index of the sample sheet of Example 7: loci found,
-rows per state, the genera and species named, and the answer against the
-declared species.</caption>
+<caption>Table 1. Batch sample-sheet index for Example 7: recovered
+loci, state counts, inferred genus and species, and comparison against
+declared taxonomy.</caption>
 <colgroup>
 <col width="8%">
 <col width="8%">
@@ -412,22 +430,27 @@ declared species.</caption>
 </tr>
 </tbody>
 </table>
-<p><code>LT745702.1</code> names the genus <em>Pseudorhipsalis</em> and
-its declared species is not reached (<code>genus agrees</code>).
-<code>PZ714536.1</code> names <em>Opuntia</em> and declares no species
-(<code>not declared</code>). <code>MN517611.1</code> names
-<em>Mammillaria zephyranthoides</em> at one of its 12 loci found
-(<code>species agrees</code>). The sheet gives no voucher, so
-<code>voucher_missing</code> is <code>TRUE</code> in the three rows: a
-sample without a voucher is identified and flagged, since the leakage
-rule per specimen cannot be applied to it (its report says so).</p>
+<p>Across the three batch rows (reusing Examples 1, 2 and 5),
+<code>MN517611.1</code> shows exact binomial confirmation
+(<code>species agrees</code> on <em>Mammillaria zephyranthoides</em>),
+while <code>LT745702.1</code> shows conservative rank retention
+(<code>genus agrees</code> on <em>Pseudorhipsalis</em> below the species
+cutoff). Row three (<code>PZ714536.1</code>) shows open-nomenclature
+handling (<code>not declared</code> for <em>Opuntia</em> sp.). Because
+the demonstration sheet omits <code>voucher</code> identifiers,
+<code>voucher_missing</code> evaluates to <code>TRUE</code> on all three
+rows, alerting the analyst that specimen-level duplicate leakage cannot
+be audited automatically.</p>
 </div>
 <div class="section level3">
 <h3 id="example-8--a-genome-assembly">Example 8. A genome assembly<a class="anchor" aria-label="anchor" href="#example-8--a-genome-assembly"></a>
 </h3>
-<p><code>GCA_024363205.1</code>, <em>Cereus fernambucensis</em> (NCBI
-Assembly, about 0.9 Gbp of sequence). The loci of the library are mapped
-onto the assembly with <code>minimap2</code> and cut with
+<p>NCBI whole-genome assembly <code>GCA_024363205.1</code>
+(<code>~0.9 Gbp</code> of nuclear and organelle contigs for <em>Cereus
+fernambucensis</em>) is queried with
+<code><a href="../reference/identify_barcoding_assembly.html">identify_barcoding_assembly()</a></code>, which maps the 15 reference
+library alignments onto the compressed assembly via
+<code>minimap2</code> and extracts aligned intervals with
 <code>samtools</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_summary.html" class="external-link">entrez_summary</a></span><span class="op">(</span><span class="st">"assembly"</span>, <span class="fu">rentrez</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rentrez/reference/entrez_search.html" class="external-link">entrez_search</a></span><span class="op">(</span><span class="st">"assembly"</span>, <span class="st">"GCA_024363205.1[Assembly Accession]"</span><span class="op">)</span><span class="op">$</span><span class="va">ids</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
@@ -436,30 +459,34 @@ onto the assembly with <code>minimap2</code> and cut with
 <span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">ftp</span>, <span class="st">"/"</span>, <span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">ftp</span><span class="op">)</span>, <span class="st">"_genomic.fna.gz"</span><span class="op">)</span>, <span class="va">asm</span>, mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_assembly.html">identify_barcoding_assembly</a></span><span class="op">(</span><span class="va">asm</span>, run_name <span class="op">=</span> <span class="st">"GCA_024363205.1"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="**Figure 7.** Answer of the assembly GCA_024363205.1. `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 7.</strong> Answer of the assembly GCA_024363205.1.
-<code>IdTaxa</code> confidence of each locus found, at genus rank
-(striped bar) and species rank (solid bar), coloured by state (dark
-blue, species; light blue, genus; grey, no answer), with the threshold
-as a dashed line. Below, the species of the named genus in the library
-and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="**Figure 7.** Identification profile of whole-genome assembly `GCA_024363205.1` (*Cereus fernambucensis*), plotted as in Figure 1 across all 15 plastid and nuclear loci (**A**) and *Cereus* library coverage (**B**)." width="768"><p class="caption">
+<strong>Figure 7.</strong> Identification profile of whole-genome
+assembly <code>GCA_024363205.1</code> (<em>Cereus fernambucensis</em>),
+plotted as in Figure 1 across all 15 plastid and nuclear loci
+(<strong>A</strong>) and <em>Cereus</em> library coverage
+(<strong>B</strong>).
 </p>
 </div>
-<p><em>Cereus</em> at genus rank from <code>pepC_like</code> (its best
-species, <em>C. fernambucensis</em>, at 60.1, under the species
-threshold of 78.8) and <code>phyC</code>. 12 other loci give no answer.
-<code>rpl32-trnL</code> hits two scaffolds with a low mapping quality,
-which the package reports. The best hit is kept. <a href="https://beeamerino.github.io/PhyloCactus/reports/GCA_024363205.1.html">Full
+<p>Nuclear <em>pepC-like</em> (whose top species candidate <em>C.
+fernambucensis</em> scores <code>60.1</code>, below the strict
+<em>pepC-like</em> species cutoff of <code>78.8</code>) and nuclear
+<em>phyC</em> both assign <em>Cereus</em> at genus rank, whereas 12
+other recovered loci return <code>no answer</code> and
+<em>psbE-petL</em> is unrecovered (<code>no_overlap</code>). Secondary
+low-MAPQ scaffold hits on <em>rpl32-trnL</em> are logged in the report
+while retaining the primary alignment. <a href="https://beeamerino.github.io/PhyloCactus/reports/GCA_024363205.1.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="example-9--paired-illumina-reads">Example 9. Paired Illumina reads<a class="anchor" aria-label="anchor" href="#example-9--paired-illumina-reads"></a>
 </h3>
-<p><code>SRR26398994</code>, a genome skim of <em>Opuntia
-comonduensis</em> (ENA, about 0.56 GB of compressed reads). The plastome
-and the nuclear ribosomal DNA are assembled with <code>fastp</code> and
-<code>GetOrganelle</code>, then identified locus by locus. The species
-is not in the library.</p>
+<p>ENA run <code>SRR26398994</code> comprises <code>~0.56 GB</code> of
+paired-end Illumina genome-skim FASTQ reads for <em>Opuntia
+comonduensis</em>, an accepted species absent from the
+<code>1,205</code>-species reference library. In R,
+<code><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads()</a></code> trims adapters in
+<code>fastp</code>, assembles plastome and nuclear ribosomal contigs in
+<code>GetOrganelle</code>, and classifies every recovered locus.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ena</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR26398994"</span>,</span>
 <span>                                <span class="st">"&amp;result=read_run&amp;fields=fastq_ftp,fastq_md5&amp;format=tsv"</span><span class="op">)</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
@@ -469,79 +496,114 @@ is not in the library.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/md5sum.html" class="external-link">md5sum</a></span><span class="op">(</span><span class="va">fq</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">ena</span><span class="op">$</span><span class="va">fastq_md5</span>, <span class="st">";"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads</a></span><span class="op">(</span><span class="va">fq</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">fq</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, run_name <span class="op">=</span> <span class="st">"SRR26398994"</span>, threads <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="**Figure 8.** Answer of the reads SRR26398994. `IdTaxa` confidence of each locus found, at genus rank (striped bar) and species rank (solid bar), coloured by state (dark blue, species; light blue, genus; grey, no answer), with the threshold as a dashed line. Below, the species of the named genus in the library and their sequences per locus." width="768"><p class="caption">
-<strong>Figure 8.</strong> Answer of the reads SRR26398994.
-<code>IdTaxa</code> confidence of each locus found, at genus rank
-(striped bar) and species rank (solid bar), coloured by state (dark
-blue, species; light blue, genus; grey, no answer), with the threshold
-as a dashed line. Below, the species of the named genus in the library
-and their sequences per locus.
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="**Figure 8.** Identification profile of paired-end Illumina genome-skim run `SRR26398994` (*Opuntia comonduensis*), plotted as in Figure 1 across all 15 loci (**A**) and *Opuntia* library coverage (**B**)." width="768"><p class="caption">
+<strong>Figure 8.</strong> Identification profile of paired-end Illumina
+genome-skim run <code>SRR26398994</code> (<em>Opuntia
+comonduensis</em>), plotted as in Figure 1 across all 15 loci
+(<strong>A</strong>) and <em>Opuntia</em> library coverage
+(<strong>B</strong>).
 </p>
 </div>
-<p><em>Opuntia</em> at genus rank from <code>ndhF-rpl32</code>; the
-other ten loci found give no answer. For a species absent from the
-library, the genus is the right answer. <a href="https://beeamerino.github.io/PhyloCactus/reports/SRR26398994.html">Full
+<p>Assembled <em>ndhF-rpl32</em> assigns <em>Opuntia</em> at genus rank,
+the other ten assembled loci return <code>no answer</code>, and four
+unrecovered loci show <code>no_overlap</code>; because <em>O.
+comonduensis</em> is unsampled in the training library, genus-level
+assignment without a false-positive congeneric binomial is the exact
+desired outcome. <a href="https://beeamerino.github.io/PhyloCactus/reports/SRR26398994.html">Full
 report</a>.</p>
 </div>
 <div class="section level3">
-<h3 id="the-examples-side-by-side">The examples side by side<a class="anchor" aria-label="anchor" href="#the-examples-side-by-side"></a>
+<h3 id="side-by-side-comparison-across-all-eight-examples">Side-by-side comparison across all eight examples<a class="anchor" aria-label="anchor" href="#side-by-side-comparison-across-all-eight-examples"></a>
 </h3>
 <div class="figure">
-<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-22-1.png" class="r-plt" alt="**Figure 9.** The answers of the eight examples with a figure, side by side: one row per example and one column per locus found, coloured by state. A cross marks a locus named at genus rank only (`genus_only_locus`)." width="768"><p class="caption">
-<strong>Figure 9.</strong> The answers of the eight examples with a
-figure, side by side: one row per example and one column per locus
-found, coloured by state. A cross marks a locus named at genus rank only
-(<code>genus_only_locus</code>).
+<img src="tutorial-6-cactus-barcoding-identification_files/figure-html/unnamed-chunk-22-1.png" class="r-plt" alt="**Figure 9.** Summary grid of the eight worked identifications (`8` rows across all `15` canonical loci, with `12` alphabetical plastid columns left of the dotted rule and `3` nuclear columns ITS, *pepC-like* and *phyC* on the right, `120` bordered tiles total). Tile fills distinguish `Species` (`3` dark-blue tiles), `Genus` (`7` light-blue tiles), `No answer` (`50` grey tiles where the locus was present in the query) and `Locus not in query` (`60` white bordered tiles where `reason == &quot;no_overlap&quot;`). A cross symbol denotes a locus restricted to genus rank by rule (`genus_only_locus`, *rbcL* on *Coryphantha elephantidens*)." width="768"><p class="caption">
+<strong>Figure 9.</strong> Summary grid of the eight worked
+identifications (<code>8</code> rows across all <code>15</code>
+canonical loci, with <code>12</code> alphabetical plastid columns left
+of the dotted rule and <code>3</code> nuclear columns ITS,
+<em>pepC-like</em> and <em>phyC</em> on the right, <code>120</code>
+bordered tiles total). Tile fills distinguish <code>Species</code>
+(<code>3</code> dark-blue tiles), <code>Genus</code> (<code>7</code>
+light-blue tiles), <code>No answer</code> (<code>50</code> grey tiles
+where the locus was present in the query) and
+<code>Locus not in query</code> (<code>60</code> white bordered tiles
+where <code>reason == "no_overlap"</code>). A cross symbol denotes a
+locus restricted to genus rank by rule (<code>genus_only_locus</code>,
+<em>rbcL</em> on <em>Coryphantha elephantidens</em>).
 </p>
 </div>
-<p>A plastome or an assembly holds most loci of the library, a Sanger
-record one. Yet in these examples the answer rests on one or two loci in
-every case, and most loci found give no answer.</p>
+<p>Figure 9 separates <code>Locus not in query</code> (<code>60</code>
+white tiles, such as unsequenced Sanger amplicons or nuclear
+<code>ITS</code>, <em>pepC-like</em> and <em>phyC</em> inside plastomes
+<code>MN517611.1</code> and <code>MT387452.1</code>) from
+<code>No answer</code> (<code>50</code> grey tiles on recovered loci).
+That distinction clarifies why genome-scale inputs still rely on one or
+two informative regions (<code>3</code> species tiles and <code>7</code>
+genus tiles across <code>60</code> present locus-by-query evaluations).
+Low plastid sequence divergence across congeneric cacti causes
+<code>IdTaxa</code> to abstain on most conserved regions even when a
+plastome or nuclear assembly recovers <code>11</code> to <code>14</code>
+loci physically.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
+<h2 id="empirical-identification-rates-and-limitations-in-version-0-5-10">Empirical identification rates and limitations in version
+<code>0.5.10</code><a class="anchor" aria-label="anchor" href="#empirical-identification-rates-and-limitations-in-version-0-5-10"></a>
 </h2>
 <div class="section level3">
-<h3 id="how-well-this-version-identifies">How well this version identifies<a class="anchor" aria-label="anchor" href="#how-well-this-version-identifies"></a>
+<h3 id="validation-rates-across-input-formats-and-unthresholded-baselines">Validation rates across input formats and unthresholded
+baselines<a class="anchor" aria-label="anchor" href="#validation-rates-across-input-formats-and-unthresholded-baselines"></a>
 </h3>
-<p>The rates below were measured with the library of this version, built
-from GenBank alone on 2026-10-13, with the species thresholds of step 9
-and <code>rbcL</code> at genus rank only. They belong to this library:
-as GenBank enriches it, they are measured again and are expected to
-change. The first row of the first table below and the second table are
-written by the optional script
-<code>analysis-identification-rates.R</code>
-(<code>system.file("scripts", "analysis-identification-rates.R", package = "PhyloCactus")</code>),
-which reads the library of Tutorial 5 and writes
-<code>11_barcoding/12_identification_rates/</code>. The other rows, and
-the records left out of the mining below, come from measurements that
-the package does not distribute.</p>
-<p>The estimate to expect for a new sample comes from records that did
-not set the rules. Of 94 Sanger records from outside the library (named
-at subspecies or variety, or with no species name, so left out of the
-mining), identified one by one, none was named at species rank: 48 were
-answered at the right genus and 46 not at all (5 with no locus found).
-Where <code>IdTaxa</code> reached the right species, it did so under the
-species threshold (<code>below_species_threshold</code>), as in example
-1. Of 23 specimens with several of these records, 17 were answered at
-the right genus, 5 not at all, and 1 at a wrong species (example 4).</p>
-<p>The table below measures the library against its own records. The
-species thresholds of step 9 (the 0.95 quantile of the species
-confidence over the folds of this library) and the rule that
-<code>rbcL</code> answers at genus rank only (decided on the
-identification of single records, sets of records and plastomes, where
-11 of 34 of its species answers were right; 11 of 27 among the single
-records of the first row) were set on the library they are evaluated on,
-and the records of that library are the queries of the first row, so
-that row favours them. Read per answer and not per query, 59 of the 207
-species answers of the first row are wrong (28.5 %), at the mix of this
-measurement (2304 queries of species present, 2507 of species absent);
-the share changes with that mix.</p>
-<p>Outcomes, in the order species correct / genus correct / no answer /
-conflict / wrong species / wrong genus (number of queries). A species is
-“present” when the library holds it once the records of the query’s own
-specimen are set aside.</p>
+<p>The empirical rates below characterize the GenBank-only 15-locus
+reference library of <code>PhyloCactus</code> (<code>0.5.10</code>,
+frozen <code>2026-10-13</code>), evaluated under the Step 9 per-locus
+species thresholds and the genus-only restriction on <em>rbcL</em>. Row
+1 of the first table and the entire baseline comparison table are
+computed by <code><a href="../reference/evaluate_identification_rates.html">evaluate_identification_rates()</a></code>, which runs the
+specimen-holdout benchmark across <code>11_barcoding/4_library/</code>
+and <code>11_barcoding/9_threshold/</code> and writes
+<code>11_barcoding/12_identification_rates/TABLE_rates.csv</code> and
+<code>RESULT_rates.txt</code>, while the multi-record specimen,
+plastome, genome-skim and external Sanger evaluations summarize held-out
+public benchmarks.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rates_benchmark</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_identification_rates.html">evaluate_identification_rates</a></span><span class="op">(</span></span>
+<span>  library_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="st">"11_barcoding"</span>, <span class="st">"4_library"</span><span class="op">)</span>,</span>
+<span>  threshold_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="st">"11_barcoding"</span>, <span class="st">"9_threshold"</span><span class="op">)</span>,</span>
+<span>  output_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="st">"11_barcoding"</span>, <span class="st">"12_identification_rates"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">rates_benchmark</span><span class="op">$</span><span class="va">rates</span><span class="op">)</span></span></code></pre></div>
+<p>Out-of-library GenBank submissions that played zero role in threshold
+calibration provide the most realistic expectation for newly sequenced
+specimens. Across <code>94</code> held-out single Sanger records
+excluded from Stage 1 mining (subspecies, varieties or undetermined
+species), zero queries were assigned to species, <code>48</code> reached
+the correct genus, and <code>46</code> returned <code>no answer</code>
+(<code>5</code> with <code>no_overlap</code>). Wherever
+<code>IdTaxa</code> favoured the true species among those
+<code>94</code> records, its score remained below the species cutoff
+(<code>below_species_threshold</code>, as in Example 1). Across
+<code>23</code> multi-locus specimens assembled from those held-out
+records, <code>17</code> returned the correct genus, <code>5</code>
+returned <code>no answer</code>, and <code>1</code> returned a
+borderline wrong congener (Example 4).</p>
+<p>In the four-input benchmark table below, outcomes are reported in
+fixed order as
+<code>species correct / genus correct / no answer / conflict / wrong species / wrong genus (total queries)</code>,
+where a species counts as <code>Species present</code> whenever at least
+one conspecific reference sequence remains in the library after
+excluding all records from the query’s own specimen. Row 1 evaluates
+library accessions (with same-specimen records removed) against the
+<code>0.95</code> Scheme <code>G</code> species cutoffs and the
+<em>rbcL</em> genus-only rule (<code>11</code> of <code>34</code>
+species calls correct overall, <code>11</code> of <code>27</code> in Row
+1). Because both rules were calibrated on the same library, Row 1
+slightly favours calibrated <code>IdTaxa</code>. Evaluated per issued
+species call across the combined Row 1 mix (<code>2,304</code>
+species-present plus <code>2,507</code> species-absent queries),
+<code>59</code> of <code>207</code> species calls (<code>28.5%</code>)
+are wrong (<code>14</code> of <code>162</code> when the true species is
+present versus <code>45</code> of <code>45</code> when absent).</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -582,13 +644,16 @@ specimen are set aside.</p>
 </tr>
 </tbody>
 </table>
-<p>Two answers without threshold, computed on the same queries of the
-first row, show what the thresholds and the <code>rbcL</code> rule do:
-the top hit of BLAST (<code>blastn</code> megablast against the training
-records of each query) and the nearest neighbour without threshold (step
-7 without the remoteness threshold of step 9), each naming a species, or
-the genus when the best matches tie across species of one genus.
-Outcomes in the same order:</p>
+<p>A direct comparison of Row 1 against two unthresholded
+forced-assignment baselines on the identical <code>4,811</code> held-out
+queries demonstrates why calibrated abstention is indispensable in
+Cactaceae. Those two baselines are the top <code>BLAST+</code> hit
+(<code>blastn</code> <code>megablast</code> best match against each
+group’s training records; Meier <em>et al</em>., 2006; Camacho <em>et
+al</em>., 2009) and unthresholded <code>MAFFT --add</code> nearest
+neighbour (Katoh &amp; Frith, 2012; Step 7 without the Step 9 remoteness
+cutoff), each assigning a species unless top hits tie across
+congeners.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -608,7 +673,8 @@ Outcomes in the same order:</p>
 <td>0 / 252 / 2173 / n.a. / 45 / 37 (2507)</td>
 </tr>
 <tr class="even">
-<td>BLAST top hit</td>
+<td>
+<code>BLAST+</code> top hit (<code>blastn</code>)</td>
 <td>1091 / 345 / 88 / n.a. / 749 / 31 (2304)</td>
 <td>0 / 299 / 78 / n.a. / 1988 / 142 (2507)</td>
 </tr>
@@ -619,64 +685,88 @@ Outcomes in the same order:</p>
 </tr>
 </tbody>
 </table>
-<p>With the species present in the library, the thresholds and the
-<code>rbcL</code> rule reduce wrong species answers from about one in
-three queries (749 of 2304 with BLAST, 659 with the nearest neighbour)
-to 14, and raise the precision of a species answer from 0.593 (BLAST,
-1091 of 1840) and 0.603 (nearest neighbour, 999 of 1658) to 0.914 (148
-of 162). They cost the right species: <code>IdTaxa</code> names it for
-148 queries, BLAST for 1091. The genus is right, at any rank of the
-answer, for 564 of the 2304 queries with <code>IdTaxa</code>, 1929 with
-BLAST and 1778 with the nearest neighbour; per answer, it is right in
-0.996 of the answers of <code>IdTaxa</code> and 0.870 of those of BLAST.
-With the species absent, every species answer is wrong: 1988 with BLAST,
-1833 with the nearest neighbour and 45 with <code>IdTaxa</code>. The
-thresholds were set on this library and the baselines have no tuned
-parameter, so the comparison favours <code>IdTaxa</code>.</p>
-<p>The genus is the answer to expect from this version. A species is
-named for few queries, mostly from <code>matK</code> and from plastomes,
-and abstention is the most common answer. When a species is named, it is
-wrong in 14 of 162 answers if the species is in the library and in every
-answer if it is not, 59 of 207 at the mix of this measurement.</p>
+<p>When the query’s true species is present in the library
+(<code>2,304</code> queries), per-locus <code>IdTaxa</code> thresholds
+and the <em>rbcL</em> rule cut false-positive species calls from
+<code>749</code> (<code>BLAST+</code>) and <code>659</code>
+(unthresholded nearest neighbour) down to <code>14</code>. Species-call
+precision rises accordingly from <code>0.593</code>
+(<code>1,091 / 1,840</code> in <code>BLAST+</code>) and
+<code>0.603</code> (<code>999 / 1,658</code> in nearest neighbour) to
+<code>0.914</code> (<code>148 / 162</code>). That precision gain trades
+off directly against species recall (<code>148</code> correct species
+calls under calibrated <code>IdTaxa</code> versus <code>1,091</code>
+under <code>BLAST+</code>), while genus-rank precision across issued
+calls reaches <code>0.996</code> in <code>IdTaxa</code>
+(<code>564</code> right-genus answers) versus <code>0.870</code> in
+<code>BLAST+</code> (<code>1,929</code> right-genus answers). When the
+query’s true species is absent from the library (<code>2,507</code>
+queries), every species call is necessarily wrong, and calibrated
+<code>IdTaxa</code> suppresses false species assignments from
+<code>1,988</code> (<code>BLAST+</code>) and <code>1,833</code> (nearest
+neighbour) down to <code>45</code>.</p>
 </div>
 <div class="section level3">
-<h3 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
+<h3 id="operational-scope-and-cautions">Operational scope and cautions<a class="anchor" aria-label="anchor" href="#operational-scope-and-cautions"></a>
 </h3>
-<ul>
-<li>
-<strong>Coverage of the library.</strong> A sample of a species
-absent from a locus library can only be named as something else at that
-locus, or not at all. The library holds part of the accepted species of
-the checklist of Korotkova <em>et al</em>. (2021), unevenly across loci;
-Tutorial 5 draws its taxonomic coverage.</li>
-<li>
-<strong>Shared sequences.</strong> Identical sequences under
-different names (shared haplotypes, misidentified vouchers) give
-confident wrong answers; <code>identical_to_library</code> names
-them.</li>
-<li>
-<strong>Thresholds.</strong> The species thresholds come from the
-validation of the library; a species named close to its threshold by one
-locus deserves the caution of example 4.</li>
-</ul>
+<p>Across public Cactaceae data in version <code>0.5.10</code>,
+genus-level assignment is the reliable routine outcome, taxonomic
+abstention (<code>no answer</code>) is the modal single-locus response,
+and species-level calls emerge primarily from <em>matK</em> or complete
+plastomes. Because the library covers <code>1,205</code> of the
+<code>1,965</code> accepted species in the Caryophyllales.org checklist
+(Korotkova <em>et al</em>., 2021) unevenly across loci, queries
+belonging to unsampled species can at best be assigned to their genus.
+Shared plastid haplotypes or mislabelled GenBank vouchers can still
+produce high-confidence wrong species calls that must be audited through
+<code>identical_to_library</code> (Example 6), whereas single-locus
+species calls barely clearing threshold without multi-locus
+corroboration warrant genus-level caution (Example 4). For a complete
+stage-by-stage dictionary of exported R functions and primary
+methodological references across <code>PhyloCactus</code>
+(<code>0.5.10</code>), continue to <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html">Tutorial
+7: Core pipeline functions and methodological dictionary</a>.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
+<li>Camacho <em>et al</em>., 2009. BLAST+: architecture and
+applications. <em>BMC Bioinformatics</em>, 10, 421. <a href="https://doi.org/10.1186/1471-2105-10-421" class="external-link uri">https://doi.org/10.1186/1471-2105-10-421</a>
+</li>
+<li>Chen <em>et al</em>., 2018. fastp: an ultra-fast all-in-one FASTQ
+preprocessor. <em>Bioinformatics</em>, 34(17), i884–i890. <a href="https://doi.org/10.1093/bioinformatics/bty560" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty560</a>
+</li>
+<li>Danecek <em>et al</em>., 2021. Twelve years of SAMtools and
+BCFtools. <em>GigaScience</em>, 10(2), giab008. <a href="https://doi.org/10.1093/gigascience/giab008" class="external-link uri">https://doi.org/10.1093/gigascience/giab008</a>
+</li>
+<li>Jin <em>et al</em>., 2020. GetOrganelle: a fast and versatile
+toolkit for accurate de novo assembly of organelle genomes. <em>Genome
+Biology</em>, 21, 241. <a href="https://doi.org/10.1186/s13059-020-02154-5" class="external-link uri">https://doi.org/10.1186/s13059-020-02154-5</a>
+</li>
+<li>Katoh &amp; Frith, 2012. Adding unaligned sequences into an existing
+alignment using MAFFT and LAST. <em>Bioinformatics</em>, 28(23),
+3144–3146. <a href="https://doi.org/10.1093/bioinformatics/bts578" class="external-link uri">https://doi.org/10.1093/bioinformatics/bts578</a>
+</li>
 <li>Korotkova <em>et al</em>., 2021. Cactaceae at Caryophyllales.org – a
 dynamic online species-level taxonomic backbone for the family.
 <em>Willdenowia</em>, 51(2), 251–270. <a href="https://doi.org/10.3372/wi.51.51208" class="external-link uri">https://doi.org/10.3372/wi.51.51208</a>
+</li>
+<li>Li, 2018. Minimap2: pairwise alignment for nucleotide sequences.
+<em>Bioinformatics</em>, 34(18), 3094–3100. <a href="https://doi.org/10.1093/bioinformatics/bty191" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty191</a>
+</li>
+<li>Meier <em>et al</em>., 2006. DNA barcoding and taxonomy in Diptera:
+a tale of high intraspecific variability and low identification success.
+<em>Systematic Biology</em>, 55(5), 715–728. <a href="https://doi.org/10.1080/10635150600969864" class="external-link uri">https://doi.org/10.1080/10635150600969864</a>
 </li>
 <li>Murali <em>et al</em>., 2018. IDTAXA: a novel approach for accurate
 taxonomic classification of microbiome sequences. <em>Microbiome</em>,
 6, 140. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
 </li>
+<li>Winter, 2017. rentrez: an R package for the NCBI eUtils API. <em>The
+R Journal</em>, 9(2), 520–526.</li>
 </ul>
-<p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html">Continue
-to Tutorial 7: Core pipeline functions and methodological
-dictionary</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

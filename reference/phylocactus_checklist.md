@@ -1,14 +1,13 @@
 # Path to the checklist of Cactaceae (Korotkova et al. 2021)
 
-Returns the path of the local copy of the checklist of
-Caryophyllales.org (Korotkova *et al*. 2021) that the modules read to
-reconcile species names. The checklist is not distributed with the
-package: its use for this work is permitted, its redistribution is not.
-A user requests it from the team of Caryophyllales.org
-(<https://caryophyllales.org>), who send it as an Excel workbook with
-one sheet per family (`Cactaceae`, `Anacampserotaceae`) and their
-`Facts_` sheets, and names it in `~/.Renviron` (opened with
-`usethis::edit_r_environ()`):
+Returns the path of the local copy of the taxonomic checklist of
+Caryophyllales.org that the modules read to reconcile species names. The
+checklist is not distributed with the package: its use for this work is
+permitted, its redistribution is not. A user requests it from the team
+of Caryophyllales.org (<https://caryophyllales.org>), who send it as an
+Excel workbook with one sheet per family (`Cactaceae`,
+`Anacampserotaceae`) and their `Facts_` sheets, and names it in
+`~/.Renviron` (opened with `usethis::edit_r_environ()`):
 
 ## Usage
 

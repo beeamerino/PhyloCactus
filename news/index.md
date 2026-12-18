@@ -1,5 +1,86 @@
 # Changelog
 
+## PhyloCactus 0.5.10
+
+- [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md)
+  and
+  [`preprocess_partitions()`](https://beeamerino.github.io/PhyloCactus/reference/preprocess_partitions.md)
+  record input `MD5` checksums and governing parameters (`on_missing`
+  and `checklist_md5` in `<marker>_clean_names_provenance.json`;
+  `phy_matrix` hash, `part_file` hash and `model_handling` in
+  `<prefix>_partitions_validated.json`) and invalidate cached outputs
+  automatically whenever any upstream input or governing parameter
+  changes \[AS2-03\].
+- Module 13
+  ([`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
+  and
+  [`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md))
+  updates the published Thompson comparative phylogeny to
+  `CactEcoDB_phylogeny_V2.tre` (Thompson *et al*., 2026, *Scientific
+  Data*, <doi:10.1038/s41597-026-06936-7>; Figshare deposit
+  <doi:10.6084/m9.figshare.30940019.v2>, `CC BY 4.0`,
+  `md5 = 3862cc0b2b58fc6d1651969db4707bb1`, 1,052 Cactaceae terminals,
+  877 accepted in the taxonomic checklist and 175 outside it; set `A2` =
+  524 shared species across 96 genera among the four GenBank-mined
+  species-level trees).
+  [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
+  also writes `n_species` (full-tree Cactaceae terminal count),
+  `var_axis1_pct` and `var_axis2_pct` (positive-eigenvalue classical MDS
+  variance percentages: Robinson-Foulds `46.3%`/`31.0%` in `A1`,
+  `41.0%`/`34.9%` in `A2`, `32.4%`/`27.6%` in `A3` and `60.7%`/`11.6%`
+  in `A4`) to `SUPP_tree_space_coordinates.csv`, and
+  `phylocactus_table_tree_distances.csv`,
+  `phylocactus_table_tree_space.csv` and `PROVENANCE.csv` in
+  `inst/extdata/` are updated accordingly without changing any
+  alignment, focal tree, chronogram or identification library.
+- Package and vignette figures use a unified visual specification:
+  `phylocactus_colours("trees")` provides the six-tree semantic palette
+  in chronological order after `FocalTree`;
+  [`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md)
+  draws chronological legend entries with dynamic `(n)` terminal counts,
+  white anti-overlap halos, dotted `(0, 0)` crosshairs,
+  [`coord_fixed()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)
+  bounds, MDS variance percentages on axis titles and panel headers
+  naming each comparison set’s size;
+  [`integrate_publication_tree()`](https://beeamerino.github.io/PhyloCactus/reference/integrate_publication_tree.md)
+  draws the four-category `Node support and constraint` legend,
+  non-overlapping right-hand clade bars with `(n)` terminal counts and
+  italicized genus names, and an uncoloured geological epoch strip with
+  an `Age (Ma)` axis every `5 Ma`;
+  [`plot_barcoding_identification()`](https://beeamerino.github.io/PhyloCactus/reference/plot_barcoding_identification.md)
+  and `.bc_report_answer_plot()` plot per-locus `species_threshold`
+  ticks (omitted on genus-only *rbcL* with an italic *genus rank only*
+  annotation) and explicit italic status annotations (*short overlap*,
+  *no overlap*, *low confidence*);
+  [`plot_barcoding_identification_summary()`](https://beeamerino.github.io/PhyloCactus/reference/plot_barcoding_identification_summary.md)
+  displays the complete 15-locus grid and separates `Locus not in query`
+  (`#FFFFFF` bordered tiles) from `No answer` (`#a8a79f`); and all
+  Module 14 figures (`R/barcoding_gap.R`, `R/barcoding_threshold.R`,
+  `R/barcoding_metrics.R`, Tutorial 5 `Figure_TB1` to `Figure_TB7` and
+  `Figure_TB9`, workflow schemas `Fig1_PhyloCactus_Workflow` and
+  `Figure_TB8_barcoding_workflow`, and the eight standalone `0.5.10`
+  HTML identification reports) use the canonical 15-locus order (12
+  plastid loci alphabetical followed by 3 nuclear loci alphabetical,
+  with italic gene names including `*pepC-like*` and roman `ITS`).
+- Two exported functions integrate into the package and companion
+  tutorials the evaluations previously shipped as standalone scripts in
+  `inst/scripts/` (now removed so `inst/scripts/` holds only
+  `tutorial-1-*.R` through `tutorial-6-*.R`):
+  [`evaluate_calibration_schemes()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_calibration_schemes.md)
+  (Module 10, Tutorial 2) dates or summarizes the maximum-likelihood
+  tree and temporal bootstrap replicates across the three secondary
+  `ACP_root` calibration schemes in `calibrations_bounds.csv` and writes
+  `8_Dating/TABLE_ages_calibration_schemes.csv` (replacing
+  `analysis-calibration-schemes.R`), and
+  [`evaluate_identification_rates()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_identification_rates.md)
+  (Module 14, Tutorial 6) benchmarks specimen-holdout `IdTaxa`
+  identification against top-hit `BLAST+` `megablast` and unthresholded
+  `MAFFT --add` nearest-neighbour baselines and writes
+  `11_barcoding/12_identification_rates/TABLE_rates.csv` and
+  `RESULT_rates.txt` (replacing `analysis-identification-rates.R`).
+- Documentation, glossary entries and methodological descriptions are
+  refined across `README.md`, `roxygen2` help pages and vignettes.
+
 ## PhyloCactus 0.5.9
 
 - [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md),
@@ -12,6 +93,14 @@
   `1_assembly/TABLE_barcoding_checklist_provenance.json`) recording
   `checklist_file`, `checklist_export_date`, `checklist_md5`,
   `n_checklist_names`, `package_version` and `run_timestamp`.
+  [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md)
+  also records `input_fasta_md5` and `on_missing` in
+  `<marker>_clean_names_provenance.json`, and both
+  [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md)
+  and
+  [`preprocess_partitions()`](https://beeamerino.github.io/PhyloCactus/reference/preprocess_partitions.md)
+  verify input hashes and governing parameters before reusing cached
+  outputs.
 - [`clean_taxonomic_names()`](https://beeamerino.github.io/PhyloCactus/reference/clean_taxonomic_names.md)
   and
   [`assemble_barcoding_dataset()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_barcoding_dataset.md)
@@ -595,8 +684,12 @@ were not run again.
   [`summarise_iucn_registry()`](https://beeamerino.github.io/PhyloCactus/reference/summarise_iucn_registry.md)
   now leaves them out, and the registry keeps the names and the result
   of the match to the checklist.
-- These files remain in the earlier tags of the repository and in their
-  archives; the history is not rewritten.
+- These files remained in earlier tags at the time of `0.5.3` (note
+  added `2026-12-12`: `CactaceaeFullList_2026_07_01_Beatriz_Merino.xlsx`
+  was purged from public Git history and tags to comply with
+  Caryophyllales.org redistribution terms, whereas the four
+  `reference_*.tree` files remain only in tags `v0.5.2` and earlier:
+  `v0.4.5`, `v0.5.0` and `v0.5.2`).
 
 ### Provenance of the reference run
 

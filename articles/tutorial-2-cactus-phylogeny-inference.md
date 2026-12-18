@@ -2,100 +2,95 @@
 
 ## Abstract
 
-Taxon sampling and sequence availability are irregular across a
-supermatrix assembled from public sequences. The maximum-likelihood
-search is therefore run under a topological constraint built from
-`cactus_constraints.csv`, which assigns the sampled species to 21
-groups. The constraint takes the relationships among the major lineages
-of **Cactaceae** from published trees and summaries, some of which
-published analyses contest (Module 8 lists them), and leaves the
-relationships within the groups to be estimated from the data.
+Public sequence supermatrices of recent plant radiations combine uneven
+locus occupancy with sharp contrasts in resolving power across
+phylogenetic depths. In **Cactaceae**, the 13-locus supermatrix
+assembled in [Tutorial
+1](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html)
+(`76.9%` missing cells across `1,208` terminals, `11` plastid and `2`
+nuclear partitions) carries informative variation within genera and
+tribes. Along early-radiation internodes, however, plastid loci
+accumulate too few substitutions for an unconstrained search to order
+deep lineages reliably. `PhyloCactus` (`0.5.10`) therefore estimates the
+maximum-likelihood (ML) tree under a multifurcating constraint tree
+built from `cactus_constraints.csv`. That scaffold fixes 34 deep and
+group-monophyly bipartitions synthesized from published trees while
+leaving all 1,171 intrageneric and basal polytomy relationships free for
+the alignments to resolve.
 
-No fossil of Cactaceae can be placed on a node with confidence. The
-fossil pollen of Ramírez-Arriaga *et al*. (2026), from 15.6 Ma
-evaporites of the Tehuacán Formation, is compared with *Cephalocereus*
-and *Mammillaria*, an affinity and not an assignment to a clade, and the
-same paper cites *Eopuntia douglassii*, an Eocene macrofossil of the
-Green River Formation compared with *Opuntia*. Divergence times are
-therefore estimated with one secondary calibration, a fixed age on the
-crown of the clade of Anacampserotaceae, Cactaceae and Portulacaceae
-taken from a published chronogram (`calibrations_bounds.csv`; three
-calibration schemes, the main one from the young tree of Zuntini *et
-al*., 2024). The resulting chronogram is conditional on that age and on
-the models selected here.
-
-This tutorial covers the second stage of the `PhyloCactus` workflow
-(Modules 7 to 10): substitution model selection per partition,
-constrained maximum-likelihood inference, bootstrap support, and
-divergence time estimation by penalized likelihood, starting from the
-supermatrix assembled in [Tutorial
-1](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html).
+Fossil calibration faces an analogous structural constraint because no
+macrofossil or pollen record can be assigned confidently to an internal
+node of Cactaceae. Middle Miocene cactus pollen from `15.6 Ma`
+evaporites of the Tehuacán Formation (Ramírez-Arriaga *et al*., 2026)
+shows morphological affinity to *Cephalocereus* and *Mammillaria* rather
+than synapomorphic placement in a crown clade, and the Eocene Green
+River impression *Eopuntia douglassii* carries equally uncertain
+affinity to *Opuntia*. Stage 2 (Modules 7 to 10) selects
+partition-specific substitution models and runs constrained ML inference
+and Felsenstein bootstrap proportions (`FBP`) in `RAxML-NG`. Divergence
+times on the ML tree and temporal bootstrap replicates are then
+estimated by penalized likelihood in `treePL` under an external
+secondary calibration on the Anacampserotaceae-Cactaceae-Portulacaceae
+(ACP) crown (`calibrations_bounds.csv`).
 
 ## Complete pipeline execution workflow
 
 ### Setup: creating a clean workspace
 
-The external software `ModelTest-NG`, `RAxML-NG` and `treePL` must be
-installed and available on the system `PATH` before Module 7.
-
-*On macOS and Linux, several of them can be installed with Homebrew
-(`brew install raxml-ng`). If R reports “command not found”, pass the
-absolute path of the executable in the corresponding argument (for
-example, `raxml_path = "/usr/local/bin/raxml-ng"`).*
-
-The complete script of this tutorial can be copied to the working
-directory:
+Modules 7 through 10 invoke `ModelTest-NG`, `RAxML-NG` and `treePL`
+either through the system `PATH` or through explicit executable paths
+stored in `~/.Renviron` (`PATH_MODELTEST_NG`, `PATH_RAXML_NG`,
+`PATH_TREEPL`). On macOS and Linux workstations, binaries installed via
+Homebrew or Conda can also be passed directly to each wrapper function
+if graphical R sessions do not inherit the shell `PATH`. Copying
+`tutorial-2-cactus-phylogeny-inference.R` into
+`~/Desktop/PhyloCactus_Tutorial` places the full Stage 2 script
+alongside the `6_Concatenated/` outputs generated in Tutorial 1.
 
 ``` r
 
 tutorial_dir <- "~/Desktop/PhyloCactus_Tutorial"
 setwd(tutorial_dir)
 
-# Copy the entire tutorial script for easy execution
+# Copy the standalone Stage 2 tutorial script into the workspace
 file.copy(
   system.file("scripts", "tutorial-2-cactus-phylogeny-inference.R", package = "PhyloCactus"),
   file.path(tutorial_dir, "tutorial-2-cactus-phylogeny-inference.R")
 )
 ```
 
-### Module 7: preprocess and substitution models
+### Module 7: preprocess partitions and select substitution models
 
-Loci differ in substitution pattern, base composition and rate, and a
-single model applied to the whole matrix can describe them poorly and
-bias likelihood-based inference. Each partition of the supermatrix is
-therefore assigned its own substitution model.
-
-The
+Plastid coding genes, plastid intergenic spacers and nuclear loci differ
+in base composition, transition-transversion bias and among-site rate
+heterogeneity, so fitting one homogeneous model across the whole
+supermatrix distorts branch lengths and likelihood rankings. Module 7
+validates partition coordinates first with
 [`preprocess_partitions()`](https://beeamerino.github.io/PhyloCactus/reference/preprocess_partitions.md)
-function reads the supermatrix and partition file produced in Module 6,
-checks their compatibility with the `RAxML-NG` parser, and writes the
-input files for model selection and maximum-likelihood inference.
+against the `RAxML-NG` parser and then selects an independent
+substitution model for each of the 13 partitions.
 
-The modules of this tutorial run for hours, and a complete analysis
-spans several R sessions, so each module has to run on its own. Passing
-results between modules in variables fails after a restart, and typing
-the file names at each call site lets them drift out of step with the
-run prefix.
+Because ML searches, bootstrap arrays and penalized-likelihood dating
+span hours across separate local and cluster R sessions, passing file
+paths in transient R variables breaks whenever a session restarts. Every
+block below therefore calls
+[`resolve_run_paths()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_run_paths.md),
+which reconstructs canonical paths deterministically from `output_dir`,
+`run_prefix` and `supermatrix_file`. In that object, `analysed_phy`
+points automatically to the deduplicated PHYLIP alignment when
+`RAxML-NG --check` collapsed identical composite terminals (or to the
+full supermatrix otherwise). At the same time, `best_tree` resolves
+either to `ml_search/` (HPC cluster execution) or to the run root (local
+execution), and `require` halts early with an error naming whichever
+upstream module has not yet run.
 
-The
-[`resolve_run_paths()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_run_paths.md)
-function reconstructs the path of every file of the run from the output
-directory, the run prefix and the supermatrix location, and each module
-below starts by calling it. Two entries depend on what happened in the
-run: `analysed_phy` points to the reduced matrix when `RAxML-NG`
-collapsed identical terminals and to the supermatrix otherwise, and
-`best_tree` points to `ml_search/` when the maximum-likelihood search
-ran on a cluster and to the run root when it ran locally. The `require`
-argument names the entries a module needs, so that a missing input
-raises an error naming the module that produces it.
-
-The
+Once partition headers pass validation,
 [`run_modeltest_ng()`](https://beeamerino.github.io/PhyloCactus/reference/run_modeltest_ng.md)
-function selects a substitution model for each partition with
-`ModelTest-NG` (Darriba *et al*., 2020; Flouri *et al*., 2015) under the
-corrected Akaike information criterion (AICc; Akaike, 1974; Hurvich &
-Tsai, 1989). The selected scheme is the model used in the
-maximum-likelihood search.
+evaluates candidate nucleotide substitution models per partition in
+`ModelTest-NG` (Flouri *et al*., 2015; Darriba *et al*., 2020) under the
+corrected Akaike information criterion (`AICc`; Akaike, 1974; Hurvich &
+Tsai, 1989) and writes the optimal partition table consumed by
+`RAxML-NG` in Modules 8 and 9.
 
 ``` r
 
@@ -105,7 +100,7 @@ library(PhyloCactus)
 output_dir <- "7_Phylogenetics"
 dir.create(output_dir, showWarnings = FALSE)
 
-# Get model test path. Note: Configure these in your .Renviron file
+# Get executable paths (configure these in ~/.Renviron if outside system PATH)
 modeltest_path <- Sys.getenv("PATH_MODELTEST_NG", "modeltest-ng")
 raxml_path     <- Sys.getenv("PATH_RAXML_NG", "raxml-ng")
 treepl_path    <- Sys.getenv("PATH_TREEPL", "treePL")
@@ -154,8 +149,8 @@ preprocess_partitions(
 )
 
 # Resolve every path of the run from the naming convention. RAxML-NG --check collapses terminals
-# whose concatenated sequences are identical and writes a reduced matrix; those terminals are
-# absent from the tree, so `paths$analysed_phy` points at the reduced matrix when one was written
+# whose concatenated sequences are identical and writes a reduced alignment; those terminals are
+# absent from the tree, so `paths$analysed_phy` points at the reduced alignment when one was written
 # and at the supermatrix when it was not.
 paths <- resolve_run_paths(output_dir, run_prefix, supermatrix_file)
 print(paths)
@@ -168,15 +163,15 @@ if (file.exists(dup_groups_file)) {
       nrow(dup_groups) - length(unique(dup_groups$group)), "will be collapsed.\n")
 }
 if (isTRUE(paths$was_reduced)) {
-  cat("Reduced matrix header (taxa sites):", readLines(paths$analysed_phy, n = 1), "\n")
+  cat("Reduced alignment header (taxa sites):", readLines(paths$analysed_phy, n = 1), "\n")
 } else {
-  cat("No reduced matrix written: RAxML-NG kept every terminal of the supermatrix.\n")
+  cat("No reduced alignment written: RAxML-NG kept every terminal of the supermatrix.\n")
 }
 
 # Run `ModelTest-NG` to select substitution models for each partition.
 # ModelTest-NG resolves its output prefix relative to the working directory, so the call is made
 # from inside output_dir. resolve_run_paths() already returns absolute paths, which matters because
-# when RAxML-NG applied no reduction the analysed matrix still lives in 6_Concatenated.
+# when RAxML-NG applied no reduction the analysed supermatrix still lives in 6_Concatenated.
 setwd(output_dir)
 run_modeltest_ng(
   modeltest_exec_path = modeltest_path,
@@ -188,194 +183,163 @@ run_modeltest_ng(
 setwd("..")
 ```
 
-### Module 8: constraint trees and maximum likelihood search
+### Module 8: constraint tree construction and ML search
 
-The maximum-likelihood tree is the topology that maximizes the
-likelihood of the alignment under the selected models and the
-topological constraint. Taxon sampling is incomplete and irregular, so
-relationships among major lineages taken from published phylogenies
-restrict the search to the rest of tree space.
-
-The
+Under the partition models selected in Module 7, `RAxML-NG` searches for
+the ML tree within the topological subspace permitted by a
+multifurcating constraint tree. Calling
 [`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)
-function builds the constraint tree from `cactus_constraints.csv`, which
-assigns each sampled species to one of 21 groups.
+on `cactus_constraints.csv` maps each sampled species to one of 21 major
+lineages and writes a Newick constraint tree that imposes 34 internal
+bipartitions (`26` inside Cactaceae and `8` in the outgroup) across four
+hierarchical levels.
 
-The constraint tree written by
+At the group-monophyly level (`19` bipartitions), the constraint tree
+collapses 14 multi-species Cactaceae groups (*Leuenbergeria*,
+*Pereskia*, Cylindropuntieae, Tephrocacteae, Opuntieae, *Maihuenia*,
+Cacteae, *Frailea*, *Calymmanthium*, *Copiapoa*, core Cactoideae I,
+Rhipsalideae, Notocacteae and the BCT clade) into one basal polytomy
+each. Five multi-species outgroup genera (*Portulaca*, *Grahamia*,
+*Anacampseros*, *Talinum* and *Talinella*) are likewise collapsed into
+group polytomies, while *Blossfeldia* and *Talinopsis* enter as single
+terminals. Along the deep nodes of Cactaceae (`6` bipartitions), the
+scaffold fixes family monophyly, the sequential grade *Leuenbergeria*,
+*Pereskia*, Opuntioideae, *Maihuenia* and Cactoideae, and *Blossfeldia*
+sister to the remaining Cactoideae. Within the two largest subfamilies
+(`6` bipartitions), it enforces
+`(Cylindropuntieae, (Tephrocacteae, Opuntieae))` in Opuntioideae and
+places Cacteae sister to core Cactoideae, core Cactoideae I sister to
+core Cactoideae II, and `(Rhipsalideae, (Notocacteae, BCT))` inside core
+Cactoideae II. Across the outgroups (`3` bipartitions), it constrains
+`(*Talinopsis*, (*Grahamia*, *Anacampseros*))` in Anacampserotaceae, the
+monophyly of Talinaceae (*Talinum* plus *Talinella*), and the root
+bipartition separating Talinaceae from the ACP clade.
+
+Sequence alignments alone resolve the remaining 1,171 of the 1,205
+internal bipartitions of the ML tree. Those free nodes cover the
+three-family branching order inside the ACP trichotomy, the four-way
+basal polytomy of core Cactoideae (*Frailea*, *Calymmanthium*,
+*Copiapoa* and core Cactoideae I plus II), and every interspecific
+relationship within the 19 collapsed groups. While
+`cactus_constraints.csv` records only the 21 group assignments in its
+`Clade` column, step 7 of
 [`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)
-fixes four kinds of relationship. The first is the monophyly of the
-groups whose terminals the scaffold collapses into one polytomy each: 14
-in Cactaceae (*Leuenbergeria*, *Pereskia*, Cylindropuntieae,
-Tephrocacteae, Opuntieae, *Maihuenia*, Cacteae, *Frailea*,
-*Calymmanthium*, *Copiapoa*, core Cactoideae I, Rhipsalideae,
-Notocacteae and BCT) and five genera of the outgroup (*Portulaca*,
-*Grahamia*, *Anacampseros*, *Talinum* and *Talinella*); *Blossfeldia*
-and *Talinopsis* are single terminals and add no bipartition. The second
-is the backbone of Cactaceae: the monophyly of the family, the order
-*Leuenbergeria*, *Pereskia*, Opuntioideae, *Maihuenia*, Cactoideae, in
-which each lineage is sister to all those after it, and *Blossfeldia* as
-sister to the rest of Cactoideae. The third is the arrangement within
-the two large subfamilies, (Cylindropuntieae, (Tephrocacteae,
-Opuntieae)) in Opuntioideae and, in Cactoideae without *Blossfeldia*,
-Cacteae sister to core Cactoideae, core Cactoideae I sister to core
-Cactoideae II, and (Rhipsalideae, (Notocacteae, BCT)) within core
-Cactoideae II. The fourth is the outgroup families: the monophyly of
-Anacampserotaceae with the order (*Talinopsis*, (*Grahamia*,
-*Anacampseros*)), and the monophyly of Talinaceae (*Talinum* and
-*Talinella*), the bipartition that separates Talinaceae from the clade
-of Anacampserotaceae, Cactaceae and Portulacaceae (ACP). In the
-reference run these are 34 bipartitions, 19 of groups, 6 of the
-backbone, 6 within subfamilies and 3 of the outgroup families (26 in
-Cactaceae and 8 in the outgroup).
+(`R/inference.R`) encodes the inter-group topology synthesized from
+published trees (Hernández-Hernández *et al*., 2014; Guerrero *et al*.,
+2019; Zuntini *et al*., 2024; de Vos *et al*., 2025). Two constrained
+nodes remain contested among published trees. In Opuntioideae, plastome
+trees place Opuntieae sister to Cylindropuntieae plus Tephrocacteae
+against transcriptome topologies (Majure *et al*., 2019, 2023), while
+the sisterhood of Rhipsalideae to Notocacteae plus BCT conflicts with
+Amaral *et al*. (2022) and Zuntini *et al*. (2024).
 
-The data decide the other 1171 of the 1205 internal bipartitions of the
-reference maximum-likelihood tree: the relationships among
-Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold
-leaves as a trichotomy; the base of core Cactoideae, a polytomy of
-*Frailea*, *Calymmanthium*, *Copiapoa* and core Cactoideae I plus II;
-and every relationship within the collapsed groups. The topology is
-written in the code of the function (`R/inference.R`, step 7 of
-[`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)),
-and `cactus_constraints.csv` only assigns each species to one of 21
-groups in its `Clade` column. The relationships among groups follow
-published phylogenies, principally Hernández-Hernández *et al*. (2014),
-Guerrero *et al*. (2019), Zuntini *et al*. (2024) and de Vos *et al*.
-(2025). Published analyses contest two of them: the relationships among
-the three tribes of Opuntioideae, where the constraint follows
-transcriptome trees and plastome trees place Opuntieae sister to the
-other two tribes (Majure *et al*., 2019, 2023), and the internal
-arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae
-plus BCT), which conflicts with Amaral *et al*. (2022) and with Zuntini
-*et al*. (2024).
+Across shared terminals, the constraint tree shows minimal conflict with
+the nuclear target-capture published trees evaluated in Stage 4. Of the
+eleven constrained bipartitions absent from Zuntini *et al*. (2024) and
+de Vos *et al*. (2025), only two contradict supported relationships
+above individual terminals, specifically the monophyly of *Pereskia* and
+of *Copiapoa* (each sampled by two terminals in Zuntini *et al*., 2024).
+Excluding *Haageocereus fascicularis* and *Neoraimondia arequipensis*,
+which occupy discordant positions in Zuntini *et al*. (2024), removes
+all tribal-level conflict.
 
-In the reference run, the constrained tree differs slightly from the
-reference trees in Stage 4 at shared terminals. Of the eleven
-constrained bipartitions absent from Zuntini *et al*. (2024) and de Vos
-*et al*. (2025), only two conflict with supported relationships above
-the level of single terminals: the monophyly of *Pereskia* and of
-*Copiapoa* (two terminals each in the tree of Zuntini *et al*., 2024).
-No conflict at the level of a tribe remains when *Haageocereus
-fascicularis* and *Neoraimondia arequipensis*, which Zuntini *et al*.
-(2024) places differently, are excluded.
+Note that Zuntini *et al*. (2024) likewise estimated their angiosperm
+tree onto a constrained backbone tree sampling at most five species per
+family, and their earliest divergence within Cactaceae carries equivocal
+quartet frequencies (`0.346`, `0.324`, `0.330`), so it does not test
+early cactus branching independently. The constrained sister
+relationship between Rhipsalideae and Notocacteae plus BCT (core
+Cactoideae II, after Guerrero *et al*., 2019) differs from Amaral *et
+al*. (2022), where ultrafast bootstrap reaches `87` (below the `95`
+threshold recommended for `IQ-TREE`; Minh *et al*., 2013; Hoang *et
+al*., 2018), and from Zuntini *et al*. (2024), which groups Rhipsalideae
+with *Frailea* (local posterior probability `0.58`) alongside
+*Calymmanthium* and core Cactoideae I (`0.93`). Amaral *et al*. (2022)
+also diverges in Opuntioideae tribal topology and the placements of
+*Copiapoa* and *Calymmanthium*. To verify whether core Cactoideae II
+depends solely on the scaffold, repeating the ML search on our
+supermatrix with that single constraint bipartition removed still
+recovered core Cactoideae II, placing Rhipsalideae (`56` terminals)
+sister to BCT (`250`) plus Notocacteae (`64`).
 
-Zuntini *et al*. (2024) also relies on a constrained backbone, with at
-most five samples per family. The first split in Cactaceae is unresolved
-in its quartet frequencies (0.346, 0.324, 0.330), so its deep
-relationships do not provide an independent test. The constrained
-placement of Rhipsalideae as sister to Notocacteae + BCT (core
-Cactoideae II, following Guerrero *et al*., 2019) conflicts with Amaral
-*et al*. (2022) (ultrafast bootstrap 87, below the threshold of 95
-recommended for `IQ-TREE`; Minh *et al*., 2013; Hoang *et al*., 2018)
-and with Zuntini *et al*. (2024), whose tree has no node joining
-Rhipsalideae with Notocacteae + BCT and places Rhipsalideae with
-*Frailea* (local posterior probability 0.58) and that clade with
-*Calymmanthium* and core Cactoideae I (0.93). Amaral *et al*. (2022)
-also differs in supported tribe relationships within Opuntioideae and in
-the placement of *Copiapoa* and *Calymmanthium*. Core Cactoideae II was
-then checked on this matrix by repeating the maximum-likelihood search
-with that bipartition removed from the constraint and everything else
-unchanged: the relaxed search recovered core Cactoideae II, with
-Rhipsalideae (56 terminals) sister to BCT (250) plus Notocacteae (64).
-
-The
+Constrained ML tree inference runs locally via
 [`calculate_ml_tree()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_ml_tree.md)
-function runs the constrained search in `RAxML-NG` (Kozlov *et al*.,
-2019) with the partition models selected in Module 7. The search runs on
-a local workstation with
-[`calculate_ml_tree()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_ml_tree.md),
-or on a cluster with
-[`generate_ml_search_script()`](https://beeamerino.github.io/PhyloCactus/reference/generate_ml_search_script.md),
-which writes a SLURM batch script for the same constrained search. The
-`run_local_ml` flag below selects between them, as `run_local_bs` does
-for the bootstrap replicates of Module 9. The search is a single job:
-`RAxML-NG` distributes the starting trees among workers within the job
-and writes one best tree.
+or on a SLURM cluster via
+[`generate_ml_search_script()`](https://beeamerino.github.io/PhyloCactus/reference/generate_ml_search_script.md)
+(`RAxML-NG`; Kozlov *et al*., 2019), toggled by `run_local_ml` below.
+Within a single job, `RAxML-NG` distributes independent starting trees
+across parallel workers and retains the highest-likelihood topology.
 
-The wall-clock time of this stage depends mainly on `n_workers`.
-`RAxML-NG` gives each worker `threads / workers` threads and one
-starting tree at a time, so the search takes
-`ceiling(n_init_trees / workers)` rounds: 50 starting trees take 50
-rounds on one worker and two rounds on 25 workers. On an AMD EPYC 9754
-node with 25 workers and 75 threads (3 per worker), 50 starting trees
-took 4468 s (about 75 minutes), corresponding to an average of 89.4 s
-per tree.
+Wall-clock runtime scales primarily with `n_workers`, because `RAxML-NG`
+assigns `threads / workers` CPU cores and one starting tree at a time to
+each worker across `ceiling(n_init_trees / workers)` sequential rounds.
+A 50-tree search (`25` random and `25` parsimony) runs 50 sequential
+rounds on a single worker versus two rounds across 25 workers. On an AMD
+EPYC 9754 node (`25` workers, `75` threads, `3` threads per worker),
+those 50 searches finished in `4,468 s` (~`75` minutes, `89.4 s` per
+tree).
 
-With `n_workers = NULL` the worker count is chosen as a divisor of the
-number of starting trees, so that no worker is idle in the last round;
-16 workers on 50 trees run four rounds with two workers busy in the last
-one, and finish no sooner than 25 workers on two full rounds. Each
-worker should keep several hundred site patterns per thread, below which
-parallel efficiency within a worker saturates. `min_threads_per_worker`
-sets that floor; on unfamiliar hardware it can be checked with a short
-trial search (`n_init_trees = "rand{2}"`).
+Leaving `n_workers = NULL` chooses a divisor of the starting-tree count
+automatically so workers do not sit idle during a partial final round
+(for instance, `16` workers on `50` trees require four rounds and finish
+no faster than `25` workers in two full rounds). At the same time,
+`min_threads_per_worker` preserves several hundred compressed site
+patterns per thread so intra-worker vectorization does not saturate,
+which users can benchmark on new hardware with a quick two-tree trial
+(`n_init_trees = "rand{2}"`).
 
-The
+After the search completes,
 [`calculate_rf_distances()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_rf_distances.md)
-function computes Robinson-Foulds distances (Robinson & Foulds, 1981)
-among the trees of independent searches, as a measure of their
-convergence.
+computes pairwise normalized Robinson-Foulds (`RF`) distances (Robinson
+& Foulds, 1981) across the 50 starting-tree optima to diagnose
+likelihood-surface ruggedness. In the reference run, the 50 searches
+converged on 50 distinct topologies (mean relative `RF = 0.2246`,
+log-likelihoods `-132,207.2` to `-132,294.1` in `cactus_RF.raxml.log`
+and `cactus_search.raxml.log`), with the highest-likelihood tree
+retained as the ML tree. All 34 constrained bipartitions appear in every
+search by construction. Among the 1,171 free bipartitions, exact
+recovery across all 50 replicates reached `487` of `911` for clades of
+`2` to `10` terminals on the smaller side, `67` of `210` for `11` to
+`50` terminals, `4` of `39` for `51` to `200` terminals, and `4` of `11`
+above `200` terminals.
 
-In the reference run the 50 searches ended in 50 distinct topologies
-(mean relative RF 0.2246; log-likelihoods from -132207.2 to -132294.1;
-`cactus_RF.raxml.log` and `cactus_search.raxml.log`), and the best of
-them is the maximum-likelihood tree. The constrained bipartitions do not
-vary among searches, and of the 1171 free bipartitions of the best tree,
-the share found in all 50 searches is 487 of 911 among those with 2 to
-10 terminals on their smaller side, 67 of 210 with 11 to 50, 4 of 39
-with 51 to 200 and 4 of 11 with more than 200 (the least frequent of
-these in 4 of the 50 searches).
-
-The root is placed after the search. Under time-reversible substitution
-models the likelihood of a topology is the same for all its rootings
-(Felsenstein, 1981), so the data carry no information on the position of
-the root, and constraint trees, like the search, are unrooted. The
-`--outgroup` option of `RAxML-NG` only orders the output. The root is
-placed by
+Outgroup rooting is applied after ML optimization rather than during
+tree search. Under time-reversible substitution models, likelihood
+scores are invariant to root placement (Felsenstein, 1981), and
+`--outgroup` in `RAxML-NG` merely formats Newick drawing order. Instead,
 [`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
-through
-[`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md),
-and its position determines which groups are monophyletic, which nodes
-exist and where each calibration falls, because `treePL` addresses nodes
-by the MRCA of the terminals declared for them.
-
-The root is placed on the whole outgroup clade. Rooting on a single
-terminal places the root inside the clade: the other terminals of that
-lineage fall on the ingroup side, the lineage becomes paraphyletic, and
-its crown node collapses onto the root, so a calibration addressed by
-the MRCA of that lineage falls on the root.
-[`resolve_rooting_outgroup()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_rooting_outgroup.md)
-returns the full set, and
+roots the unrooted ML tree via
 [`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md)
-places the root on its stem edge and stops with an error when the
-terminals are not a clade of the unrooted topology.
-[`ape::root()`](https://rdrr.io/pkg/ape/man/root.html) is not used
-directly because `RAxML-NG` writes the tree as an unrooted trifurcation,
-and when the rooting terminals fall on more than one of its basal
-branches, as in the reference dataset,
-[`ape::root()`](https://rdrr.io/pkg/ape/man/root.html) does not
-recognize them as a clade.
+before dating, a critical step because `treePL` locates calibrated nodes
+by the most recent common ancestor (MRCA) of their declared terminal
+sets.
 
-In the reference dataset the rooting set comprises the 8 sampled
-terminals of Talinaceae (*Talinum* and *Talinella*); their occupancy is
-reported in
-`6_Concatenated/final_tables/TABLE_final_species_alignment_summary.csv`.
-Rooting on Talinaceae places the root on the stem of the ACP clade
-(Anacampserotaceae, Cactaceae, Portulacaceae). Rooting on Portulacaceae,
-without a fourth lineage, would impose a sister relationship between
-Cactaceae and Anacampserotaceae.
+Outgroup rooting must target the entire sister family rather than a
+single species. When the root is placed on one terminal, its remaining
+family members fall on the ingroup side, the outgroup family becomes
+paraphyletic, and its crown node collapses onto the global tree root. To
+prevent that bug,
+[`resolve_rooting_outgroup()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_rooting_outgroup.md)
+gathers all matching terminals (`8` sampled *Talinum* and *Talinella*
+species in Talinaceae) and
+[`root_on_clade()`](https://beeamerino.github.io/PhyloCactus/reference/root_on_clade.md)
+bisects their shared stem edge, halting with an error if they fail to
+form a clade. Direct calls to
+[`ape::root()`](https://rdrr.io/pkg/ape/man/root.html) are avoided
+because `RAxML-NG` exports unrooted basal trifurcations across which
+multi-branch outgroup clades are misparsed by
+[`ape::root()`](https://rdrr.io/pkg/ape/man/root.html).
 
-With this rooting the crown of the ACP clade is an internal node, and
-the likelihood can choose among the three resolutions of the three
-families (Arakaki *et al*., 2011; Ramírez-Barahona *et al*., 2020;
-Zuntini *et al*., 2024). Relationships among these families are in
-conflict across published analyses, and the resolution in the tree is an
-estimate from this supermatrix. The outgroup is sampled as GenBank holds
-it: 18 of its 28 terminals carry one locus, and it has data in five of
-the 13 partitions (Tutorial 1). Module 8 constrains each of the four
-families to be monophyletic, and in the unrooted tree the bipartition of
-Talinaceae is that of the ACP clade, so the only relationship among the
-families that the data decide is the grouping of Anacampserotaceae with
-Portulacaceae (FBP 81, not constrained).
+With Talinaceae as the outgroup, the root falls on the ACP stem so the
+ACP crown becomes an internal node. Likelihood search can then test the
+three-family branching order directly rather than forcing it through
+Portulacaceae rooting (Arakaki *et al*., 2011; Ramírez-Barahona *et
+al*., 2020; Zuntini *et al*., 2024). Eighteen of the 28 outgroup
+terminals carry a single locus across five of the 13 partitions
+(Tutorial 1), yet the constraint tree fixes monophyly for each of the
+four families individually without pre-ordering the ACP crown. Sequence
+alignments alone therefore recover Anacampserotaceae sister to
+Portulacaceae (`FBP 81`, unconstrained).
 
 ``` r
 
@@ -384,7 +348,7 @@ Portulacaceae (FBP 81, not constrained).
 paths <- resolve_run_paths(output_dir, run_prefix, supermatrix_file,
                            require = c("analysed_phy", "best_models"))
 
-# Assembles taxonomic classifications into a constraint scaffold
+# Assemble taxonomic classifications into a constraint tree scaffold
 build_constraint_scaffold(
   alignment_path = paths$analysed_phy,
   constraints_csv_path = system.file("extdata", "cactus_constraints.csv", package = "PhyloCactus"),
@@ -392,7 +356,7 @@ build_constraint_scaffold(
   prefix = run_prefix
 )
 
-# Execute the constrained maximum-likelihood search with `RAxML-NG`, either on this machine or as a
+# Execute the constrained ML search with `RAxML-NG`, either on this machine or as a
 # SLURM job on an HPC allocation. Set run_local_ml to TRUE to search now, or FALSE to write a batch
 # script to submit on the cluster.
 run_local_ml <- FALSE
@@ -452,8 +416,8 @@ if (run_local_ml) {
 # step below is identical either way.
 paths <- resolve_run_paths(output_dir, run_prefix, supermatrix_file)
 
-# Calculate Robinson-Foulds distance among maximum-likelihood trees
-cat("Calculating distances among maximum-likelihood trees...\n")
+# Calculate Robinson-Foulds distance among independent ML search optima
+cat("Calculating distances among ML search trees...\n")
 rf_dist <- calculate_rf_distances(
   raxml_bin_path = raxml_path,
   ml_trees_file = paths$ml_trees,
@@ -461,92 +425,90 @@ rf_dist <- calculate_rf_distances(
 )
 ```
 
-### Module 9: bootstrap support
+### Module 9: bootstrap proportions and temporal replicates
 
-Bootstrap analysis measures how consistently each clade of the
-maximum-likelihood tree is recovered when the alignment is resampled.
-
-The
-[`generate_bootstrap_script()`](https://beeamerino.github.io/PhyloCactus/reference/generate_bootstrap_script.md)
-and
+Non-parametric bootstrapping quantifies how consistently each
+unconstrained bipartition of the ML tree reappears when alignment
+columns are resampled with replacement. Module 9 executes constrained
+bootstrap replicates under the Module 7 partition models via
 [`run_local_bootstraps()`](https://beeamerino.github.io/PhyloCactus/reference/run_local_bootstraps.md)
-functions run the bootstrap searches in `RAxML-NG` with the same models,
-constraint and partition scheme as the maximum-likelihood search.
-
-The
+or SLURM job arrays generated by
+[`generate_bootstrap_script()`](https://beeamerino.github.io/PhyloCactus/reference/generate_bootstrap_script.md).
+Completed replicate batches are merged with
 [`collect_bootstraps()`](https://beeamerino.github.io/PhyloCactus/reference/collect_bootstraps.md)
-function gathers the replicates, and
+and checked for replicate sufficiency via
 [`check_bs_convergence()`](https://beeamerino.github.io/PhyloCactus/reference/check_bs_convergence.md)
-tests whether their number is sufficient with the autoMRE bootstopping
-criterion (Pattengale *et al*., 2010) on Felsenstein bootstrap
-proportions (FBP), with a cutoff of 0.03. In the reference run the
-criterion was met after 550 of 1000 replicates.
+under the `autoMRE` criterion (`bs_cutoff = 0.03` on `FBP`; Pattengale
+*et al*., 2010), which converged at 550 of 1,000 replicates in the
+reference run.
 
-The
+In R,
 [`map_branch_supports()`](https://beeamerino.github.io/PhyloCactus/reference/map_branch_supports.md)
-function maps the bootstrap support onto the maximum-likelihood tree.
-FBP is the primary measure, as in published phylogenies of Cactaceae,
-which report bipartition frequencies or posterior probabilities (Arakaki
-*et al*., 2011; Hernández-Hernández *et al*., 2014). The transfer
-bootstrap expectation (TBE; Lemoine *et al*., 2018) is computed as a
-secondary measure. TBE is less sensitive to unstable terminals in large
-matrices with missing data, but it is higher than FBP on large clades:
-on the 1171 unconstrained nodes of the reference tree, clades of 51 to
-200 terminals have a median FBP of 8 (in percent, as the tree labels it)
-and a median TBE of 0.930. FBP is reported for comparability with
-published studies, and TBE as a measure of the stability of taxon
-placement.
+projects `FBP` onto the ML tree as the primary support measure alongside
+transfer bootstrap expectation (`TBE`; Lemoine *et al*., 2018) as a
+secondary summary. While `FBP` matches bipartition frequencies reported
+in published trees of Cactaceae (Arakaki *et al*., 2011;
+Hernández-Hernández *et al*., 2014), `TBE` dampens rogue-terminal
+instability in sparse supermatrices at the cost of elevated scores on
+deep clades. Across the 39 unconstrained clades of 51 to 200 terminals
+in the ML tree, median `FBP` is `8` (`%`) whereas median `TBE` reaches
+`0.930`. Biologically, concatenated `FBP` measures site-sampling
+stability conditional on the 11-plastid plus 2-nuclear supermatrix
+rather than locus-by-locus gene-tree agreement. Under rapid
+diversification with incomplete lineage sorting (Kubatko & Degnan,
+2007), hybridization or plastid capture, high concatenated `FBP` can
+reflect a coherent plastome genealogy that diverges from nuclear
+coalescent species trees (Zuntini *et al*., 2024; de Vos *et al*.,
+2025).
 
-Nodes imposed by the constraint (`cactus_constraints.tree`) are
-recovered in every bootstrap replicate by construction and receive a
-support of 100. That value reproduces the constraint and does not
-measure support from the data. These nodes are reported as constrained
-in publication tables.
+The 34 bipartitions imposed by the constraint tree
+(`cactus_constraints.tree`) appear in every replicate by construction
+and carry a nominal label of `100`. Because that number reflects the
+input constraint rather than empirical support from sequence alignments,
+publication figures and tables classify those 34 nodes separately
+(`Fixed by constraint tree`) and never report them as empirical
+`FBP = 100`.
 
-Outside the 34 constrained nodes the backbone is weakly supported:
-clades of 51 to 200 terminals have a median FBP of 8; the supermatrix is
-76.9% gaps, and 214 of the 1208 terminals are represented by a single
-locus, whose parent nodes have a median FBP of 49.5, against 58 for
-terminals with two loci or more. These nodes are soft polytomies. With
-so much missing data the supermatrix cannot tell short internodes from
-rapid diversification, which de Vos *et al*. (2025) infer at the base of
-Cactaceae, Opuntioideae, Cactoideae s.s. and Cereeae, from a plain lack
-of informative sites; only more loci could test a hard polytomy.
+Outside the 34 constrained nodes, several intermediate and deep nodes
+remain weakly supported (`median FBP = 8` across clades of `51` to `200`
+terminals) because `76.9%` of supermatrix cells are unsampled. Among the
+1,208 terminals, 214 are sampled for only a single locus, and their
+immediate parent nodes show median `FBP = 49.5` compared with `58` for
+multi-locus terminals. When collapsed below `FBP 70`, those weakly
+supported nodes form soft polytomies caused by insufficient substitution
+signal rather than hard polytomies of simultaneous speciation. Dense
+multi-locus nuclear sampling rather than sparse GenBank concatenation is
+needed to test whether the rapid basal radiations inferred by de Vos *et
+al*. (2025) across Cactaceae, Opuntioideae, Cactoideae *s.s.* and
+Cereeae approach hard polytomies.
 
 #### Temporal bootstrap replicates for divergence time estimation
 
-Following Maurin (2020), a second set of bootstrap replicates is
-generated for dating, to measure the uncertainty in branch lengths.
-
-The
+To propagate branch-length variance into divergence-time confidence
+intervals without altering node identity, Module 9 generates a second
+bootstrap ensemble following Maurin (2020). In
 [`calculate_temporal_bootstraps()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_temporal_bootstraps.md)
-function resamples the alignment and estimates branch lengths for each
-replicate with the topology fixed to the maximum-likelihood tree.
+(or its cluster counterpart
+[`generate_temporal_bootstrap_script()`](https://beeamerino.github.io/PhyloCactus/reference/generate_temporal_bootstrap_script.md)),
+alignment sites are resampled while holding the tree topology fixed to
+the ML tree so `RAxML-NG` re-optimizes branch lengths alone on every
+replicate.
 
-In the reference run the 500 temporal replicates were estimated on the
-cluster by `RAxML-NG` 1.2.2-master with its default branch length
-optimization, `NR-FAST`, as `cactus_temporal.raxml.log` records. From
-0.5.5 the cluster script of
+In the October 2026 reference run, 500 temporal bootstrap replicates
+were optimized on the cluster with `RAxML-NG` `1.2.2-master` under its
+default `NR-FAST` branch-length optimizer (`cactus_temporal.raxml.log`).
+Beginning in `PhyloCactus` `0.5.5`,
 [`generate_temporal_bootstrap_script()`](https://beeamerino.github.io/PhyloCactus/reference/generate_temporal_bootstrap_script.md)
-writes `--blopt` with the same default as
-[`calculate_temporal_bootstraps()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_temporal_bootstraps.md),
-`nr_safe`; the calls below pass `blopt = "nr_fast"` to reproduce the
-reference run.
+defaults to `nr_safe` to match
+[`calculate_temporal_bootstraps()`](https://beeamerino.github.io/PhyloCactus/reference/calculate_temporal_bootstraps.md);
+the calls below pass `blopt = "nr_fast"` explicitly to reproduce the
+archived reference run.
 
-Because the topology is fixed, the dated replicates measure uncertainty
-in branch lengths only. The confidence intervals of node ages do not
-include topological uncertainty, which is measured separately by the
-bootstrap support of Module 9.
-
-Following Maurin (2020), the penalized likelihood parameters and the
-smoothing value are selected on the maximum-likelihood tree with
-`treePL` (Smith & O’Meara, 2012) and then applied to the temporal
-replicates, whose dated trees give the confidence intervals of node
-ages.
-
-The two bootstrap procedures therefore measure different things: the
-standard bootstrap measures topological support (FBP, TBE), and the
-temporal bootstrap measures uncertainty in branch lengths for dating.
+Because topology is locked across all temporal replicates, their
+resulting chronograms capture branch-length substitution uncertainty
+conditional on the ML tree and exclude topological uncertainty (which is
+quantified separately by the standard `FBP` replicates above) as well as
+secondary calibration prior uncertainty.
 
 ``` r
 
@@ -559,7 +521,7 @@ paths <- resolve_run_paths(output_dir, run_prefix, supermatrix_file,
                                        "constraint_tree"))
 
 # `RAxML-NG` supports running Bootstraps either locally or via HPC array chunks.
-# You can set run_local_bs to TRUE to run them now on your machine, 
+# Set run_local_bs to TRUE to run them now on your machine,
 # or FALSE to generate an HPC bash script to run them remotely.
 run_local_bs <- FALSE
 
@@ -610,12 +572,7 @@ if (run_local_bs) {
 # -------------------------------------------------------------
 # Collect Bootstrap Replicates
 # -------------------------------------------------------------
-# Run this step after all bootstrap replicates have finished.
-# If you ran them on HPC, make sure all chunks completed successfully and
-# optionally sync the files back to your local repository.
-
 cat("\n2. Collecting bootstrap replicates...\n")
-# bs_dir was set above by run_local_bs (local run or HPC chunks)
 bs_concat_file <- collect_bootstraps(
   bs_dir = bs_dir,
   output_dir = output_dir,
@@ -645,11 +602,11 @@ converge_log <- check_bs_convergence(
 print(converge_log)
 
 # -------------------------------------------------------------
-# Map Bootstrap supports onto Best Tree (FBP Primary, TBE Secondary)
+# Map Bootstrap proportions onto Best Tree (FBP Primary, TBE Secondary)
 # -------------------------------------------------------------
-cat("\nMapping bootstrap supports onto the best tree...\n")
+cat("\nMapping bootstrap proportions onto the best tree...\n")
 
-# Primary metric: FBP support (comparable with published literature)
+# Primary metric: FBP (comparable with published literature)
 support_tree <- map_branch_supports(
   raxml_bin = raxml_path,
   best_tree = paths$best_tree,
@@ -658,9 +615,9 @@ support_tree <- map_branch_supports(
   output_dir = output_dir,
   prefix = paste0(run_prefix, "_support")
 )
-cat("   Primary FBP support tree generated at:", support_tree, "\n")
+cat("   Primary FBP tree generated at:", support_tree, "\n")
 
-# Secondary metric: TBE support (complementary missing-data assessment)
+# Secondary metric: TBE (complementary missing-data assessment)
 support_tree_tbe <- map_branch_supports(
   raxml_bin = raxml_path,
   best_tree = paths$best_tree,
@@ -669,7 +626,7 @@ support_tree_tbe <- map_branch_supports(
   output_dir = output_dir,
   prefix = paste0(run_prefix, "_support_tbe")
 )
-cat("   Secondary TBE support tree generated at:", support_tree_tbe, "\n")
+cat("   Secondary TBE tree generated at:", support_tree_tbe, "\n")
 
 # Note: for Dating, run sequential temporal bootstraps constrained over the best tree.
 run_local_temporal_bs <- FALSE  # Set to TRUE to execute locally on your machine
@@ -719,78 +676,70 @@ if (run_local_temporal_bs) {
 
 ### Module 10: estimating divergence times via penalized likelihood
 
-Divergence times are estimated by penalized likelihood in `treePL`
-(Sanderson, 2002; Smith & O’Meara, 2012), which allows rates to vary
-among lineages and is computationally feasible for trees of thousands of
-terminals.
+Full Bayesian relaxed-clock dating does not scale tractably across a
+1,208-terminal, 13-partition supermatrix and 100 bootstrap replicates,
+so Module 10 estimates divergence times by penalized likelihood in
+`treePL` (Sanderson, 2002; Smith & O’Meara, 2012), accommodating
+branch-specific rate variation while penalizing abrupt
+parent-to-daughter rate jumps.
 
-Temporal constraints are provided through the `calibrations_bounds.csv`
-reference file distributed with the package. Each row declares the node
-it constrains as a set of taxa (`column` and `value`), the kind of node
-it represents (`node_type`, either `stem` or `crown`), the minimum and
-maximum age bounds, and the reference the bounds were taken from.
-`treePL` addresses nodes by the MRCA of the terminals listed for them,
-so the taxon set, not the row label, is what determines where a bound
-lands.
+Node age constraints are read from `calibrations_bounds.csv` in
+`inst/extdata`. Each row defines a target clade by taxon membership
+(`column` and semicolon-separated `value`), records whether the bound
+applies to a `stem` or `crown` node (`node_type`), and stores its `min`
+and `max` ages alongside the source citation. Because `treePL`
+identifies calibrated nodes solely from the MRCA of the terminals passed
+in `mrca =`, exact terminal resolution rather than row naming determines
+where every constraint lands.
 
-The distinction between stem and crown nodes governs which bound may be
-assigned to which node. A crown node is the first divergence within a
-clade and a stem node is the divergence separating that clade from its
-sister, and is therefore always older. Assigning a stem age to a crown
-node inflates the node by construction, and propagates that inflation to
-every node below it.
+Stem and crown nodes must remain distinct to prevent systematic age
+inflation. A clade’s crown node (the earliest divergence among its
+extant sampled lineages) is always younger than its stem node (its
+divergence from its sister clade). When a published stem age is placed
+on a crown MRCA, that crown and every descendant divergence shift
+backward in time by construction.
 
-No calibration is placed inside Cactaceae. The crown ages of
-Opuntioideae, of Cactoideae after the split of *Blossfeldia* and of
-Cacteae from Hernández-Hernández *et al*. (2014) are kept in
-`calibrations_bounds.csv` with `used_in_analysis = FALSE`, as references
-against which the estimated ages can be read.
+No calibration is placed inside Cactaceae because no fossil can be
+assigned unambiguously to an internal cactus clade (Ramírez-Arriaga *et
+al*., 2026); published crown estimates for Opuntioideae, Cactoideae
+after the divergence of *Blossfeldia*, and Cacteae from
+Hernández-Hernández *et al*. (2014) remain in `calibrations_bounds.csv`
+with `used_in_analysis = FALSE` strictly as external comparison
+benchmarks. Instead, the temporal scale of the chronogram is anchored by
+one fixed secondary age (`min = max`) on `ACP_root`, the crown node
+uniting Anacampserotaceae, Cactaceae and Portulacaceae, evaluated across
+three published calibration schemes
+([`evaluate_calibration_schemes()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_calibration_schemes.md)).
 
-No fossil of Cactaceae can be placed on an internal node with confidence
-(Ramírez-Arriaga *et al*., 2026). The scale of the chronogram is
-therefore set by one secondary calibration with a fixed age (`min` equal
-to `max`) on one node:
+Scheme 1 sets `ACP_root` to `53.22 Ma` (`used_in_analysis = TRUE`, the
+distributed reference chronogram), matching the stem age of Cactaceae on
+the `treePL`-dated Angiosperms353 young chronogram of Zuntini *et al*.
+(2024, Supplementary Table 3, `117` Cactaceae terminals). Scheme 2 sets
+`ACP_root` to `41.82 Ma`, matching the `BEAST` stem age of Portulacaceae
+on the `RC_complete` chronogram of Ramírez-Barahona *et al*. (2020,
+`Data4_Ages.xlsx`, column `Stem_BEAST`), where Cactaceae is sister to
+Anacampserotaceae. Scheme 3 sets `ACP_root` to `37.0 Ma`, the point
+estimate reported for the ACP crown by Arakaki *et al*. (2011, Table S4,
+applied without its `31.90` to `42.10 Ma` `mean +/- 1.96 SD` interval).
 
-- `ACP_root`: the crown of the clade of Anacampserotaceae, Portulacaceae
-  and Cactaceae. `calibrations_bounds.csv` holds three calibration
-  schemes for this node, each a fixed age from a published chronogram
-  (below). Scheme 1 is the row with `used_in_analysis = TRUE`, and the
-  distributed chronogram is dated under it.
+Scheme 1 is the primary reference configuration because Zuntini *et al*.
+(2024) recovers our `(Cactaceae, (Anacampserotaceae, Portulacaceae))`
+branching order whereas Ramírez-Barahona *et al*. (2020) groups
+Cactaceae with Anacampserotaceae. When benchmarked against six
+independent published node intervals outside the three calibration
+sources, namely four internal cactus crowns from Hernández-Hernández *et
+al*. (2014; Cactaceae, Cactoideae without *Blossfeldia*, Cacteae and
+Opuntioideae) and two outer nodes from Wu *et al*. (2026; the
+Cactaceae-Portulacaceae ancestor and the root), Scheme 1 falls inside
+five of the six intervals (`1.2` to `1.4` times their point estimates),
+while Schemes 2 and 3 fall inside all six.
 
-The three calibration schemes of `ACP_root` are:
-
-1.  Zuntini *et al*. (2024): 53.22 Ma, the stem age of Cactaceae on
-    their young tree (Supplementary Table 3), which on the topology of
-    this tree is the ACP crown. Their tree was inferred from the
-    Angiosperms353 loci, samples 117 terminals of Cactaceae, recovers
-    the relationships among the three families found here, and was dated
-    with `treePL`.
-2.  Ramírez-Barahona *et al*. (2020): 41.82 Ma, the height of the stem
-    node of Portulacaceae on the maximum clade credibility tree of the
-    `RC_complete` BEAST analysis (`Data4_Ages.xlsx`, column
-    `Stem_BEAST`). In their tree, where Cactaceae is sister to
-    Anacampserotaceae, that node is the ACP crown.
-3.  Arakaki *et al*. (2011): 37.0 Ma, their age for this node (Table
-    S4), applied as a fixed age and not as the interval of 31.90 to
-    42.10 Ma (mean ± 1.96 SD).
-
-Scheme 1 is the main scheme. The tree of Zuntini *et al*. (2024)
-resolves Cactaceae as sister to Anacampserotaceae plus Portulacaceae, as
-this tree does, while Ramírez-Barahona *et al*. (2020) place Cactaceae
-sister to Anacampserotaceae. Six published crown ages come from none of
-the three sources: four of Hernández-Hernández *et al*. (2014), the
-crowns of Cactaceae, Cactoideae without *Blossfeldia* (Cacteae plus core
-Cactoideae), Cacteae and Opuntioideae, and two of Wu *et al*. (2026),
-the most recent common ancestor of Cactaceae and Portulacaceae in a
-sampling without Anacampserotaceae, and the root. Scheme 1 places five
-of them inside their intervals, and five of its six ages are 1.2 to 1.4
-times the point estimates. Schemes 2 and 3 place all six.
-
-Each scheme fixes one age, and every age of its chronogram is
-conditional on that age, so the chronogram does not carry the
-uncertainty of the study the age was taken from. Ages in Ma on the
-maximum-likelihood chronogram of each scheme, dated at $`10^{-5}`$, with
-the 2.5 and 97.5 percentiles over the 100 dated replicates:
+Because each scheme fixes a single point age on `ACP_root`, all
+downstream node ages are conditional on that anchor and omit the
+posterior credible interval of the donor study. The table below reports
+point ages (Ma) on the chronogram of each scheme dated at smoothing
+$`\lambda = 10^{-5}`$, followed in parentheses by the `2.5` and `97.5`
+percentiles across the 100 dated temporal bootstrap replicates.
 
 | Node | Scheme 1 (53.22 Ma) | Scheme 2 (41.82 Ma) | Scheme 3 (37.0 Ma) |
 |----|----|----|----|
@@ -800,85 +749,66 @@ the 2.5 and 97.5 percentiles over the 100 dated replicates:
 | Cacteae crown | 16.77 (14.54 to 18.66) | 13.76 (11.48 to 15.09) | 12.81 (10.61 to 14.15) |
 | Opuntioideae crown | 12.97 (11.25 to 14.81) | 10.71 (8.80 to 11.85) | 9.51 (7.91 to 10.98) |
 
-`inst/scripts/analysis-calibration-schemes.R` dates the three schemes.
+In
+[`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md),
+the wrapper roots and rescales the ML tree, then runs `treePL` priming
+and random-subsample cross-validation to select optimizer settings and
+the rate-smoothing penalty. After dating the ML tree, it applies those
+selected parameters unchanged across `num_bs = 100` randomly sampled
+temporal replicates (`seed = 79992967`, or all 500 replicates when
+`num_bs = NULL`). Per-replicate cross-validation across hundreds of
+1,208-terminal trees is computationally prohibitive (Maurin, 2020), so
+the resulting bootstrap age intervals hold the smoothing penalty fixed
+at the ML optimum.
 
-The
+Because `treePL` enforces a floor of one expected substitution across
+the analysed alignment, it clamped 563 branches of the reference ML tree
+(`300` terminal branches) to `0.0072992701` in rescaled units
+(`100 / 13,700` sites, logged in `cv_ML_tree.log`). Those clamped
+near-zero branches occur primarily on identical or nearly identical
+composite terminals and therefore receive small positive durations in
+the chronogram whose local effect on terminal-adjacent ages remains
+unmeasured.
+
+Module 10
+([`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md))
+is the longest step executed on a local workstation without a cluster
+scheduler to report completion. Setting `notify_email <- TRUE` in the
+`SETUP` block instructs
 [`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
-function runs the dating: it prepares the maximum-likelihood tree and
-the calibrations for `treePL`, selects the optimization parameters and
-the smoothing value, and dates the maximum-likelihood tree and the
-temporal replicates.
-
-Following Maurin (2020), the optimization parameters and the smoothing
-value are selected on the maximum-likelihood tree and applied unchanged
-to every temporal replicate. Repeating the cross-validation for each
-replicate is computationally prohibitive; as a consequence, the
-confidence intervals do not include uncertainty in the smoothing value.
-
-100 of the 500 temporal replicates, drawn at random with the seed of the
-run (`num_bs = 100`, `seed`), are then dated with those parameters;
-`num_bs = NULL` dates all of them. The dated replicates give the
-distribution of each node age, from which the confidence intervals are
-obtained.
-
-`treePL` does not accept a branch shorter than one expected substitution
-over the alignment. When it read the maximum-likelihood tree of the
-reference run, it set 563 branches (300 of them terminal) to that
-minimum, 0.0073 in the rescaled units (100 / 13 700 sites), and lists
-each one in its log (`cv_ML_tree.log`, “tiny branch length at … setting
-to 0.0072992701”). These are near-zero branches, such as those leading
-to identical or nearly identical composite terminals, which therefore
-receive a small nonzero duration in the chronogram. The effect of this
-on the ages of the shallowest nodes has not been measured.
-
-This is the longest step that runs on the local machine, and it has no
-scheduler to send a notification. With `notify_email <- TRUE` in the
-SETUP block,
-[`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
-sends an email when the run ends, with its status, start and end times,
-elapsed time, host, output paths and, if the run failed, the R error.
-This requires `MY_EMAIL` in `.Renviron` and a `blastula` credentials
-file created with
-[`blastula::create_smtp_creds_file()`](https://rstudio.github.io/blastula/reference/create_smtp_creds_file.html).
-`PhyloCactus` passes the path of that file to `blastula` and does not
-read it. A notification that cannot be sent is reported and does not
-fail the run. See
-[`?send_run_notification`](https://beeamerino.github.io/PhyloCactus/reference/send_run_notification.md).
+to dispatch a summary email via
+[`send_run_notification()`](https://beeamerino.github.io/PhyloCactus/reference/send_run_notification.md)
+containing exit status, wall-clock timings, output paths and any R error
+message. Email delivery requires `MY_EMAIL` in `~/.Renviron` together
+with a `blastula` SMTP credentials file whose path `PhyloCactus`
+forwards to `blastula` without reading; failed mail attempts print a
+console warning without aborting the dating run.
 
 #### Summarizing dated temporal bootstrap replicates
 
-The dated replicates are summarized with `TreeAnnotator`, the summary
-program of BEAST 2.7 (Bouckaert *et al*., 2019; Heled & Bouckaert,
-2013), following Maurin (2020).
-
-All replicates share the maximum-likelihood topology, so the summary
-estimates the distribution of node ages and does not compare topologies,
-and the choice of target tree does not change the ages.
-
-`TreeAnnotator` is run with the settings of Maurin (2020), 0% burn-in
-and mean node heights, and with the maximum clade credibility tree as
-target tree; Maurin (2020) notes that the other settings do not matter
-when every replicate has the same topology. It computes the mean age of
-each node and its interval across the dated replicates.
+Following Maurin (2020), the 100 dated temporal bootstrap chronograms
+are summarized outside R with `TreeAnnotator` (`BEAST` 2.7; Heled &
+Bouckaert, 2013; Bouckaert *et al*., 2019) using `0%` burn-in, mean node
+heights and the maximum clade credibility target option
+(`-burnin 0 -height mean -topology MCC`). Because all 100 temporal
+replicates share the identical ML tree topology, target-tree selection
+never alters branching order and `TreeAnnotator` simply aggregates the
+empirical age distribution at every node.
 
 ``` bash
 treeannotator -burnin 0 -height mean -topology MCC 8_Dating/Zuntini2024_young/bsTree_treePL.tree 8_Dating/Zuntini2024_young/dated_summary_hpd.tree
 ```
 
-The distributed summary (`phylocactus_chronogram_hpd.tree`, 2415 nodes)
-is the output of this command on the 100 dated replicates of scheme 1.
-Its node ages are the means of the replicates and its intervals the
-shortest that hold 95% of them, so they differ from the
-maximum-likelihood ages and percentiles of the table above.
-
-`TreeAnnotator` labels these intervals as highest posterior density
-(HPD) intervals because it is written for Bayesian analyses. Here they
-are confidence intervals from independently dated bootstrap replicates,
-not posterior distributions.
-
-Mean ages in Ma on the `TreeAnnotator` summary of each scheme, with the
-shortest interval that holds 95% of the 100 dated replicates (confidence
-intervals, not posterior intervals):
+On the 100 dated replicates of Scheme 1, `TreeAnnotator` writes the
+bundled reference chronogram (`phylocactus_chronogram_hpd.tree`, `2,415`
+total nodes and terminals) with replicate mean node heights. Each node’s
+`height_0.95_HPD` annotation stores the shortest interval containing
+`95%` of the bootstrap replicate ages, which is a frequentist bootstrap
+confidence interval rather than a Bayesian posterior interval despite
+`TreeAnnotator`’s `HPD` tag. Notice in the `TreeAnnotator` summary table
+below that the `6.44 Myr` shift in the Cactaceae crown mean across
+Schemes 1 to 3 (`26.60`, `21.74` and `20.16 Ma`) exceeds the `6.06 Myr`
+within-scheme bootstrap interval under Scheme 1 (`22.87` to `28.93 Ma`).
 
 | Node | Scheme 1 (53.22 Ma) | Scheme 2 (41.82 Ma) | Scheme 3 (37.0 Ma) |
 |----|----|----|----|
@@ -890,52 +820,45 @@ intervals, not posterior intervals):
 
 #### Selecting the rate-smoothing parameter
 
-In penalized likelihood dating, the rate-smoothing parameter
-($`\lambda`$) governs the roughness penalty that balances adherence to
-observed branch lengths against the enforcement of rate autocorrelation
-across ancestral-descendant lineages (Sanderson, 2002). When $`\lambda`$
-approaches zero, each branch is permitted its own independent
-substitution rate (approaching a clockless model); as $`\lambda`$
-increases toward infinity, rate variation across lineages is penalized
-until rates become identical across the entire tree (enforcing a strict
-molecular clock).
-
-Cross-validation (`randomcv`) removes subsets of the data, re-estimates
-rates and times without them, and scores the prediction error of each
-smoothing value as a chi-square ($`\chi^2`$); the value with the lowest
-$`\chi^2`$ is selected (Maurin, 2020).
-[`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
-evaluates one value per order of magnitude from $`10^3`$ to
-$`10^{-14}`$. The meaning of the selected value depends on the shape of
-the curve, which
+In penalized-likelihood dating, the smoothing parameter ($`\lambda`$)
+controls the roughness penalty trading off branch-length likelihood fit
+against parent-daughter rate autocorrelation (Sanderson, 2002),
+approaching free branch-specific rates as $`\lambda \to 0`$ and a strict
+molecular clock as $`\lambda \to \infty`$. Inside
+[`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md),
 [`run_treePL_cv()`](https://beeamerino.github.io/PhyloCactus/reference/run_treePL_cv.md)
-classifies and reports:
+runs random-subsample cross-validation (`randomcv`; Maurin, 2020) across
+one value per order of magnitude from $`10^3`$ down to $`10^{-14}`$ and
+classifies the resulting $`\chi^2`$ prediction-error profile into one of
+three diagnostic shapes.
 
-1.  **Interior minimum.** The curve decreases and then increases within
-    the grid. The chronogram is dated at the lowest value.
-2.  **Edge.** The lowest value lies at the end of the grid, and the
-    curve is still decreasing there. The optimum lies beyond the grid;
-    `cvstop` has to be extended and the analysis repeated before any age
-    is interpreted (Maurin, 2020).
-3.  **Plateau.** The curve decreases and then levels off, so that
-    smoothing values below a threshold fit the data about equally well.
-    The lowest $`\chi^2`$ is one of several equivalent values, and node
-    ages have to be reported across the plateau.
+An interior minimum occurs when $`\chi^2`$ drops and rises again inside
+the tested grid, allowing the tree to be dated unambiguously at the
+lowest-error $`\lambda`$. An edge minimum occurs when the lowest
+$`\chi^2`$ sits at the boundary of the grid while error is still
+falling, requiring `cvstop` to be extended further before ages are
+interpreted (Maurin, 2020). A plateau occurs when $`\chi^2`$ flattens
+across several small $`\lambda`$ orders of magnitude that fit the
+subsamples almost equally well, in which case node-age sensitivity
+should be inspected across the plateau with
+[`report_smoothing_sensitivity()`](https://beeamerino.github.io/PhyloCactus/reference/report_smoothing_sensitivity.md).
 
-Some random subsamples fit badly at intermediate smoothing values (0.1
-to about $`10^{-7}`$) but normally at the lowest values, so the
-chi-square summed over all subsamples is lowest at the smallest values.
-In the reference run (scheme 1) the fourth of the ten subsamples added
-18 to 31 times the median increment of the subsamples at $`10^{-2}`$ to
-$`10^{-7}`$.
+Individual `randomcv` subsamples occasionally suffer numerical spikes at
+intermediate smoothing values ($`10^{-1}`$ to $`10^{-7}`$) while
+behaving normally at smaller $`\lambda`$, artificially tilting the raw
+summed $`\chi^2`$ curve toward the bottom of the grid. In Scheme 1 of
+the reference run, subsample 4 added `18` to `31` times the median
+subsample increment across $`10^{-2}`$ to $`10^{-7}`$. To prevent single
+anomalous subsamples from dominating selection,
 [`run_treePL_cv()`](https://beeamerino.github.io/PhyloCactus/reference/run_treePL_cv.md)
-therefore leaves out of the selection a subsample that fails, or adds
-more than `cv_outlier_factor` (default 5) times the median increment of
-the subsamples, at any value of 0.1 or below, and compares the values on
-one set of subsamples. It warns when it does so, writes both curves to
-`cv_<label>_selection.csv` and its account to
-`cv_<label>_selection.txt`. `cv_outlier_factor = NULL` selects on every
-subsample.
+excludes any subsample that fails or exceeds `cv_outlier_factor = 5`
+times the median increment at $`\lambda \le 0.1`$, logs both raw and
+filtered curves to `cv_<label>_selection.csv` and
+`cv_<label>_selection.txt`, and allows unfiltered selection via
+`cv_outlier_factor = NULL`. Once dating and sensitivity checks complete,
+proceed to [Tutorial 3: Visualization and metadata
+integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html)
+to combine the ML tree and chronogram with IUCN Red List assessments.
 
 ``` r
 
@@ -962,14 +885,13 @@ constraints <- read.csv(system.file("extdata", "cactus_constraints.csv", package
 ml_tree <- ape::read.tree(paths$best_tree)
 tip_labels <- ml_tree$tip.label
 
-# `numsites` must be the length of the matrix RAxML-NG actually analysed, not a rounded figure.
+# `numsites` must be the length of the alignment RAxML-NG actually analysed, not a rounded figure.
 # treePL uses it to convert branch lengths into expected substitution counts, so it is read from
-# the header of the matrix Module 7 reported as analysed. `paths$analysed_phy` already resolves to the
-# reduced PHYLIP when terminals were collapsed and to the supermatrix when they were not, so no
-# second guess at the filename is needed here.
+# the header of the alignment Module 7 reported as analysed. `paths$analysed_phy` already resolves to
+# the reduced PHYLIP when terminals were collapsed and to the supermatrix when they were not.
 phy_header <- strsplit(trimws(readLines(paths$analysed_phy, n = 1)), "\\s+")[[1]]
 num_sites <- as.integer(phy_header[2])
-cat("   Matrix analysed:", paths$analysed_phy, "-", phy_header[1], "taxa x", num_sites, "sites\n")
+cat("   Alignment analysed:", paths$analysed_phy, "-", phy_header[1], "taxa x", num_sites, "sites\n")
 
 # Rooting terminals, declared once in Module 8 and re-derived here so this block also runs
 # standalone after a restart.
@@ -986,9 +908,7 @@ root_node <- ape::Ntip(rooted_ml) + 1L
 tips_for <- function(column, value) calibration_tips(constraints, column, value, tip_labels)
 
 # Bounds are declared per node, but the nodes are nested and an ultrametric tree forces every
-# ancestor to be older than each of its descendants. A set that is defensible row by row can still
-# describe a tree that cannot exist, and treePL does not report the violation: it pins the
-# offending node to a bound and returns a chronogram that reads like an estimate.
+# ancestor to be older than each of its descendants.
 check_calibration_consistency(calibs, rooted_ml, constraints)
 
 cfg_lines <- c()
@@ -1005,27 +925,16 @@ for (i in seq_len(nrow(calibs))) {
   cfg_lines <- c(cfg_lines, mrca_line, min_line, max_line)
 }
 
-# Node-identity assertions. With Talinaceae rooting the tree, the root is the crown of the ACPT
-# clade and ACP_root is an internal node with a parent branch, which makes its age identifiable.
-#
-# What still has to hold, and what these lines check:
-#   1. The rooting clade is monophyletic. Rooting on a single terminal instead of the clade leaves
-#      the lineage paraphyletic and collapses its crown onto the root, which silently reassigns
-#      every bound addressed by that lineage.
-#   2. ACP_root resolves to a node that is NOT the root, so the fixed age is placed on an internal
-#      node and not on the deepest split of the tree.
-#   3. ACP_root is monophyletic. If the likelihood placed Talinaceae inside the ACP clade, the
-#      calibration would be addressing something other than the node it was written for.
-# Lines 1 and 3 assert relationships that the constraint imposes: Talinaceae is a constrained clade, and
-# in the unrooted tree its bipartition is that of the ACP clade. They cannot fail on a constrained
-# run; they guard the rooting and the calibrated node, not a result of the data.
+# Node-identity assertions:
+#   1. The rooting clade is monophyletic.
+#   2. ACP_root resolves to an internal node that is NOT the root.
+#   3. ACP_root is monophyletic.
 stopifnot(ape::is.monophyletic(rooted_ml, grep("^(Talinum|Talinella)_", tip_labels, value = TRUE)))
 acp_tips <- tips_for("Family", "Cactaceae;Anacampserotaceae;Portulacaceae")
 stopifnot(ape::getMRCA(rooted_ml, acp_tips) != root_node)
 stopifnot(ape::is.monophyletic(rooted_ml, acp_tips))
 
-# The resolution of the ACPT quartet is estimated by this run, so it is reported and not asserted. Whether Cactaceae_Anacampserotaceae_stem can be reactivated in
-# calibrations_bounds.csv depends on what this prints.
+# The resolution of the ACPT quartet is estimated by this run, so it is reported and not asserted.
 cact_anac <- tips_for("Family", "Cactaceae;Anacampserotaceae")
 anac_por  <- tips_for("Family", "Anacampserotaceae;Portulacaceae")
 cact_por  <- tips_for("Family", "Cactaceae;Portulacaceae")
@@ -1037,10 +946,8 @@ cat("   Anacampserotaceae + Portulacaceae monophyletic: ",
 cat("   Cactaceae + Portulacaceae monophyletic: ",
     ape::is.monophyletic(rooted_ml, cact_por), "\n")
 
-# `num_sites` here is the true length of the analysed matrix, which is what belongs in a file
-# meant to document the analysis. `automate_treePL()` rescales branch lengths and divides this
-# value by the same factor before handing a copy to `treePL`, so the substitution count per
-# branch stays correct. The copy it actually runs is written to `auto_results/ML_tree/`.
+# `num_sites` here is the true length of the analysed supermatrix. `automate_treePL()` rescales
+# branch lengths and divides this value by the same factor before handing a copy to `treePL`.
 treepl_cfg <- c(
   paste0("numsites = ", num_sites),
   cfg_lines,
@@ -1053,15 +960,14 @@ writeLines(treepl_cfg, calibrations_cfg_path)
 cat("   Calibrations compiled successfully to:", calibrations_cfg_path, "\n")
 
 # 2. Dating with automate_treePL()
-cat("\nRunning automated `treePL` wrapper script over maximum-likelihood tree and bootstrap replicates...\n")
+cat("\nRunning automated `treePL` wrapper script over ML tree and bootstrap replicates...\n")
 
 # Priming, cross-validation and dating follow the protocol of Maurin (2020, arXiv:2008.07054) and
 # run through run_treePL_cv(). Priming is repeated with consecutive seeds from the seed of the run
 # (0.5.5; up to 0.5.4 every repeat had the same seed and gave the same parameters), and the
 # priming parameters are the lowest of the repeats,
 # cross-validation uses `randomcv`, and the smoothing grid runs from 1e+03 to 1e-14, one value per
-# order of magnitude. The grid extends well below the 1e-06 to 1e-08 range reported by Maurin, so
-# that a plateau can be distinguished from a search that stopped at the edge of the grid.
+# order of magnitude.
 #
 # The seed fixes every stochastic step of the dating. 79992967 is the seed of the reference run:
 # keep it to reproduce the published chronogram, or change it for an independent run. The published
@@ -1093,13 +999,8 @@ if (file.exists(file.path(dating_dir, "BestTree_treePL.tree"))) {
   cat("   Best ML Chronogram:\n")
   cat("     - File path:", file.path(dating_dir, "BestTree_treePL.tree"), "\n")
   cat("     - Root age:", max(ape::node.depth.edgelength(ml_chronogram)), "Mya\n")
-  cat("     - Number of tips:", length(ml_chronogram$tip.label), "\n")
+  cat("     - Number of terminals:", length(ml_chronogram$tip.label), "\n")
 
-  # A node whose age equals one of its own bounds was not estimated: penalized likelihood returned
-  # the constraint, and the chronogram gives no sign of it. ACP_root is fixed (min = max), so it
-  # sits on its bound by construction; the check matters when a bound with min < max is added.
-  # The bootstrap chronograms are passed because a single point estimate can land just inside
-  # a bound while the underlying age is unidentifiable, and only the replicates separate the two.
   bs_chronograms <- file.path(dating_dir, "bsTree_treePL.tree")
   adherence <- report_bound_adherence(
     ml_chronogram, calibs, constraints,
@@ -1111,11 +1012,6 @@ if (file.exists(file.path(dating_dir, "BestTree_treePL.tree"))) {
 cat("--------------------------------------------\n")
 
 # 4. The cross-validation curves
-# run_treePL_cv() reported the shape of the curve when it ran (interior minimum, edge or plateau).
-# cv_ML_tree_selection.csv holds the chi-square summed over every random subsample and, beside it,
-# the sum without the anomalous subsamples, on which the smoothing was selected (NA where a value
-# was left out). Values from 1 upward are of the order of 1e38 or more: treePL fails numerically at
-# high smoothing, and those rows carry no information.
 cv_file <- file.path(dating_dir, "auto_results", "ML_tree", "cv_ML_tree_selection.csv")
 if (file.exists(cv_file)) {
   cv_tab <- read.csv(cv_file)
@@ -1123,10 +1019,6 @@ if (file.exists(cv_file)) {
 }
 
 # 5. Smoothing sensitivity
-# The same tree dated across the grid and beyond it. ACP_root is the only calibrated node, and its
-# age is fixed, so the ages read are those of the root and of the crowns of Cactaceae, Cactoideae
-# without Blossfeldia (Subfam of Blossfeldia is "Blossfeldia"), Cacteae and Opuntioideae, given to `nodes` as sets of terminals. Read the range of each node from
-# 1e-14 to 1e-02; values of 1 and above lie outside the part of the curve the selection reads.
 sensitivity_cfg <- file.path(dating_dir, "auto_results", "ML_tree", "configure_smooth_ML_tree")
 if (file.exists(sensitivity_cfg)) {
   cat("\nRunning smoothing sensitivity analysis across 1e-14 to 100...\n")
@@ -1148,16 +1040,50 @@ if (file.exists(sensitivity_cfg)) {
 }
 ```
 
-## Conclusion
+#### Comparing secondary calibration schemes across `ACP_root`
 
-Stage 2 ends with the maximum-likelihood tree, its bootstrap support,
-and the dated chronogram with confidence intervals for node ages.
+Calling
+[`evaluate_calibration_schemes()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_calibration_schemes.md)
+dates any remaining secondary calibration schemes declared in
+`calibrations_bounds.csv` (`Zuntini2024_young` at `53.22 Ma`,
+`RamirezBarahona2020` at `41.82 Ma` and `Arakaki2011` at `37.0 Ma`) or
+reuses existing `BestTree_treePL.tree` and `bsTree_treePL.tree`
+chronograms when `overwrite = FALSE`. Across all three folders under
+`8_Dating/`, the function extracts maximum-likelihood ages, `2.5` and
+`97.5` replicate quantiles, and (when `dated_summary_hpd.tree` from
+`TreeAnnotator` is present) mean node heights and `95%` intervals across
+the root and the crowns of Cactaceae, Cactoideae without *Blossfeldia*,
+Cacteae and Opuntioideae, and writes
+`8_Dating/TABLE_ages_calibration_schemes.csv`.
 
-Tutorial 3 adds IUCN Red List assessments and produces the tree,
-chronogram and conservation figures.
+Because penalized likelihood penalizes parent-to-daughter rate jumps
+through a non-scale-invariant roughness term, node ages across the three
+fixed `ACP_root` anchors are near-proportional rescalings rather than
+exact scalar multiples. As an independent paleobotanical check,
+tricolpate fossil pollen recovered from `15.6 Ma` evaporites of the
+Tehuacán Formation by Ramírez-Arriaga *et al*. (2026) and compared with
+*Cephalocereus* and *Mammillaria* implies an exploratory minimum of
+`15.6 Ma` on `Cactoideae_without_Blossfeldia_crown` (the most recent
+common ancestor uniting Pachycereeae and Cacteae on this topology); all
+three schemes return that crown at or above `15.6 Ma` (`21.54`, `17.90`
+and `16.42 Ma` on the maximum-likelihood chronograms; `21.12`, `17.13`
+and `15.62 Ma` in `TreeAnnotator` replicate means).
 
-[Continue to Tutorial 3: Visualization and metadata
-integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html)
+``` r
+
+# 6. Compare all three secondary calibration schemes on ACP_root
+scheme_ages <- evaluate_calibration_schemes(
+  output_dir = output_dir,
+  run_prefix = run_prefix,
+  supermatrix_file = supermatrix_file,
+  dating_dir = "8_Dating",
+  scheme_dirs = scheme_dirs,
+  treepl_bin = treepl_path,
+  num_bs = 100L,
+  seed = 79992967L
+)
+print(scheme_ages)
+```
 
 ## References
 
@@ -1207,6 +1133,9 @@ integration](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus
 - Kozlov *et al*., 2019. RAxML-NG: a fast, scalable and user-friendly
   tool for maximum likelihood phylogenetic inference. *Bioinformatics*,
   35(21), 4453–4455. <https://doi.org/10.1093/bioinformatics/btz305>
+- Kubatko & Degnan, 2007. Inconsistency of phylogenetic estimates from
+  concatenated data under coalescence. *Systematic Biology*, 56(1),
+  17–24. <https://doi.org/10.1080/10635150601146041>
 - Lemoine *et al*., 2018. Renewing Felsenstein’s phylogenetic bootstrap
   in the era of big data. *Nature*, 556(7702), 452–456.
   <https://doi.org/10.1038/s41586-018-0043-0>

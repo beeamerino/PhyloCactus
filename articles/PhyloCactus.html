@@ -5,11 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Get started • PhyloCactus</title>
-<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.9">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.9">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.9">
-<link rel="manifest" href="../site.webmanifest?v=0.5.9">
+<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.10">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.10">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.10">
+<link rel="manifest" href="../site.webmanifest?v=0.5.10">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/PhyloCactus.Rmd" class="external-link"><code>vignettes/PhyloCactus.Rmd</code></a></small>
       <div class="d-none name"><code>PhyloCactus.Rmd</code></div>
@@ -79,108 +79,114 @@ Meriño</h4>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>Multilocus datasets assembled from GenBank inherit the heterogeneity
-of decades of deposition: inconsistent locus annotations, duplicated
-accessions, records without vouchers, orthographic variants and
-nomenclatural synonyms. Converting these records into a phylogenetic
-matrix requires taxonomic curation against an accepted checklist
-(Korotkova <em>et al</em>., 2021), and quality control of each
-alignment. The difficulty increases in plant lineages that diversified
-recently and rapidly. Low plastid divergence leaves few informative
-sites per locus. Incomplete lineage sorting (ILS) and reticulate
-evolution make the histories of loci differ from each other and from the
-species tree, a discordance that a concatenated analysis does not model.
-Errors of orthology assessment have other sources: paralogous copies,
-and homeologous copies left by hybridization or polyploidy, as in the
-nuclear ribosomal ITS region. Both kinds of problem can bias the
-inferred topology.</p>
-<p><strong>Cactaceae</strong>, one of the largest succulent radiations
-of the Neotropics (Arakaki <em>et al</em>., 2011; Hernández-Hernández
-<em>et al</em>., 2014; Guerrero <em>et al</em>., 2019), combine these
-properties, and their GenBank record is irregular in taxonomic and locus
-coverage. <code>PhyloCactus</code> was developed on this family and
-implements its assembly and analysis as a reproducible workflow.</p>
-<p><code>PhyloCactus</code> is an R package for assembling, curating and
-analyzing multilocus sequence datasets built from public DNA sequences.
-It covers sequence retrieval from GenBank, quality control, phylogenetic
-inference, divergence time estimation, visualization and comparison with
-published phylogenies.</p>
+<p>Multilocus sequence datasets assembled from GenBank inherit the
+heterogeneity of decades of deposition: inconsistent locus annotations,
+duplicated accessions, unvouchered records, orthographic variants and
+nomenclatural synonyms. Researchers who build a phylogenetic supermatrix
+from public records must reconcile species names against an accepted
+checklist (Korotkova <em>et al</em>., 2021) and screen each locus
+alignment for sequence and annotation artefacts. Those curation
+challenges intensify in plant lineages that diversified recently and
+rapidly, where low plastid divergence leaves few parsimony-informative
+sites per locus. Incomplete lineage sorting (ILS), hybridization and
+introgression make individual gene trees diverge from one another and
+from the species tree, a discordance that concatenation does not model.
+Orthology errors also enter through paralogous copies and homeologous
+ribotypes retained after hybridization or polyploidy, particularly in
+the nuclear ribosomal <code>ITS</code> region, and both sources of
+conflict can bias the inferred topology.</p>
+<p><strong>Cactaceae</strong> form one of the largest succulent
+radiations of the Americas (Arakaki <em>et al</em>., 2011;
+Hernández-Hernández <em>et al</em>., 2014; Guerrero <em>et al</em>.,
+2019), combining rapid diversification with uneven taxonomic and locus
+coverage in GenBank. Built on this family, <code>PhyloCactus</code>
+(<code>0.5.10</code>) organizes fourteen R modules across five
+analytical stages. Those five stages cover GenBank clustering, alignment
+quality control, constrained maximum-likelihood (ML) inference and
+penalized-likelihood dating, IUCN Red List synthesis, topological
+comparison against published trees, and locus-by-locus specimen
+identification with <code>IdTaxa</code> (Murali <em>et al</em>.,
+2018).</p>
 </div>
 <div class="section level2">
 <h2 id="design">Design<a class="anchor" aria-label="anchor" href="#design"></a>
 </h2>
-<p>Each analytical step relies on established software, but chaining
-those programs by hand requires ad hoc scripts in which parameters,
-intermediate files and decisions are easily lost.
-<code>PhyloCactus</code> wraps each step in a function with explicit
-arguments and documented outputs, and the outputs of one module are the
-inputs of the next. Every module writes its parameters and results to
-disk, so that an analysis can be traced from the retrieved sequences to
-the final chronogram and resumed from any completed module.</p>
+<p>Each analytical step relies on established R packages and
+command-line binaries. Ad hoc shell scripts that chain external binaries
+by hand make parameter choices, taxonomic filters and intermediate
+alignments difficult to audit. In R, <code>PhyloCactus</code> wraps each
+step in a function with explicit arguments and numbered folder
+conventions so the disk outputs of one module feed directly into the
+next. Every module logs its configuration and provenance tables to disk,
+allowing full traceability from raw GenBank clusters to the chronogram
+and clean resumption from any completed checkpoint.</p>
 </div>
 <div class="section level2">
 <h2 id="workflow">Workflow<a class="anchor" aria-label="anchor" href="#workflow"></a>
 </h2>
-<p>The workflow comprises fourteen modules grouped in five stages.</p>
 <div class="figure" style="text-align: center">
-<img src="figures/Fig1_PhyloCactus_Workflow.png" class="r-plt" alt="**Figure 1.** Conceptual framework of the PhyloCactus pipeline: the phylogeny (Stages 1 to 4, Modules 1 to 13) and molecular identification (Stage 5, Module 14)." width="100%"><p class="caption">
-<strong>Figure 1.</strong> Conceptual framework of the PhyloCactus
-pipeline: the phylogeny (Stages 1 to 4, Modules 1 to 13) and molecular
-identification (Stage 5, Module 14).
+<img src="figures/Fig1_PhyloCactus_Workflow.png" class="r-plt" alt="**Figure 1.** Modular architecture of `PhyloCactus` (`0.5.10`), linking the phylogenetic pipeline (Stages 1 to 4, Modules 1 to 13) and the 15-locus molecular identification library and classifier (Stage 5, Module 14)." width="100%"><p class="caption">
+<strong>Figure 1.</strong> Modular architecture of
+<code>PhyloCactus</code> (<code>0.5.10</code>), linking the phylogenetic
+pipeline (Stages 1 to 4, Modules 1 to 13) and the 15-locus molecular
+identification library and classifier (Stage 5, Module 14).
 </p>
 </div>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Data assembly and preparation (Modules 1 to 6)</strong>:
-retrieval of orthologous sequence clusters with <code>phylotaR</code>,
-alignment with <code>MAFFT</code>, masking of unreliable alignment
-regions with <code>DECIPHER</code> (Wright, 2024), a saturation screen,
-taxonomic check against the Caryophyllales.org checklist, and
-concatenation into a partitioned supermatrix.</li>
-<li>
-<strong>Phylogenetic Inference and Dating (Modules 7 to
-10)</strong>: substitution model selection per partition with
-<code>ModelTest-NG</code> under AICc, constrained maximum-likelihood
-inference with <code>RAxML-NG</code>, Felsenstein bootstrap proportions
-(FBP), temporal bootstrap replicates, and penalized likelihood dating
-with <code>treePL</code>.</li>
-<li>
-<strong>Visualization and metadata integration (Modules 11 and
-12)</strong>: IUCN Red List assessments retrieved with
-<code>rredlist</code>, and tree, chronogram and conservation figures.
-Tutorial 3 draws every node with its FBP;
-<code><a href="../reference/integrate_publication_tree.html">integrate_publication_tree()</a></code>, which Tutorial 3 does not
-call, collapses nodes with FBP &lt; 70
-(<code>collapse_cutoff = 0.70</code>) into soft polytomies for data
-visualization.</li>
-<li>
-<strong>Validation (Module 13)</strong>: Robinson-Foulds and
-information-theoretic distances and multidimensional scaling (MDS) of
-tree space (<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code>) against published
-phylogenies.</li>
-<li>
-<strong>Molecular identification (Module 14)</strong>: builds a
-reference library of 15 loci from the same <code>phylotaR</code> mining
-in Stage 1, validates it, and identifies a sample (sequences, an
-assembly or Illumina reads) against it, locus by locus, in three states:
-species, genus or no answer.</li>
-</ol>
-<p>Each stage can be run on its own, from the outputs of the previous
-one.</p>
+<p>The fourteen modules run sequentially across five independent stages,
+each reading the numbered output directories written by the stage before
+it. Stage 1 (Modules 1 to 6) retrieves orthologous sequence clusters
+from GenBank via <code>phylotaR</code> (Bennett <em>et al</em>., 2018),
+aligns each locus with <code>MAFFT</code>, masks ambiguous columns with
+<code>DECIPHER</code> (Wright, 2024) and screens alignments for
+substitution saturation. It then reconciles ingroup binomials strictly
+against accepted names in the Caryophyllales.org checklist, realigns
+ingroup and outgroup taxa jointly, and concatenates the retained
+alignments into a partitioned supermatrix.</p>
+<p>Stage 2 (Modules 7 to 10) selects a nucleotide substitution model per
+partition in <code>ModelTest-NG</code> (Darriba <em>et al</em>., 2020)
+under the corrected Akaike information criterion (AICc; Hurvich &amp;
+Tsai, 1989) and estimates the ML tree in <code>RAxML-NG</code> under a
+multifurcating constraint tree. Felsenstein bootstrap proportions (FBP)
+and transfer bootstrap expectation (TBE) are mapped onto the ML tree
+before <code>treePL</code> estimates divergence times across the ML tree
+and temporal bootstrap replicates by penalized likelihood. Stage 3
+(Modules 11 and 12) integrates species-level IUCN Red List categories
+retrieved via <code>rredlist</code> into tree, chronogram and
+conservation graphics; Tutorial 3 displays all internal nodes by support
+class, whereas <code><a href="../reference/integrate_publication_tree.html">integrate_publication_tree()</a></code> collapses
+unconstrained nodes with FBP &lt; 70
+(<code>collapse_cutoff = 0.70</code>) into soft polytomies.</p>
+<p>Stage 4 (Module 13) evaluates topological congruence between the ML
+tree (or chronogram) and published trees using normalized
+Robinson-Foulds and information-theoretic distances projected into tree
+space by classical multidimensional scaling
+(<code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code> and
+<code><a href="../reference/plot_tree_space.html">plot_tree_space()</a></code>). Stage 5 (Module 14) builds and
+cross-validates a 15-locus reference library from the Stage 1
+<code>phylotaR</code> clusters across Sanger and plastome records.
+Unknown Sanger amplicons, assembled plastomes, nuclear assemblies or raw
+Illumina reads are classified locus by locus with <code>IdTaxa</code>
+into species assignment, genus assignment or taxonomic abstention
+(<code>no answer</code>), separated explicitly from loci absent from the
+query (<code>Locus not in query</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="section level3">
-<h3 id="install-phylocactus">Install PhyloCactus<a class="anchor" aria-label="anchor" href="#install-phylocactus"></a>
+<h3 id="install-phylocactus">Install <code>PhyloCactus</code><a class="anchor" aria-label="anchor" href="#install-phylocactus"></a>
 </h3>
-<p>Install the development version directly from GitHub:</p>
+<p><code>PhyloCactus</code> (<code>0.5.10</code>) is hosted on GitHub
+and installs into R with <code>remotes::install_github()</code> once
+CRAN and Bioconductor dependencies are present on the machine.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"beeamerino/PhyloCactus"</span><span class="op">)</span></span></code></pre></div>
-<p>Verify that the package has been installed:</p>
+<p>Once installation finishes, load <code>PhyloCactus</code> in R and
+verify with <code>packageVersion("PhyloCactus")</code> that the active
+library resolves <code>0.5.10</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
 <span></span>
@@ -189,19 +195,26 @@ one.</p>
 <div class="section level3">
 <h3 id="configuring-the-system-path">Configuring the system PATH<a class="anchor" aria-label="anchor" href="#configuring-the-system-path"></a>
 </h3>
-<p>If R does not find an executable, add its installation directory to
-<code>PATH</code> in <code>.Renviron</code>:</p>
+<p>Command-line programs installed via Homebrew, Conda or custom binary
+folders may sit outside the default <code>PATH</code> inherited by
+graphical R front ends such as RStudio. In R,
+<code>usethis::edit_r_environ()</code> opens the user-level
+<code>~/.Renviron</code> file where additional executable directories
+are declared across sessions.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">edit_r_environ</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>For example:</p>
+<p>Add the binary folder to <code>PATH</code> inside
+<code>~/.Renviron</code> and restart R so <code><a href="https://rdrr.io/r/base/Sys.which.html" class="external-link">Sys.which()</a></code>
+locates external binaries (<code>MAFFT</code>, <code>RAxML-NG</code>,
+<code>ModelTest-NG</code> and <code>treePL</code>) across every
+<code>PhyloCactus</code> module.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="va">PATH</span><span class="op">=</span><span class="st">"/path/to/your-app/bin:</span><span class="va">${PATH}</span><span class="st">"</span></span></code></pre></div>
-<p>Restart the R session after saving the file.</p>
 </div>
 <div class="section level3">
 <h3 id="r-package-dependencies">R package dependencies<a class="anchor" aria-label="anchor" href="#r-package-dependencies"></a>
 </h3>
-<p><code>PhyloCactus</code> depends on packages from CRAN, Bioconductor
-and GitHub:</p>
+<p><code>PhyloCactus</code> draws its R dependencies from GitHub,
+Bioconductor and CRAN as summarized in the repository table below.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -234,7 +247,11 @@ and GitHub:</p>
 </tr>
 </tbody>
 </table>
-<p>Install the Bioconductor packages with:</p>
+<p>Because <code>remotes::install_github()</code> does not query
+Bioconductor repositories automatically unless configured, install
+<code>DECIPHER</code>, <code>Biostrings</code> and <code>ggtree</code>
+first through <code>BiocManager::install()</code> so alignment masking
+and tree plotting compile cleanly.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"BiocManager"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"BiocManager"</span><span class="op">)</span></span>
@@ -244,11 +261,13 @@ and GitHub:</p>
 <h4 id="phylotar">
 <code>phylotaR</code><a class="anchor" aria-label="anchor" href="#phylotar"></a>
 </h4>
-<p><a href="https://github.com/ropensci/phylotaR" class="external-link"><code>phylotaR</code></a>
-(Bennett <em>et al</em>. 2018; Wang <em>et al</em>. 2026) retrieves
-orthologous DNA sequences from GenBank by BLAST-based clustering, which
-does not depend on the gene names given in the records. Install it from
-GitHub:</p>
+<p>Module 1 relies on <a href="https://github.com/ropensci/phylotaR" class="external-link"><code>phylotaR</code></a>
+(Bennett <em>et al</em>., 2018; Wang <em>et al</em>., 2026), which
+clusters GenBank sequences by all-by-all <code>BLAST+</code> similarity
+rather than raw GenBank annotation labels and is maintained on GitHub
+outside CRAN. Install <code>ropensci/phylotaR</code> with
+<code>remotes::install_github()</code> so R links the current package
+release to local <code>BLAST+</code> binaries.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
@@ -256,24 +275,26 @@ GitHub:</p>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">'ropensci/phylotaR'</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
-<h4 id="blastula-optional">blastula (optional)<a class="anchor" aria-label="anchor" href="#blastula-optional"></a>
+<h4 id="blastula-optional">
+<code>blastula</code> (optional)<a class="anchor" aria-label="anchor" href="#blastula-optional"></a>
 </h4>
-<p><a href="https://github.com/rstudio/blastula" class="external-link"><code>blastula</code></a> is
-used only to send an email when a long analysis running on the local
-machine ends. <code><a href="../reference/automate_treePL.html">automate_treePL()</a></code> accepts
-<code>notify = TRUE</code> for that, and
-<code><a href="../reference/send_run_notification.html">send_run_notification()</a></code> can be called from any script. It
-is a suggested dependency, not a required one, so
-<code>PhyloCactus</code> installs and runs without it; the only
-difference is that the notification reports on the console that it is
-sending nothing. Install it from CRAN if you want it:</p>
+<p><a href="https://github.com/rstudio/blastula" class="external-link"><code>blastula</code></a>
+dispatches optional completion emails when long local runs finish, such
+as <code>automate_treePL(..., notify_email = TRUE)</code> or standalone
+calls to <code><a href="../reference/send_run_notification.html">send_run_notification()</a></code>. Because
+<code>blastula</code> is listed under <code>Suggests</code> rather than
+<code>Imports</code>, <code>PhyloCactus</code> installs and executes
+normally without it, printing a console notice instead of sending mail
+when the package is absent. Users who want automated email alerts can
+install <code>blastula</code> from CRAN.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"blastula"</span><span class="op">)</span></span></code></pre></div>
-<p>Two things are configured outside the package: the address in
-<code>MY_EMAIL</code>, which <code><a href="../reference/send_run_notification.html">send_run_notification()</a></code> and
-the cluster functions read as their default recipient, and the
-credentials file, whose path <code>PhyloCactus</code> passes to
-<code>blastula</code> without reading it:</p>
+<p>In <code>R/notifications.R</code>,
+<code><a href="../reference/send_run_notification.html">send_run_notification()</a></code> reads the recipient address from
+<code>MY_EMAIL</code> in <code>~/.Renviron</code> and forwards the path
+of the <code>blastula</code> credentials file
+(<code>~/.blastula_gmail</code> by default) to
+<code><a href="https://rstudio.github.io/blastula/reference/credential_helpers.html" class="external-link">blastula::creds_file()</a></code> without parsing its contents.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">edit_r_environ</span><span class="op">(</span><span class="op">)</span>   <span class="co"># add: MY_EMAIL=you@example.org</span></span>
 <span></span>
@@ -282,19 +303,23 @@ credentials file, whose path <code>PhyloCactus</code> passes to
 <span>  user <span class="op">=</span> <span class="st">"you@example.org"</span>,</span>
 <span>  provider <span class="op">=</span> <span class="st">"gmail"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>For a Gmail account, use an application password, not the account
-password. The credentials file belongs outside any repository, and
-<code>PhyloCactus</code> only hands its path to <code>blastula</code>.
-Set <code>PHYLOCACTUS_SMTP_CREDS</code> in your <code>.Renviron</code>
-to keep it somewhere other than <code>~/.blastula_gmail</code>.</p>
+<p>For Gmail SMTP servers,
+<code><a href="https://rstudio.github.io/blastula/reference/create_smtp_creds_file.html" class="external-link">blastula::create_smtp_creds_file()</a></code> requires a 16-character
+Google app password rather than the account login password, and
+<code>PHYLOCACTUS_SMTP_CREDS</code> in <code>~/.Renviron</code>
+overrides <code>~/.blastula_gmail</code> whenever the credentials file
+sits outside <code>$HOME</code>.</p>
 </div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="external-software">External software<a class="anchor" aria-label="anchor" href="#external-software"></a>
 </h2>
-<p>The following software must be installed separately and available on
-the system <code>PATH</code>:</p>
+<p><code>PhyloCactus</code> invokes external command-line tools through
+the system <code>PATH</code> or binary paths declared in
+<code>~/.Renviron</code>. The table below lists each executable, the
+build version used in the October 2026 reference run, the tutorials that
+call it, and its primary methodological reference.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -342,8 +367,7 @@ Evol.</em>
 <tr class="even">
 <td align="left"><a href="https://github.com/amkozlov/raxml-ng" class="external-link"><code>RAxML-NG</code></a></td>
 <td align="left">1.2.2</td>
-<td align="left">Constrained maximum-likelihood inference and bootstrap
-support</td>
+<td align="left">Constrained ML inference and FBP</td>
 <td align="left">Tutorial 2</td>
 <td align="left">Kozlov <em>et al</em>. (2019)
 <em>Bioinformatics</em>
@@ -359,7 +383,7 @@ support</td>
 </tr>
 <tr class="even">
 <td align="left"><a href="https://www.beast2.org/treeannotator/" class="external-link"><code>TreeAnnotator</code></a></td>
-<td align="left">2.7.7 (BEAST 2.7)</td>
+<td align="left">2.7.7 (<code>BEAST</code> 2.7)</td>
 <td align="left">Summary of the dated replicates; run outside the
 package</td>
 <td align="left">Tutorial 2</td>
@@ -423,23 +447,34 @@ Bioinformatics</em>
 <div class="section level2">
 <h2 id="package-structure">Package structure<a class="anchor" aria-label="anchor" href="#package-structure"></a>
 </h2>
-<p>Each function performs one analytical task, and its outputs are the
-documented inputs of the next module. Individual modules can therefore
-be used in other workflows, analyses can be resumed from intermediate
-stages, and each stage writes its own log files.</p>
+<p>In <code>PhyloCactus</code> (<code>0.5.10</code>), each exported
+wrapper corresponds to one numbered stage directory
+(<code>1_phylotaR_out_Ingroup/</code> through
+<code>11_barcoding/</code>) and writes plain-text FASTA, PHYLIP, CSV or
+Newick files read by the next module. Scripts can therefore call any
+module standalone, check intermediate CSV audit logs between steps, or
+restart after a cluster timeout without repeating upstream
+<code>phylotaR</code>, <code>MAFFT</code> or <code>RAxML-NG</code>
+runs.</p>
 </div>
 <div class="section level2">
 <h2 id="typical-output-structure">Typical output structure<a class="anchor" aria-label="anchor" href="#typical-output-structure"></a>
 </h2>
-<p>Each module writes to its own numbered directory: FASTA files,
-alignments, metadata tables, partition files, trees in Newick or NEXUS
-format, and summary reports. A completed module does not need to be
-repeated when a later one is rerun.</p>
+<p>A full run populates numbered subdirectories under
+<code>base_dir</code> with unaligned and aligned FASTA alignments, CSV
+provenance registries, <code>RAxML-NG</code> partition files, Newick and
+NEXUS trees, and standalone HTML barcoding reports. Upstream folders
+remain unchanged on disk when later modules are re-run under new
+substitution models, secondary calibration bounds or <code>IdTaxa</code>
+confidence cutoffs.</p>
 </div>
 <div class="section level2">
 <h2 id="learning-pathway">Learning pathway<a class="anchor" aria-label="anchor" href="#learning-pathway"></a>
 </h2>
-<p>The tutorials follow the order of the workflow:</p>
+<p>Seven tutorials accompany this introductory guide and follow the five
+stages of the <code>PhyloCactus</code> (<code>0.5.10</code>) workflow
+from raw sequence retrieval to molecular specimen identification and
+function lookup.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -474,13 +509,14 @@ estimation</td>
 <tr class="odd">
 <td align="left"><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html"><strong>Tutorial
 5</strong></a></td>
-<td align="left">Molecular identification (DNA barcoding): the reference
-library and its validation</td>
+<td align="left">Molecular identification (DNA barcoding): the 15-locus
+reference library and its cross-validation</td>
 </tr>
 <tr class="even">
 <td align="left"><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html"><strong>Tutorial
 6</strong></a></td>
-<td align="left">Identifying a sample: worked examples and rates</td>
+<td align="left">Identifying a sample: eight worked input examples, HTML
+reports and validation rates</td>
 </tr>
 <tr class="odd">
 <td align="left"><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html"><strong>Function
@@ -494,10 +530,10 @@ dictionary</td>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
-<p>With <code>PhyloCactus</code> and its external dependencies
-installed, continue with <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html">Tutorial
-1: Data assembly and preparation</a>, which assembles a curated
-multilocus dataset from GenBank.</p>
+<p>With <code>PhyloCactus</code> (<code>0.5.10</code>) and its external
+binaries configured, proceed to <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html">Tutorial
+1: Data assembly and preparation</a> to mine, screen and concatenate a
+curated multilocus supermatrix from GenBank.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -537,6 +573,9 @@ multiple explanations for the elevated diversification of cacti in the
 New World Succulent Biome. <em>New Phytologist</em>, 202(4), 1382–1397.
 <a href="https://doi.org/10.1111/nph.12752" class="external-link uri">https://doi.org/10.1111/nph.12752</a>
 </li>
+<li>Hurvich &amp; Tsai, 1989. Regression and time series model selection
+in small samples. <em>Biometrika</em>, 76(2), 297–307. <a href="https://doi.org/10.1093/biomet/76.2.297" class="external-link uri">https://doi.org/10.1093/biomet/76.2.297</a>
+</li>
 <li>Jin <em>et al</em>., 2020. GetOrganelle: a fast and versatile
 toolkit for accurate de novo assembly of organelle genomes. <em>Genome
 Biology</em>, 21, 241. <a href="https://doi.org/10.1186/s13059-020-02154-5" class="external-link uri">https://doi.org/10.1186/s13059-020-02154-5</a>
@@ -555,6 +594,10 @@ user-friendly tool for maximum likelihood phylogenetic inference.
 </li>
 <li>Li, 2018. Minimap2: pairwise alignment for nucleotide sequences.
 <em>Bioinformatics</em>, 34(18), 3094–3100. <a href="https://doi.org/10.1093/bioinformatics/bty191" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty191</a>
+</li>
+<li>Murali <em>et al</em>., 2018. IDTAXA: a novel approach for accurate
+taxonomic classification of microbiome sequences. <em>Microbiome</em>,
+6, 140. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
 </li>
 <li>Smith &amp; O’Meara, 2012. treePL: divergence time estimation using
 penalized likelihood for large phylogenies. <em>Bioinformatics</em>,

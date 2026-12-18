@@ -5,11 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Tutorial 7: Core pipeline functions and methodological dictionary • PhyloCactus</title>
-<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.9">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.9">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.9">
-<link rel="manifest" href="../site.webmanifest?v=0.5.9">
+<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.10">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.10">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.10">
+<link rel="manifest" href="../site.webmanifest?v=0.5.10">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-7-cactus-phylogeny-functions.Rmd" class="external-link"><code>vignettes/tutorial-7-cactus-phylogeny-functions.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-7-cactus-phylogeny-functions.Rmd</code></div>
@@ -77,20 +77,27 @@ Meriño</h4>
     
     
 <div class="section level2">
-<h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
+<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>This page lists the main functions of the <code>PhyloCactus</code>
-workflow, grouped by stage, with the method each one implements and its
-primary reference. Arguments and return values are documented in the
-manual pages and in the <code>pkgdown</code> reference index.</p>
+<p><code>PhyloCactus</code> (<code>0.5.10</code>) exposes its fourteen
+analytical modules as modular R functions organized across five
+sequential stages. Stage 1 handles GenBank sequence mining, alignment
+curation and supermatrix concatenation, whereas Stage 2 covers partition
+model selection, constrained maximum-likelihood (ML) inference and
+penalized-likelihood dating. Stages 3 and 4 implement tree rendering,
+figure styling, IUCN Red List synthesis and topological comparison
+against published trees, and Stage 5 builds and applies the 15-locus
+molecular identification library. The tables below map each user-facing
+function to the operation it performs and the primary methodological
+source it implements, while full argument signatures and return objects
+are documented in the R manual pages and <code>pkgdown</code> reference
+index.</p>
 </div>
 <div class="section level2">
-<h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
+<h2 id="core-functions-by-analytical-stage">Core functions by analytical stage<a class="anchor" aria-label="anchor" href="#core-functions-by-analytical-stage"></a>
 </h2>
-<p>The functions below are grouped by the stage of the workflow in which
-they run.</p>
 <div class="section level3">
-<h3 id="sequence-assembly">Sequence assembly<a class="anchor" aria-label="anchor" href="#sequence-assembly"></a>
+<h3 id="stage-1-sequence-assembly">Stage 1: sequence assembly<a class="anchor" aria-label="anchor" href="#stage-1-sequence-assembly"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -106,33 +113,46 @@ they run.</p>
 <tbody>
 <tr class="odd">
 <td align="left"><code><a href="../reference/assemble_ingroup_phylotar.html">assemble_ingroup_phylotar()</a></code></td>
-<td align="left">Retrieves sequence clusters for the ingroup (Cactaceae,
-NCBI Taxonomy ID 3593) from GenBank with <code>phylotaR</code>. Clusters
-are formed by sequence similarity, not by GenBank locus annotations;
-gene-name synonyms are mapped with <code>genes_map.csv</code>, clusters
-with more than <code>min_species</code> species are retained, and a
-curated list of excluded accessions is applied.</td>
-<td align="left">Bennett et al. (2018)</td>
+<td align="left">Retrieves orthologous sequence clusters for the ingroup
+(Cactaceae, NCBI Taxonomy ID <code>3593</code>) from GenBank with
+<code>phylotaR</code>. Clusters form by all-by-all <code>BLAST+</code>
+similarity rather than raw locus annotations; <code>genes_map.csv</code>
+unifies gene-name synonyms, <code>min_species</code> filters sparse
+clusters, and curated accession exclusions remove known chimeras or
+misannotations.</td>
+<td align="left">Bennett <em>et al</em>. (2018); Wang <em>et al</em>.
+(2026)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/assemble_outgroup_phylotar.html">assemble_outgroup_phylotar()</a></code></td>
-<td align="left">Retrieves sequence clusters for the outgroup genera of
-Anacampserotaceae, Portulacaceae and Talinaceae, for the loci selected
-in the ingroup.</td>
-<td align="left">Bennett et al. (2018)</td>
+<td align="left">Extracts orthologous GenBank clusters across the six
+outgroup genera of Anacampserotaceae, Portulacaceae and Talinaceae
+restricted to the target loci retained for the ingroup.</td>
+<td align="left">Bennett <em>et al</em>. (2018); Nyffeler &amp; Eggli
+(2010)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/fetch_genbank_metadata.html">fetch_genbank_metadata()</a></code></td>
-<td align="left">Retrieves the organism name and definition line of each
-GenBank accession through <code><a href="https://rdrr.io/pkg/ape/man/read.GenBank.html" class="external-link">ape::read.GenBank()</a></code>, in batches
-with retries, and caches them.</td>
+<td align="left">Queries NCBI Entrez in retry-guarded batches via
+<code><a href="https://rdrr.io/pkg/ape/man/read.GenBank.html" class="external-link">ape::read.GenBank()</a></code> to retrieve and cache the organism
+string and definition line of every candidate GenBank sequence
+identifier.</td>
 <td align="left">Paradis &amp; Schliep (2019)</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code></td>
+<td align="left">Resolves the local file path of the Caryophyllales.org
+Excel checklist from <code>path</code> or
+<code>PHYLOCACTUS_CHECKLIST</code> and verifies its MD5 checksum against
+the <code>2026-07-01</code> reference workbook.</td>
+<td align="left">Korotkova <em>et al</em>. (2021)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="alignment-and-quality-control">Alignment and quality control<a class="anchor" aria-label="anchor" href="#alignment-and-quality-control"></a>
+<h3 id="stage-1-alignment-checklist-reconciliation-and-quality-control">Stage 1: alignment, checklist reconciliation and quality
+control<a class="anchor" aria-label="anchor" href="#stage-1-alignment-checklist-reconciliation-and-quality-control"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -149,51 +169,51 @@ with retries, and caches them.</td>
 <tr class="odd">
 <td align="left"><code><a href="../reference/run_alignment_pipeline.html">run_alignment_pipeline()</a></code></td>
 <td align="left">Aligns each locus with <code>MAFFT</code> and masks
-poorly aligned columns with <code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment()</a></code>.</td>
+ambiguously aligned columns in ingroup alignments with
+<code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment()</a></code>.</td>
 <td align="left">Katoh &amp; Standley (2013); Wright (2024)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/run_marker_screening.html">run_marker_screening()</a></code></td>
-<td align="left">Screens each locus alignment for coverage, length and
-substitution saturation, by regressing uncorrected p-distance against
-the gamma-corrected K80 distance, with a gamma shape of 1
-(<code>gamma_shape</code>). The slope thresholds (0.3 to flag, 0.5 to
-keep) were set with that shape. The slope threshold below which a locus
-is rejected is a <code>PhyloCactus</code> criterion, not a published
-saturation test; the references cover the distance model only.</td>
+<td align="left">Evaluates each ingroup locus alignment for taxonomic
+coverage, masked length, sequence outliers and substitution saturation
+by regressing uncorrected <em>p</em>-distance on gamma-corrected
+<code>K80</code> distance (<code>gamma_shape = 1</code>). The slope
+cutoffs (<code>0.3</code> to flag, <code>0.5</code> to pass without
+warning) are <code>PhyloCactus</code> screening rules built on those
+distance estimators.</td>
 <td align="left">Kimura (1980); Jin &amp; Nei (1990)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/clean_taxonomic_names.html">clean_taxonomic_names()</a></code></td>
-<td align="left">Keeps the sequences whose name matches the checklist of
-Cactaceae, ignoring differences in spaces, hyphens and underscores,
-renames them to the checklist spelling, retains one sequence per
-accepted name (<code>on_missing = "drop"</code> by default, without
-synonym or approximate matching), and writes
-<code>&lt;marker&gt;_clean_names_provenance.json</code> and
-<code>&lt;marker&gt;_clean_names_dropped_or_flagged.csv</code>.</td>
-<td align="left">Korotkova et al. (2021)</td>
+<td align="left">Matches organism labels strictly against accepted
+binomials in the Caryophyllales.org checklist
+(<code>on_missing = "drop"</code> without synonym expansion or fuzzy
+matching), retains one representative sequence per accepted species, and
+writes per-locus JSON provenance and dropped-record CSV logs.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/integrate_and_clean_markers.html">integrate_and_clean_markers()</a></code></td>
-<td align="left">Joins filtered ingroup and outgroup alignments to their
-accession metadata, standardizes ingroup names against the checklist,
-writes <code>TABLE_checklist_provenance.json</code> and the sequence
-registries, and exports decoupled ingroup, outgroup and joint FASTA
-alignments.</td>
-<td align="left"></td>
+<td align="left">Links screened ingroup and outgroup alignments to
+cached GenBank metadata, reconciles ingroup names against the
+Caryophyllales.org checklist, logs
+<code>TABLE_checklist_provenance.json</code>, and exports decoupled
+ingroup, outgroup and combined FASTA files.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/run_joint_realignment.html">run_joint_realignment()</a></code></td>
-<td align="left">Realigns each locus with <code>MAFFT</code> after the
-ingroup and outgroup sequences are combined.</td>
-<td align="left">Katoh &amp; Standley (2013)</td>
+<td align="left">Realigns combined ingroup and outgroup sequences per
+locus with <code>MAFFT</code> and applies joint column masking before
+concatenation.</td>
+<td align="left">Katoh &amp; Standley (2013); Wright (2024)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="supermatrix">Supermatrix<a class="anchor" aria-label="anchor" href="#supermatrix"></a>
+<h3 id="stage-1-supermatrix-concatenation">Stage 1: supermatrix concatenation<a class="anchor" aria-label="anchor" href="#stage-1-supermatrix-concatenation"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -208,17 +228,18 @@ ingroup and outgroup sequences are combined.</td>
 </tr></thead>
 <tbody><tr class="odd">
 <td align="left"><code><a href="../reference/run_concatenation_pipeline.html">run_concatenation_pipeline()</a></code></td>
-<td align="left">Concatenates the locus alignments into a supermatrix
-and writes partition maps in RAxML format (read by
-<code>RAxML-NG</code>, <code>ModelTest-NG</code> and
-<code>IQ-TREE</code>) and NEXUS format, with configuration files for
-<code>PartitionFinder2</code> and <code>MrBayes</code>.</td>
-<td align="left">Not applicable</td>
+<td align="left">Concatenates curated locus alignments into a
+partitioned supermatrix and exports partition tables in
+<code>RAxML</code> format (compatible with <code>RAxML-NG</code>,
+<code>ModelTest-NG</code> and <code>IQ-TREE</code>) and NEXUS format
+alongside <code>PartitionFinder2</code> and <code>MrBayes</code>
+blocks.</td>
+<td align="left">This package</td>
 </tr></tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="model-selection-and-maximum-likelihood-inference">Model selection and maximum-likelihood inference<a class="anchor" aria-label="anchor" href="#model-selection-and-maximum-likelihood-inference"></a>
+<h3 id="stage-2-model-selection-and-constrained-ml-inference">Stage 2: model selection and constrained ML inference<a class="anchor" aria-label="anchor" href="#stage-2-model-selection-and-constrained-ml-inference"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -234,45 +255,51 @@ and writes partition maps in RAxML format (read by
 <tbody>
 <tr class="odd">
 <td align="left"><code><a href="../reference/preprocess_partitions.html">preprocess_partitions()</a></code></td>
-<td align="left">Checks the supermatrix and partition map with
-<code>RAxML-NG</code> before model selection.</td>
-<td align="left">Kozlov et al. (2019)</td>
+<td align="left">Validates supermatrix dimensions, taxon labels and
+partition coordinates with <code>RAxML-NG --check</code> prior to model
+selection.</td>
+<td align="left">Kozlov <em>et al</em>. (2019)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/run_modeltest_ng.html">run_modeltest_ng()</a></code></td>
-<td align="left">Selects a substitution model for each partition with
-<code>ModelTest-NG</code> under the AICc.</td>
-<td align="left">Darriba et al. (2020)</td>
+<td align="left">Selects the best-fitting nucleotide substitution model
+for each supermatrix partition in <code>ModelTest-NG</code> under the
+corrected Akaike information criterion (<code>AICc</code>).</td>
+<td align="left">Hurvich &amp; Tsai (1989); Darriba <em>et al</em>.
+(2020)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code></td>
-<td align="left">Builds the multifurcating constraint tree of the
-maximum-likelihood search: the monophyly of 21 groups, the backbone of
-Cactaceae, the arrangement within Opuntioideae and Cactoideae and the
-outgroup families, taken from published phylogenies; its help page lists
-each imposed relationship and those left to the data.</td>
-<td align="left">Hernández-Hernández et al. (2014); Guerrero et
-al. (2019); Zuntini et al. (2024); de Vos et al. (2025)</td>
+<td align="left">Constructs the multifurcating constraint tree that
+fixes 21 lineage monophyly groups, deep nodes of Cactaceae, tribal order
+inside Opuntioideae and Cactoideae, and outgroup family bipartitions
+synthesized from published trees. Its manual page enumerates every
+imposed bipartition alongside the intrageneric and basal relationships
+left unconstrained for the sequence alignments to resolve.</td>
+<td align="left">Hernández-Hernández <em>et al</em>. (2014); Guerrero
+<em>et al</em>. (2019); Zuntini <em>et al</em>. (2024); de Vos <em>et
+al</em>. (2025)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/calculate_ml_tree.html">calculate_ml_tree()</a></code></td>
-<td align="left">Estimates the maximum-likelihood tree with
-<code>RAxML-NG</code> under the partition models and the constraint
-tree, from 25 random and 25 parsimony starting trees by default.</td>
-<td align="left">Kozlov et al. (2019)</td>
+<td align="left">Infers the ML tree in <code>RAxML-NG</code> under
+partition-specific substitution models and the constraint tree, starting
+from 25 random and 25 parsimony trees by default.</td>
+<td align="left">Kozlov <em>et al</em>. (2019)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/map_branch_supports.html">map_branch_supports()</a></code></td>
-<td align="left">Maps Felsenstein bootstrap proportions (FBP) or
-transfer bootstrap expectation (TBE) from the bootstrap replicates onto
-the maximum-likelihood tree.</td>
-<td align="left">Felsenstein (1985); Lemoine et al. (2018)</td>
+<td align="left">Projects Felsenstein bootstrap proportions
+(<code>FBP</code>) and transfer bootstrap expectation (<code>TBE</code>)
+from non-parametric bootstrap replicates onto internal nodes of the ML
+tree.</td>
+<td align="left">Felsenstein (1985); Lemoine <em>et al</em>. (2018)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="divergence-time-estimation">Divergence time estimation<a class="anchor" aria-label="anchor" href="#divergence-time-estimation"></a>
+<h3 id="stage-2-divergence-time-estimation">Stage 2: divergence time estimation<a class="anchor" aria-label="anchor" href="#stage-2-divergence-time-estimation"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -288,38 +315,52 @@ the maximum-likelihood tree.</td>
 <tbody>
 <tr class="odd">
 <td align="left"><code><a href="../reference/rescale_tree.html">rescale_tree()</a></code></td>
-<td align="left">Multiplies all branch lengths by a constant before
-dating with <code>treePL</code>. The factor changes the scale of the
-rate parameters and the numerical conditioning of the optimization; it
-does not change which branches <code>treePL</code> treats as too
-short.</td>
+<td align="left">Multiplies ML branch lengths by a scalar constant
+before <code>treePL</code> optimization to improve numerical
+conditioning of rate parameters without altering near-zero branch
+clamping.</td>
 <td align="left">Smith &amp; O’Meara (2012)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/run_treePL_direct.html">run_treePL_direct()</a></code></td>
-<td align="left">Runs the <code>treePL</code> binary on a configuration
-file, after checking that the tree is rooted.</td>
+<td align="left">Verifies outgroup rooting and executes the
+<code>treePL</code> binary on a generated penalized-likelihood
+configuration file.</td>
 <td align="left">Smith &amp; O’Meara (2012)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/run_treePL_cv.html">run_treePL_cv()</a></code></td>
-<td align="left">Selects the rate-smoothing parameter by
-cross-validation, classifies the shape of the cross-validation curve,
-and dates the tree.</td>
+<td align="left">Runs <code>treePL</code> random-subsample
+cross-validation across a grid of smoothing values, classifies the
+resulting chi-square curve shape, and dates the tree at the selected
+smoothing penalty.</td>
 <td align="left">Sanderson (2002); Maurin (2020)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/automate_treePL.html">automate_treePL()</a></code></td>
-<td align="left">Selects the optimization parameters and the smoothing
-value by cross-validation on the maximum-likelihood tree, dates it, and
-applies them to every temporal bootstrap replicate.</td>
+<td align="left">Tunes <code>treePL</code> priming and cross-validation
+smoothing on the ML tree, generates the point-estimate chronogram, and
+dates every temporal bootstrap replicate under the selected
+parameters.</td>
 <td align="left">Smith &amp; O’Meara (2012); Maurin (2020)</td>
 </tr>
 <tr class="odd">
+<td align="left"><code><a href="../reference/evaluate_calibration_schemes.html">evaluate_calibration_schemes()</a></code></td>
+<td align="left">Dates or summarizes the ML tree and temporal bootstrap
+replicates across the three <code>ACP_root</code> secondary calibration
+schemes in <code>calibrations_bounds.csv</code> (<code>53.22</code>,
+<code>41.82</code> and <code>37.0 Ma</code>), extracts
+<code>TreeAnnotator</code> intervals when present, and writes
+<code>TABLE_ages_calibration_schemes.csv</code>.</td>
+<td align="left">Arakaki <em>et al</em>. (2011); Ramírez-Barahona <em>et
+al</em>. (2020); Zuntini <em>et al</em>. (2024); Ramírez-Arriaga <em>et
+al</em>. (2026)</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="../reference/send_run_notification.html">send_run_notification()</a></code></td>
-<td align="left">Sends an email when a long analysis ends, reporting
-status, timings and output paths. A failure to send does not stop the
-analysis.</td>
+<td align="left">Dispatches an optional SMTP completion summary via
+<code>blastula</code> reporting elapsed runtime, exit status and output
+paths without halting execution if mail delivery fails.</td>
 <td align="left">
 <code>blastula</code> R package, <a href="https://github.com/rstudio/blastula" class="external-link uri">https://github.com/rstudio/blastula</a>
 </td>
@@ -328,7 +369,82 @@ analysis.</td>
 </table>
 </div>
 <div class="section level3">
-<h3 id="comparison-figures-and-iucn-data">Comparison, figures and IUCN data<a class="anchor" aria-label="anchor" href="#comparison-figures-and-iucn-data"></a>
+<h3 id="stage-3-visualization-figure-styling-and-iucn-red-list-synthesis">Stage 3: visualization, figure styling and IUCN Red List
+synthesis<a class="anchor" aria-label="anchor" href="#stage-3-visualization-figure-styling-and-iucn-red-list-synthesis"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Function</th>
+<th align="left">Description</th>
+<th align="left">Reference</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code><a href="../reference/integrate_publication_tree.html">integrate_publication_tree()</a></code></td>
+<td align="left">Maps <code>FBP</code> values and constrained-node
+status onto the ML tree and chronogram, collapsing unconstrained nodes
+below <code>collapse_cutoff = 0.70</code> into soft polytomies for
+publication graphics.</td>
+<td align="left">Hillis &amp; Bull (1993)</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/get_iucn_data.html">get_iucn_data()</a></code></td>
+<td align="left">Queries the IUCN Red List API v4 via
+<code>rredlist</code> with local caching to retrieve species categories,
+criteria, population trends, national occurrences, endemism, habitats
+and threat classes.</td>
+<td align="left">Gearty &amp; Chamberlain (2025); IUCN (2026)</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/summarise_iucn_registry.html">summarise_iucn_registry()</a></code></td>
+<td align="left">Filters the Module 11 species table down to
+redistributable IUCN Red List categories and aggregated counts by
+country endemism, threat class and habitat class in compliance with IUCN
+terms of use.</td>
+<td align="left">IUCN (2026)</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/scale_fill_iucn.html">scale_fill_iucn()</a></code></td>
+<td align="left">Supplies a <code>ggplot2</code> discrete fill scale
+matching official IUCN Red List category hex colours.</td>
+<td align="left">IUCN (2026)</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/theme_phylocactus.html">theme_phylocactus()</a></code></td>
+<td align="left">Applies the unified <code>ggplot2</code> minimal theme
+(<code>phylocactus_colours("theme")</code> light-grey panel, white
+major/minor grid, italic axis titles, bold strip headers) shared across
+package vignettes and manuscript figures.</td>
+<td align="left">This package</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/phylocactus_colours.html">phylocactus_colours()</a></code></td>
+<td align="left">Returns colour-vision-validated hex palettes by
+semantic role (<code>"categorical"</code>, <code>"outcome"</code>,
+<code>"state"</code>, <code>"sequential"</code>, <code>"support"</code>,
+<code>"neutral"</code>, <code>"theme"</code>, <code>"iucn"</code>,
+<code>"trees"</code>).</td>
+<td align="left">This package</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/phylocactus_panel_tags.html">phylocactus_panel_tags()</a></code></td>
+<td align="left">Standardizes multi-panel <code>patchwork</code> tag
+sequences (<code>A</code>, <code>B</code>, …) controlled globally
+through <code>phylocactus.tag_levels</code>,
+<code>phylocactus.tag_prefix</code> and
+<code>phylocactus.tag_suffix</code>.</td>
+<td align="left">This package</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="stage-4-phylogenetic-validation-and-tree-space">Stage 4: phylogenetic validation and tree space<a class="anchor" aria-label="anchor" href="#stage-4-phylogenetic-validation-and-tree-space"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -344,39 +460,28 @@ analysis.</td>
 <tbody>
 <tr class="odd">
 <td align="left"><code><a href="../reference/validate_phylogenies.html">validate_phylogenies()</a></code></td>
-<td align="left">Compares the focal tree with published trees using the
-Robinson-Foulds and Different Phylogenetic Information distances, and
-projects the distances into tree space by multidimensional scaling.</td>
+<td align="left">Evaluates topological agreement between the ML tree (or
+chronogram) and published trees across four shared-taxon comparison sets
+(<code>A1</code> to <code>A4</code>) using normalized Robinson-Foulds
+(<code>RF</code>, with and without constrained bipartitions) and
+Different Phylogenetic Information (<code>DPI</code>) distances.</td>
 <td align="left">Robinson &amp; Foulds (1981); Smith (2020)</td>
 </tr>
 <tr class="even">
-<td align="left"><code><a href="../reference/integrate_publication_tree.html">integrate_publication_tree()</a></code></td>
-<td align="left">Maps support values onto the chronogram and the
-maximum-likelihood tree and collapses nodes with FBP below 70
-(<code>collapse_cutoff = 0.70</code>) into polytomies for the
-publication figures.</td>
-<td align="left">Hillis &amp; Bull (1993)</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/get_iucn_data.html">get_iucn_data()</a></code></td>
-<td align="left">Retrieves the IUCN Red List assessment of a species
-through <code>rredlist</code>: category, criteria, population trend,
-countries of occurrence, endemism, habitats and threats.</td>
-<td align="left">IUCN (2026)</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/scale_fill_iucn.html">scale_fill_iucn()</a></code></td>
-<td align="left">
-<code>ggplot2</code> fill scale with the standard IUCN
-Red List category colors.</td>
-<td align="left">IUCN (2026)</td>
+<td align="left"><code><a href="../reference/plot_tree_space.html">plot_tree_space()</a></code></td>
+<td align="left">Renders the four-panel classical multidimensional
+scaling (<code>MDS</code>) projection of pairwise <code>RF</code> or
+<code>DPI</code> distances from
+<code>SUPP_tree_space_coordinates.csv</code> with positive-eigenvalue
+axis variance percentages, <code><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed()</a></code> geometry and
+chronological taxon-count legend labels.</td>
+<td align="left">Robinson &amp; Foulds (1981); Smith (2020)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="molecular-identification-the-library-tutorial-5-steps-1-to-4">Molecular identification: the library (Tutorial 5, steps 1 to
-4)<a class="anchor" aria-label="anchor" href="#molecular-identification-the-library-tutorial-5-steps-1-to-4"></a>
+<h3 id="stage-5-reference-library-assembly-and-curation">Stage 5: reference library assembly and curation<a class="anchor" aria-label="anchor" href="#stage-5-reference-library-assembly-and-curation"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -392,56 +497,55 @@ Red List category colors.</td>
 <tbody>
 <tr class="odd">
 <td align="left"><code><a href="../reference/assemble_barcoding_dataset.html">assemble_barcoding_dataset()</a></code></td>
-<td align="left">Names the clusters of the <code>phylotaR</code> mining
-of the phylogeny by locus, cuts records over 2000 bases to the extent of
-the shorter records of their locus, reconciles every name against the
-checklist (<code>on_missing = "drop"</code> by default), writes
-<code>TABLE_barcoding_checklist_provenance.json</code> and
-<code>TABLE_barcoding_dropped_or_flagged.csv</code>, and optionally adds
-the user’s own sequences.</td>
-<td align="left">Bennett et al. (2018)</td>
+<td align="left">Maps Stage 1 <code>phylotaR</code> clusters to target
+loci, trims records exceeding 2,000 bp to canonical amplicon boundaries,
+reconciles names strictly against the Caryophyllales.org checklist
+(<code>on_missing = "drop"</code>), logs provenance tables, and
+optionally appends user FASTA records.</td>
+<td align="left">Bennett <em>et al</em>. (2018); Wang <em>et al</em>.
+(2026)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/curate_barcoding_markers.html">curate_barcoding_markers()</a></code></td>
-<td align="left">Aligns each locus with <code>MAFFT</code>, puts every
-sequence on one strand and masks poorly aligned columns, with the
-parameters of the phylogeny’s ingroup.</td>
+<td align="left">Aligns candidate reference sequences per locus with
+<code>MAFFT</code>, normalizes strand orientation and masks ambiguous
+columns with <code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment()</a></code>.</td>
 <td align="left">Katoh &amp; Standley (2013); Wright (2024)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/screen_barcoding_markers.html">screen_barcoding_markers()</a></code></td>
-<td align="left">Decides which loci enter the library by the number of
-species with two or more sequences, and flags saturation and possible
-paralogy without excluding.</td>
-<td align="left"></td>
+<td align="left">Retains loci meeting minimum multi-sequence species
+coverage for the reference library while flagging substitution
+saturation (<code>K80</code> gamma slope) and potential paralogy without
+automatic locus removal.</td>
+<td align="left">Kimura (1980); Jin &amp; Nei (1990)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/finalize_barcoding_library.html">finalize_barcoding_library()</a></code></td>
-<td align="left">Excludes and declares non-homologous sequences,
-collapses identical sequences of one species and writes the library, one
-alignment per locus.</td>
-<td align="left"></td>
+<td align="left">Removes curated outlier accessions, collapses identical
+intraspecific haplotypes per locus and writes the finalized
+<code>LIB_&lt;locus&gt;.fasta</code> reference alignments.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/extract_barcoding_plastome_loci.html">extract_barcoding_plastome_loci()</a></code></td>
-<td align="left">Crops the library loci from GenBank plastomes as extra
-records; a plastome does not add a locus that a library record of the
-same specimen already holds.</td>
-<td align="left"></td>
+<td align="left">Extracts target plastid loci from annotated GenBank
+plastomes to supplement underrepresented species without duplicating
+specimens already present in the Sanger library.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/barcoding_outgroup_taxids.html">barcoding_outgroup_taxids()</a></code></td>
-<td align="left">The NCBI Taxonomy IDs of the six genera of
-Anacampserotaceae, Portulacaceae and Talinaceae that the outgroup
-control asks the library about.</td>
-<td align="left"></td>
+<td align="left">Supplies NCBI Taxonomy IDs for the six sister-family
+genera in Anacampserotaceae, Portulacaceae and Talinaceae used in
+negative outgroup specificity controls.</td>
+<td align="left">Nyffeler &amp; Eggli (2010)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="molecular-identification-validation-tutorial-5-steps-5-to-10">Molecular identification: validation (Tutorial 5, steps 5 to
-10)<a class="anchor" aria-label="anchor" href="#molecular-identification-validation-tutorial-5-steps-5-to-10"></a>
+<h3 id="stage-5-cross-validation-and-threshold-calibration">Stage 5: cross-validation and threshold calibration<a class="anchor" aria-label="anchor" href="#stage-5-cross-validation-and-threshold-calibration"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -457,73 +561,81 @@ control asks the library about.</td>
 <tbody>
 <tr class="odd">
 <td align="left"><code><a href="../reference/build_barcoding_folds.html">build_barcoding_folds()</a></code></td>
-<td align="left">Builds the validation folds: scheme E leaves one
-sequence out and asks for its species, scheme G leaves a whole species
-out and asks for its genus.</td>
-<td align="left"></td>
+<td align="left">Generates stratified cross-validation folds under
+scheme <code>E</code> (leave-one-sequence-out species query when
+conspecific sequences remain) and scheme <code>G</code>
+(leave-one-species-out genus query).</td>
+<td align="left">Meyer &amp; Paulay (2005); Murali <em>et al</em>.
+(2018)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/analyze_barcode_gap.html">analyze_barcode_gap()</a></code></td>
-<td align="left">Intraspecific distances and the distance to the nearest
-neighbour of another species, per locus, uncorrected and K80, with a
-candidate threshold reported, never imposed.</td>
-<td align="left">Meyer &amp; Paulay (2005); Kimura (1980)</td>
+<td align="left">Computes maximum intraspecific and minimum
+interspecific nearest-neighbour distances per locus under uncorrected
+<em>p</em>-distance and <code>K80</code> to diagnose barcoding gaps
+without imposing fixed distance cutoffs.</td>
+<td align="left">Kimura (1980); Meyer &amp; Paulay (2005)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/classify_barcoding_folds.html">classify_barcoding_folds()</a></code></td>
-<td align="left">Classifies the folds by nearest neighbour (each query
-added to the training alignment with <code>MAFFT --add</code>) or by
-<code>IdTaxa</code>, in three states, in parallel processes of one
-machine.</td>
-<td align="left">Katoh &amp; Frith (2012); Murali et al. (2018)</td>
+<td align="left">Evaluates cross-validation folds in parallel using
+<code>MAFFT --add</code> nearest-neighbour distance or
+<code>IdTaxa</code> k-mer classification across three decision
+states.</td>
+<td align="left">Katoh &amp; Frith (2012); Murali <em>et al</em>.
+(2018)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/generate_barcoding_job_scripts.html">generate_barcoding_job_scripts()</a></code></td>
-<td align="left">Writes the SLURM job array and the R script that
-classify the folds in chunks on a computing cluster.</td>
-<td align="left"></td>
+<td align="left">Writes SLURM job-array submission scripts and chunked R
+worker wrappers for distributed fold classification on high-performance
+computing clusters.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/merge_barcoding_chunks.html">merge_barcoding_chunks()</a></code></td>
-<td align="left">Merges the chunks of a cluster run into the tables one
-process would write, and checks that every query appears once.</td>
-<td align="left"></td>
+<td align="left">Concatenates distributed SLURM fold outputs into
+unified prediction tables and verifies that every validation query
+appears exactly once.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/run_barcoding_controls.html">run_barcoding_controls()</a></code></td>
-<td align="left">Negative controls: label permutation
-(<code>"CN1"</code>, a check that the classifier reaches a label only
-through its training labels), outgroup queries from the sister lineages
-(<code>"CN2"</code>) and resubstitution bias (<code>"CN3"</code>).</td>
-<td align="left"></td>
+<td align="left">Executes three negative controls testing label
+permutation (<code>"CN1"</code>), sister-family Portulacineae outgroup
+rejection (<code>"CN2"</code>) and full-library resubstitution bias
+(<code>"CN3"</code>).</td>
+<td align="left">Nyffeler &amp; Eggli (2010); Murali <em>et al</em>.
+(2018)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/sweep_barcoding_threshold.html">sweep_barcoding_threshold()</a></code></td>
-<td align="left">Sweeps the threshold of remoteness of the nearest
-neighbour, or the confidence of <code>IdTaxa</code>, and writes the
-species threshold of each locus used by the identification.</td>
-<td align="left"></td>
+<td align="left">Sweeps nearest-neighbour distance or
+<code>IdTaxa</code> confidence cutoffs across validation folds to
+calibrate per-locus operating species thresholds.</td>
+<td align="left">Meyer &amp; Paulay (2005); Murali <em>et al</em>.
+(2018)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/summarise_barcoding_metrics.html">summarise_barcoding_metrics()</a></code></td>
-<td align="left">Per locus and scheme: species correct, genus correct,
-wrong species, wrong genus and unassigned, and precision and recall per
-class.</td>
-<td align="left"></td>
+<td align="left">Tabulates per-locus and per-scheme counts and
+precision/recall rates across correct species, correct genus, wrong
+species, wrong genus and taxonomic abstention
+(<code>no answer</code>).</td>
+<td align="left">Murali <em>et al</em>. (2018)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/summarise_barcoding_genus_discrimination.html">summarise_barcoding_genus_discrimination()</a></code></td>
-<td align="left">How well each locus tells apart the species of each
-genus in the folds, shown in the identification report beside the
-answer.</td>
-<td align="left"></td>
+<td align="left">Computes genus-specific species discrimination and
+abstention rates per locus from validation folds for side-by-side
+display inside specimen identification reports.</td>
+<td align="left">Murali <em>et al</em>. (2018)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="molecular-identification-identifying-a-sample-tutorial-5-step-11">Molecular identification: identifying a sample (Tutorial 5, step
-11)<a class="anchor" aria-label="anchor" href="#molecular-identification-identifying-a-sample-tutorial-5-step-11"></a>
+<h3 id="stage-5-specimen-identification-and-reporting">Stage 5: specimen identification and reporting<a class="anchor" aria-label="anchor" href="#stage-5-specimen-identification-and-reporting"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -539,80 +651,115 @@ answer.</td>
 <tbody>
 <tr class="odd">
 <td align="left"><code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code></td>
-<td align="left">Identifies sequences (FASTA, GenBank flat file or
-character vector) against the library, locus by locus, with
-<code>IdTaxa</code>, in three states, and writes the report.</td>
-<td align="left">Murali et al. (2018)</td>
+<td align="left">Classifies Sanger sequences (FASTA, GenBank flat file
+or named character vector) locus by locus with <code>IdTaxa</code> into
+species assignment, genus assignment or taxonomic abstention
+(<code>no answer</code>), and writes CSV and HTML outputs.</td>
+<td align="left">Murali <em>et al</em>. (2018)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/identify_barcoding_samples.html">identify_barcoding_samples()</a></code></td>
-<td align="left">Identifies every sample of a sample sheet through the
-route its input type requires.</td>
-<td align="left"></td>
+<td align="left">Dispatches a multi-specimen sample sheet automatically
+across the sequence, genome-assembly and raw-read identification
+workflows according to each row’s input format.</td>
+<td align="left">Murali <em>et al</em>. (2018)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/identify_barcoding_assembly.html">identify_barcoding_assembly()</a></code></td>
-<td align="left">Maps the library loci onto an assembly with
-<code>minimap2</code>, extracts them with <code>samtools</code> and
-identifies them.</td>
-<td align="left">Li (2018); Danecek et al. (2021)</td>
+<td align="left">Maps the 15 reference loci onto a genome or plastome
+assembly with <code>minimap2</code>, extracts matched regions via
+<code>samtools</code> and passes them to
+<code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code>.</td>
+<td align="left">Li (2018); Danecek <em>et al</em>. (2021)</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads()</a></code></td>
-<td align="left">Assembles the plastome and the nuclear ribosomal DNA
-from paired Illumina reads with <code>fastp</code> and
-<code>GetOrganelle</code>, then identifies them.</td>
-<td align="left">Chen et al. (2018); Jin et al. (2020)</td>
+<td align="left">Trims paired-end Illumina reads with
+<code>fastp</code>, assembles plastome and nuclear ribosomal contigs de
+novo with <code>GetOrganelle</code>, and classifies recovered loci with
+<code>IdTaxa</code>.</td>
+<td align="left">Chen <em>et al</em>. (2018); Jin <em>et al</em>.
+(2020)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/report_barcoding_identification.html">report_barcoding_identification()</a></code></td>
-<td align="left">Writes the self-contained HTML report of a run: answer
-per locus, agreement between loci, alternatives, sampling of the genus
-and provenance.</td>
-<td align="left"></td>
+<td align="left">Compiles a self-contained HTML diagnostic report
+containing per-locus confidence scores, multi-locus consensus or
+conflict status, congeneric library coverage and run provenance.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/plot_barcoding_identification.html">plot_barcoding_identification()</a></code></td>
-<td align="left">Draws the answer per locus of an identification, and
-the sampling of the named genera, from the tables of its report.</td>
-<td align="left"></td>
+<td align="left">Reconstructs the per-locus <code>IdTaxa</code>
+confidence plot (canonical <code>12</code> plastid + <code>3</code>
+nuclear locus order, genus open circles and species filled circles,
+genus dashed line, per-locus species threshold ticks omitting
+<code>*rbcL*</code>) and congeneric library sampling heatmap from saved
+report CSV tables.</td>
+<td align="left">This package</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/plot_barcoding_identification_summary.html">plot_barcoding_identification_summary()</a></code></td>
-<td align="left">Draws the answers of several identifications side by
-side, one row per identification and one column per locus.</td>
-<td align="left"></td>
+<td align="left">Displays multi-specimen identification outcomes side by
+side across the canonical <code>12</code> plastid + <code>3</code>
+nuclear locus grid, distinguishing species calls, genus calls, taxonomic
+abstention (<code>no answer</code>) on present loci and physical absence
+(<code>Locus not in query</code>).</td>
+<td align="left">This package</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/evaluate_identification_rates.html">evaluate_identification_rates()</a></code></td>
+<td align="left">Benchmarks <code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code>
+against two unthresholded baselines (<code>BLAST+</code>
+<code>megablast</code> top hit and <code>MAFFT --add</code> nearest
+neighbour) on held-out library records with same-specimen records
+removed (<code>specimen_voucher</code>, <code>isolate</code> or
+accession), and writes <code>TABLE_rates.csv</code> and
+<code>RESULT_rates.txt</code>.</td>
+<td align="left">Meier <em>et al</em>. (2006); Camacho <em>et al</em>.
+(2009); Katoh &amp; Frith (2012); Murali <em>et al</em>. (2018)</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <div class="section level2">
-<h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
+<h2 id="manual-pages-and-diagnostic-helpers">Manual pages and diagnostic helpers<a class="anchor" aria-label="anchor" href="#manual-pages-and-diagnostic-helpers"></a>
 </h2>
-<p>Each function has a manual page with its arguments, defaults, return
-value and references:</p>
+<p>Every exported function in <code>PhyloCactus</code>
+(<code>0.5.10</code>) provides an R help page detailing argument
+defaults, input directory contracts, output schemas and literature
+citations.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="op">?</span><span class="va">run_alignment_pipeline</span></span>
 <span><span class="op">?</span><span class="va">calculate_ml_tree</span></span>
 <span><span class="op">?</span><span class="va">automate_treePL</span></span></code></pre></div>
-<p>The functions used for checks within the tutorials, such as
-<code><a href="../reference/check_calibration_consistency.html">check_calibration_consistency()</a></code>,
+<p>Auxiliary diagnostic helpers invoked inside individual tutorials,
+including <code><a href="../reference/check_calibration_consistency.html">check_calibration_consistency()</a></code>,
 <code><a href="../reference/report_bound_adherence.html">report_bound_adherence()</a></code>,
 <code><a href="../reference/classify_constrained_nodes.html">classify_constrained_nodes()</a></code>,
-<code><a href="../reference/audit_calibration_support.html">audit_calibration_support()</a></code> and
+<code><a href="../reference/audit_calibration_support.html">audit_calibration_support()</a></code>,
+<code><a href="../reference/check_bs_convergence.html">check_bs_convergence()</a></code> and
 <code><a href="../reference/report_smoothing_sensitivity.html">report_smoothing_sensitivity()</a></code>, are documented in their
-manual pages and in the tutorials where they are used.</p>
+respective manual pages and demonstrated in Tutorials 2 through 4.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
+<li>Arakaki <em>et al</em>., 2011. Contemporaneous and recent radiations
+of the world’s major succulent plant lineages. <em>Proceedings of the
+National Academy of Sciences of the United States of America</em>,
+108(20), 8379–8384. <a href="https://doi.org/10.1073/pnas.1100628108" class="external-link uri">https://doi.org/10.1073/pnas.1100628108</a>
+</li>
 <li>Bennett <em>et al</em>., 2018. phylotaR: an automated pipeline for
 retrieving orthologous DNA sequences from GenBank in R. <em>Life</em>,
 8(2), 20. <a href="https://doi.org/10.3390/life8020020" class="external-link uri">https://doi.org/10.3390/life8020020</a>
+</li>
+<li>Camacho <em>et al</em>., 2009. BLAST+: architecture and
+applications. <em>BMC Bioinformatics</em>, 10, 421. <a href="https://doi.org/10.1186/1471-2105-10-421" class="external-link uri">https://doi.org/10.1186/1471-2105-10-421</a>
 </li>
 <li>Chen <em>et al</em>., 2018. fastp: an ultra-fast all-in-one FASTQ
 preprocessor. <em>Bioinformatics</em>, 34(17), i884–i890. <a href="https://doi.org/10.1093/bioinformatics/bty560" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty560</a>
@@ -631,6 +778,9 @@ Evolution</em>, 311(5), 28. <a href="https://doi.org/10.1007/s00606-025-01948-z"
 <li>Felsenstein, 1985. Confidence limits on phylogenies: an approach
 using the bootstrap. <em>Evolution</em>, 39(4), 783–791. <a href="https://doi.org/10.1111/j.1558-5646.1985.tb00420.x" class="external-link uri">https://doi.org/10.1111/j.1558-5646.1985.tb00420.x</a>
 </li>
+<li>Gearty &amp; Chamberlain, 2025. rredlist: ‘IUCN’ Red List Client.
+<em>R package version 1.1.1</em>. <a href="https://doi.org/10.32614/CRAN.package.rredlist" class="external-link uri">https://doi.org/10.32614/CRAN.package.rredlist</a>
+</li>
 <li>Guerrero <em>et al</em>., 2019. Phylogenetic relationships and
 evolutionary trends in the cactus family. <em>Journal of Heredity</em>,
 110(1), 4–21. <a href="https://doi.org/10.1093/jhered/esy064" class="external-link uri">https://doi.org/10.1093/jhered/esy064</a>
@@ -643,6 +793,9 @@ New World Succulent Biome. <em>New Phytologist</em>, 202(4), 1382–1397.
 <li>Hillis &amp; Bull, 1993. An empirical test of bootstrapping as a
 method for assessing confidence in phylogenetic analysis. <em>Systematic
 Biology</em>, 42(2), 182–192. <a href="https://doi.org/10.1093/sysbio/42.2.182" class="external-link uri">https://doi.org/10.1093/sysbio/42.2.182</a>
+</li>
+<li>Hurvich &amp; Tsai, 1989. Regression and time series model selection
+in small samples. <em>Biometrika</em>, 76(2), 297–307. <a href="https://doi.org/10.1093/biomet/76.2.297" class="external-link uri">https://doi.org/10.1093/biomet/76.2.297</a>
 </li>
 <li>IUCN, 2026. <em>The IUCN Red List of Threatened Species</em>.
 Version 2026-1. Accessed 2026-10-15. <a href="https://www.iucnredlist.org" class="external-link uri">https://www.iucnredlist.org</a>
@@ -686,6 +839,10 @@ bootstrap in the era of big data. <em>Nature</em>, 556(7702), 452–456.
 with treePL in a maximum likelihood framework. <em>arXiv preprint
 arXiv:2008.07054</em>. <a href="https://doi.org/10.48550/arXiv.2008.07054" class="external-link uri">https://doi.org/10.48550/arXiv.2008.07054</a>
 </li>
+<li>Meier <em>et al</em>., 2006. DNA barcoding and taxonomy in Diptera:
+a tale of high intraspecific variability and low identification success.
+<em>Systematic Biology</em>, 55(5), 715–728. <a href="https://doi.org/10.1080/10635150600969864" class="external-link uri">https://doi.org/10.1080/10635150600969864</a>
+</li>
 <li>Meyer &amp; Paulay, 2005. DNA barcoding: error rates based on
 comprehensive sampling. <em>PLoS Biology</em>, 3(12), e422. <a href="https://doi.org/10.1371/journal.pbio.0030422" class="external-link uri">https://doi.org/10.1371/journal.pbio.0030422</a>
 </li>
@@ -693,9 +850,22 @@ comprehensive sampling. <em>PLoS Biology</em>, 3(12), e422. <a href="https://doi
 taxonomic classification of microbiome sequences. <em>Microbiome</em>,
 6, 140. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
 </li>
+<li>Nyffeler &amp; Eggli, 2010. Disintegrating Portulacaceae: a new
+familial classification of the suborder Portulacineae (Caryophyllales)
+based on molecular and morphological data. <em>Taxon</em>, 59(1),
+227–240. <a href="https://doi.org/10.1002/tax.591021" class="external-link uri">https://doi.org/10.1002/tax.591021</a>
+</li>
 <li>Paradis &amp; Schliep, 2019. ape 5.0: an environment for modern
 phylogenetics and evolutionary analyses in R. <em>Bioinformatics</em>,
 35(3), 526–528. <a href="https://doi.org/10.1093/bioinformatics/bty633" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty633</a>
+</li>
+<li>Ramírez-Arriaga <em>et al</em>., 2026. Cactaceae fossil pollen
+grains recovered from 15.6-Ma evaporites in south-central Mexico.
+<em>Review of Palaeobotany and Palynology</em>, 344, 105463. <a href="https://doi.org/10.1016/j.revpalbo.2025.105463" class="external-link uri">https://doi.org/10.1016/j.revpalbo.2025.105463</a>
+</li>
+<li>Ramírez-Barahona <em>et al</em>., 2020. The delayed and
+geographically heterogeneous diversification of flowering plant
+families. <em>Nature Ecology &amp; Evolution</em>, 4(9), 1232–1238. <a href="https://doi.org/10.1038/s41559-020-1241-3" class="external-link uri">https://doi.org/10.1038/s41559-020-1241-3</a>
 </li>
 <li>Robinson &amp; Foulds, 1981. Comparison of phylogenetic trees.
 <em>Mathematical Biosciences</em>, 53(1-2), 131–147. <a href="https://doi.org/10.1016/0025-5564(81)90043-2" class="external-link uri">https://doi.org/10.1016/0025-5564(81)90043-2</a>
@@ -711,6 +881,10 @@ metrics for comparing phylogenetic trees. <em>Bioinformatics</em>,
 <li>Smith &amp; O’Meara, 2012. treePL: divergence time estimation using
 penalized likelihood for large phylogenies. <em>Bioinformatics</em>,
 28(20), 2689–2690. <a href="https://doi.org/10.1093/bioinformatics/bts492" class="external-link uri">https://doi.org/10.1093/bioinformatics/bts492</a>
+</li>
+<li>Wang <em>et al</em>., 2026. phylotaR: Automated Phylogenetic
+Sequence Cluster Identification from ‘GenBank’. <em>R package version
+1.3.0</em>. <a href="https://docs.ropensci.org/phylotaR/" class="external-link uri">https://docs.ropensci.org/phylotaR/</a>
 </li>
 <li>Wright, 2024. Fast and flexible search for homologous biological
 sequences with DECIPHER v3. <em>The R Journal</em>, 16(2), 191–200. <a href="https://doi.org/10.32614/RJ-2024-022" class="external-link uri">https://doi.org/10.32614/RJ-2024-022</a>

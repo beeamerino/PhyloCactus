@@ -5,11 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Tutorial 5: Molecular identification of cacti (DNA barcoding) • PhyloCactus</title>
-<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.9">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.9">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.9">
-<link rel="manifest" href="../site.webmanifest?v=0.5.9">
+<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.10">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.10">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.10">
+<link rel="manifest" href="../site.webmanifest?v=0.5.10">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-5-cactus-phylogeny-barcoding.Rmd" class="external-link"><code>vignettes/tutorial-5-cactus-phylogeny-barcoding.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-5-cactus-phylogeny-barcoding.Rmd</code></div>
@@ -79,83 +79,85 @@ Meriño</h4>
 <div class="section level2">
 <h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
 </h2>
-<p>Identifying a cactus from a DNA sequence requires a reference library
-whose records are correctly named and whose loci tell the genera and
-species of the family apart. Public records of Cactaceae cover species
-and loci irregularly, and closely related species can share the same
-sequence at a locus, so an identification is only as good as the library
-and the locus allow.</p>
-<p>Module 14 of <code>PhyloCactus</code>, the fifth stage of the
-workflow, builds a reference library of Cactaceae from Sanger marker
-records of GenBank (and, optionally, the user’s own sequences), measures
-how well that library tells genera and species apart, and identifies a
-sample against it. It answers one question: given a sample of a cactus,
-to which genus and species does it belong, according to the loci the
-library holds, and how much can that answer be trusted?</p>
-<p>The answer is given locus by locus, in one of three states: a species
-(state 1), a genus without a species (state 2), or no answer (state 3,
-with its reason). Loci are never combined into one verdict. Agreement or
-conflict between loci is reported as such. Module 14 identifies against
-a library of multilocus sequence data; it does not place a sample in a
-phylogeny.</p>
+<p>Sequence-based specimen identification in <strong>Cactaceae</strong>
+depends on a taxonomically verified reference library and on molecular
+loci capable of separating recently diverged genera and species. Public
+GenBank depositions sample cactus lineages unevenly across loci, and
+closely related species frequently share identical plastid haplotypes,
+meaning that forced nearest-match assignments produce high
+false-positive species rates whenever a query’s true species is
+unsampled or invariant at the sequenced locus.</p>
+<p>Stage 5 of <code>PhyloCactus</code> (<code>0.5.10</code>, Module 14)
+builds a curated 15-locus reference library of Cactaceae from the Stage
+1 <code>phylotaR</code> Sanger locus clusters (optionally supplemented
+with user voucher sequences). It then evaluates species- and genus-level
+discrimination across deterministic cross-validation folds and three
+negative controls, calibrates per-locus confidence thresholds, and
+classifies unknown queries against that library. Rather than forcing a
+single concatenated verdict or placing queries into a phylogenetic tree,
+Module 14 scores each recovered locus independently with
+<code>IdTaxa</code> (Murali <em>et al</em>., 2018). Every present locus
+receives one of three decision states: species assignment (state 1),
+genus assignment without species commitment (state 2), or taxonomic
+abstention (<code>no answer</code>, state 3), kept distinct from loci
+physically absent from the query (<code>Locus not in query</code>).
+Cross-locus agreement and inter-locus taxonomic conflict are reported
+side by side in self-contained diagnostic tables and HTML reports.</p>
 </div>
 <div class="section level2">
 <h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
 </h2>
-<p>The script, <code>tutorial-5-cactus-phylogeny-barcoding.R</code>,
-runs the eleven steps in order from the tutorial folder of Tutorials 1
-to 4 and writes only under <code>11_barcoding/</code>. Each step reads
-the directory written by the step before it and writes its own, so any
-step can be run again in a new session when the directories it reads
-exist. Steps 1 to 4 build the library, steps 5 to 10 validate it, and
-step 11 identifies a sample.</p>
+<p>In the shared tutorial workspace,
+<code>tutorial-5-cactus-phylogeny-barcoding.R</code> executes all eleven
+steps of Module 14 sequentially inside <code>11_barcoding/</code>.
+Because each step reads the numbered output folder written by the
+preceding step, any individual stage can be re-executed in a fresh R
+session once its upstream directory exists on disk. The first four steps
+assemble, align, screen and finalize the 15-locus reference library, and
+Steps 5 through 8 build cross-validation folds, test barcode gaps,
+classify folds and run negative controls. Steps 9 and 10 then calibrate
+operating thresholds and precision-recall tables before Step 11
+classifies an unknown specimen query.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/file.edit.html" class="external-link">file.edit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, <span class="st">"tutorial-5-cactus-phylogeny-barcoding.R"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Module 14 runs in four parts: a reference library built from the
-multilocus sequence data (steps 1 to 4), its validation (steps 5 to 8),
-the thresholds and metrics read from that validation (steps 9 and 10),
-and the identification of a sample (step 11).</p>
 <div class="figure">
-<img src="figures/Figure_TB8_barcoding_workflow.png" class="r-plt" alt="**Figure 1.** Module 14, molecular identification, from the reference library to the answer for a sample. Steps are numbered as in this tutorial." width="100%"><p class="caption">
-<strong>Figure 1.</strong> Module 14, molecular identification, from the
-reference library to the answer for a sample. Steps are numbered as in
-this tutorial.
+<img src="figures/Figure_TB8_barcoding_workflow.png" class="r-plt" alt="**Figure 1.** Architecture of Module 14 (`PhyloCactus` `0.5.10`), tracing the eleven sequential steps from reference-library curation and cross-validation to calibrated per-locus specimen identification." width="100%"><p class="caption">
+<strong>Figure 1.</strong> Architecture of Module 14
+(<code>PhyloCactus</code> <code>0.5.10</code>), tracing the eleven
+sequential steps from reference-library curation and cross-validation to
+calibrated per-locus specimen identification.
 </p>
 </div>
 <div class="section level3">
 <h3 id="setup-creating-a-clean-workspace">Setup: creating a clean workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
 </h3>
-<p>Module 14 reads:</p>
-<ul>
-<li>
-<strong>The phylotaR workspace</strong>
-(<code>0_phylotaR_raw_Ingroup/</code>, Tutorial 1). The phylogeny and
-Module 14 read the same mining. Module 14 adds no download of sequences,
-only the GenBank metadata of the accessions the phylogeny’s cache does
-not hold.</li>
-<li>
-<strong>The curated files of the package:</strong> the target loci
-(<code>target_genes.txt</code>), the dictionary of locus names
-(<code>genes_map.csv</code>), the manual exclusions
-(<code>manual_exclusions_ingroup.csv</code>, which include 21
-<code>ITS</code> records annotated in GenBank as pseudogenes) and the
-checklist of Cactaceae of Caryophyllales.org (Korotkova <em>et al</em>.
-2021), against which every name is checked.</li>
-<li>
-<strong>Own sequences, optional.</strong>
-<code>own_dir = "0_own"</code> in step 1 adds the records of
-<code>0_own/</code>: a sample sheet (<code>SAMPLES.csv</code>: sample,
-species of the checklist, voucher, publication status) and one FASTA
-file per locus. What cannot enter is listed with its reason. The
-default, <code>own_dir = NULL</code>, builds the library from GenBank
-alone.</li>
-</ul>
-<p>The library is not distributed with the package: the user builds it
-with steps 1 to 4.</p>
-<p>The script loads the package, moves to the tutorial folder and
-declares, once, the three switches of its long steps: mail at the end of
-steps 1 and 7, the folder of the <code>IdTaxa</code> tables computed on
-a cluster, and the number of parallel processes of step 7.</p>
+<p>Module 14 builds its reference library from three local inputs
+without redistributing pre-built alignments inside the R package. First,
+it reuses the Stage 1 <code>phylotaR</code> ingroup workspace
+(<code>0_phylotaR_raw_Ingroup/</code>, Tutorial 1; Bennett <em>et
+al</em>., 2018; Wang <em>et al</em>., 2026) so zero additional GenBank
+sequence downloads are required beyond caching missing accession
+metadata lines. Second, it applies the bundled curation files in
+<code>inst/extdata</code> (<code>target_genes.txt</code>,
+<code>genes_map.csv</code> and
+<code>manual_exclusions_ingroup.csv</code>, including 21 annotated ITS
+pseudogenes) alongside strict accepted-name reconciliation against the
+local Caryophyllales.org checklist
+(<code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code>; Korotkova <em>et al</em>., 2021).
+Third, users can optionally pass <code>own_dir</code> in Step 1 to
+append private voucher sequences formatted as a <code>SAMPLES.csv</code>
+manifest plus one FASTA file per locus (<code>own_dir = NULL</code>
+builds the library from GenBank alone).</p>
+<p>At the top of the session, the setup block attaches
+<code>PhyloCactus</code>, moves into
+<code>~/Desktop/PhyloCactus_Tutorial</code>, and configures three
+execution switches in one place. Those switches control optional
+<code>blastula</code> email alerts at the close of Steps 1 and 7
+(<code>notify_email</code>), the directory holding precomputed HPC
+cluster <code>IdTaxa</code> fold predictions
+(<code>idtaxa_tables</code>), and the local CPU worker count
+(<code>n_workers</code>) allocated to parallel <code>MAFFT --add</code>
+nearest-neighbour cross-validation.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
 <span></span>
@@ -173,41 +175,38 @@ a cluster, and the number of parallel processes of step 7.</p>
 <span><span class="va">notify_email</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span>
 <span></span>
 <span><span class="co"># IdTaxa retrains once per fold, which on the library of 15 loci took 126 core-hours summed over the</span></span>
-<span><span class="co"># tasks of the cluster: it is run</span></span>
-<span><span class="co"># once, on a computing cluster, on the final library (generate_barcoding_job_scripts() and</span></span>
-<span><span class="co"># merge_barcoding_chunks(); the outgroup control with run_barcoding_controls(method = "idtaxa",</span></span>
-<span><span class="co"># controls = "CN2")),</span></span>
-<span><span class="co"># and its merged tables are the result, since LearnTaxa() differs between machines in floating</span></span>
-<span><span class="co"># point. This script never trains IdTaxa. NULL leaves IdTaxa out; the path of the folder holding</span></span>
-<span><span class="co"># the merged tables (TABLE_barcoding_predictions_&lt;scheme&gt;_idtaxa.csv, TABLE_barcoding_timing_idtaxa.csv</span></span>
-<span><span class="co"># and TABLE_barcoding_cn2_queries_idtaxa.csv) copies them into steps 7 and 8, and steps 9 and 10</span></span>
-<span><span class="co"># then include IdTaxa.</span></span>
+<span><span class="co"># tasks of the cluster: it is run once, on a computing cluster, on the final library</span></span>
+<span><span class="co"># (generate_barcoding_job_scripts() and merge_barcoding_chunks(); the outgroup control with</span></span>
+<span><span class="co"># run_barcoding_controls(method = "idtaxa", controls = "CN2")), and its merged tables are the result,</span></span>
+<span><span class="co"># since LearnTaxa() differs between machines in floating point. This script never trains IdTaxa.</span></span>
+<span><span class="co"># NULL leaves IdTaxa out; the path of the folder holding the merged tables copies them into steps 7</span></span>
+<span><span class="co"># and 8, and steps 9 and 10 then include IdTaxa.</span></span>
 <span><span class="va">idtaxa_tables</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
 <span></span>
-<span><span class="co"># Parallel processes of this machine for the longest step of the laptop, the nearest neighbour</span></span>
-<span><span class="co"># through MAFFT --add (step 7). Two cores are left free. Each process writes its log in</span></span>
-<span><span class="co"># 11_barcoding/7_classifier/chunks/, the progress is in 11_barcoding/7_classifier/PROGRESS_nn_add.txt</span></span>
-<span><span class="co"># (from a terminal: cat or watch that file), and one email is sent at the end.</span></span>
+<span><span class="co"># Parallel processes of this machine for nearest-neighbour cross-validation via MAFFT --add (step 7).</span></span>
+<span><span class="co"># Two cores are left free; progress is logged to 11_barcoding/7_classifier/PROGRESS_nn_add.txt.</span></span>
 <span><span class="va">n_workers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fu">parallel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">detectCores</a></span><span class="op">(</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2L</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Panel tags of the composite figures, from phylocactus_panel_tags(): A, B by</span></span>
-<span><span class="co"># default. A journal that asks for A), B) is served by changing this one line to ")".</span></span>
+<span><span class="co"># Panel tags of composite figures from phylocactus_panel_tags(): A, B by default.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>phylocactus.tag_suffix <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="step-1-assembly">Step 1: assembly<a class="anchor" aria-label="anchor" href="#step-1-assembly"></a>
 </h3>
-<p><code><a href="../reference/assemble_barcoding_dataset.html">assemble_barcoding_dataset()</a></code>. The clusters of the mining
-are named by locus, records over 2000 bases are cut to the extent the
-shorter records of their locus cover (most of them trnK-matK records cut
-to <code>matK</code>), and every accession is kept with its name
-reconciled against the checklist (<code>on_missing = "drop"</code> by
-default). Under <code>11_barcoding/1_assembly/</code>, the step writes
-<code>TABLE_barcoding_checklist_provenance.json</code> with the
-checklist metadata and checksum and
-<code>TABLE_barcoding_dropped_or_flagged.csv</code> classifying every
-excluded or deduplicated accession as <code>"provisional_name"</code>,
-<code>"not_in_checklist"</code> or <code>"duplicate_name"</code>.</p>
+<p>Step 1 invokes <code><a href="../reference/assemble_barcoding_dataset.html">assemble_barcoding_dataset()</a></code> to map Stage
+1 <code>phylotaR</code> clusters to canonical locus names and trim
+records above 2,000 bp down to the shared amplicon span covered by
+shorter accessions (primarily long <em>trnK-matK</em> submissions
+trimmed to <em>matK</em>). It retains every distinct accession whose
+organism label matches an accepted binomial in the Caryophyllales.org
+checklist (<code>on_missing = "drop"</code>). Inside
+<code>11_barcoding/1_assembly/</code>, the function writes
+<code>TABLE_barcoding_checklist_provenance.json</code> recording the
+checklist MD5 checksum alongside
+<code>TABLE_barcoding_dropped_or_flagged.csv</code>, which classifies
+every excluded or deduplicated record as
+<code>"provisional_name"</code>, <code>"not_in_checklist"</code> or
+<code>"duplicate_name"</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/assemble_barcoding_dataset.html">assemble_barcoding_dataset</a></span><span class="op">(</span></span>
 <span>  wd_path <span class="op">=</span> <span class="st">"0_phylotaR_raw_Ingroup"</span>,</span>
@@ -221,18 +220,20 @@ excluded or deduplicated accession as <code>"provisional_name"</code>,
 <span>  preferred_parent <span class="op">=</span> <span class="st">"3593"</span>,</span>
 <span>  force_download <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  notify <span class="op">=</span> <span class="va">notify_email</span>,</span>
-<span>  <span class="co"># Own data: NULL leaves them out; "0_own" adds the records of 0_own/ (SAMPLES.csv and one</span></span>
-<span>  <span class="co"># FASTA per locus, headers &gt;sample). What cannot enter is listed in</span></span>
-<span>  <span class="co"># 11_barcoding/1_assembly/TABLE_barcoding_own_left_out.csv.</span></span>
+<span>  <span class="co"># Optional user voucher records: NULL builds from GenBank alone.</span></span>
 <span>  own_dir <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="step-2-curation">Step 2: curation<a class="anchor" aria-label="anchor" href="#step-2-curation"></a>
 </h3>
-<p><code><a href="../reference/curate_barcoding_markers.html">curate_barcoding_markers()</a></code>. Each locus is aligned with
-<code>MAFFT</code>, put on one strand and masked with
-<code>DECIPHER</code>.</p>
+<p>In Step 2, <code><a href="../reference/curate_barcoding_markers.html">curate_barcoding_markers()</a></code> normalizes
+sequence strand orientation per locus, aligns each candidate reference
+pool with <code>MAFFT</code> (Katoh &amp; Standley, 2013), and masks
+hypervariable or poorly aligned columns with
+<code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment()</a></code> (Wright, 2024) under the same
+occupancy and IUPAC ambiguity settings used for the Stage 1 ingroup
+alignments.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/curate_barcoding_markers.html">curate_barcoding_markers</a></span><span class="op">(</span></span>
 <span>  input_dir <span class="op">=</span> <span class="st">"11_barcoding/1_assembly"</span>,</span>
@@ -250,10 +251,14 @@ excluded or deduplicated accession as <code>"provisional_name"</code>,
 <div class="section level3">
 <h3 id="step-3-screening">Step 3: screening<a class="anchor" aria-label="anchor" href="#step-3-screening"></a>
 </h3>
-<p><code><a href="../reference/screen_barcoding_markers.html">screen_barcoding_markers()</a></code>. A locus enters the library
-when 20 or more species hold two or more sequences of it. Saturation and
-possible paralogy (<code>pepC_like</code>) are flagged, never used to
-exclude.</p>
+<p>In Step 3, <code><a href="../reference/screen_barcoding_markers.html">screen_barcoding_markers()</a></code> admits a locus
+into the candidate reference library whenever at least 20 accepted
+species carry two or more sequences
+(<code>min_species_with_replica = 20L</code>), while flagging
+substitution saturation (<code>K80</code> gamma regression slope
+<code>&lt; 0.3</code>; Kimura, 1980) and multicopy paralogy
+(<em>pepC-like</em>) in every output table without automatic
+exclusion.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/screen_barcoding_markers.html">screen_barcoding_markers</a></span><span class="op">(</span></span>
 <span>  assembly_dir <span class="op">=</span> <span class="st">"11_barcoding/1_assembly"</span>,</span>
@@ -267,10 +272,11 @@ exclude.</p>
 <div class="section level3">
 <h3 id="step-4-final-library">Step 4: final library<a class="anchor" aria-label="anchor" href="#step-4-final-library"></a>
 </h3>
-<p><code><a href="../reference/finalize_barcoding_library.html">finalize_barcoding_library()</a></code>. Non-homologous sequences
-are excluded and declared, identical sequences of one species are
-collapsed, and the replication rule is evaluated again on distinct
-sequences.</p>
+<p>In Step 4, <code><a href="../reference/finalize_barcoding_library.html">finalize_barcoding_library()</a></code> removes and logs
+non-homologous outlier accessions, collapses identical intraspecific
+sequences into unique species haplotypes per locus, and re-verifies the
+20-species replication rule on deduplicated haplotypes before writing
+the finalized <code>LIB_&lt;locus&gt;.fasta</code> alignments.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/finalize_barcoding_library.html">finalize_barcoding_library</a></span><span class="op">(</span></span>
 <span>  assembly_dir <span class="op">=</span> <span class="st">"11_barcoding/1_assembly"</span>,</span>
@@ -281,73 +287,91 @@ sequences.</p>
 <span>  min_species_with_replica <span class="op">=</span> <span class="fl">20L</span>,</span>
 <span>  paralog_loci <span class="op">=</span> <span class="st">"pepC_like"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The library of this version holds 15 loci: <code>atpB-rbcL</code>,
-<code>ITS</code>, <code>matK</code>, <code>ndhF-rpl32</code>,
-<code>pepC_like</code>, <code>phyC</code>, <code>psbA-trnH</code>,
-<code>psbE-petL</code>, <code>psbJ-petA</code>, <code>rbcL</code>,
-<code>rpL16</code>, <code>rpl32-trnL</code>, <code>trnL-trnF</code>,
-<code>trnQ-rps16</code> and <code>trnS-trnG</code>. Built from GenBank
-records, as a user builds it, it holds 7607 sequences of 1205 species in
-139 genera; own sequences can be added through <code>own_dir</code>
-(step 1). In every locus most species hold a single sequence, which
-limits what a species answer can rest on.</p>
+<p>The finalized GenBank-derived reference library of
+<code>PhyloCactus</code> (<code>0.5.10</code>) covers 15 loci ordered
+canonically into 12 plastid regions (<em>atpB-rbcL</em>, <em>matK</em>,
+<em>ndhF-rpl32</em>, <em>psbA-trnH</em>, <em>psbE-petL</em>,
+<em>psbJ-petA</em>, <em>rbcL</em>, <em>rpL16</em>, <em>rpl32-trnL</em>,
+<em>trnL-trnF</em>, <em>trnQ-rps16</em> and <em>trnS-trnG</em>) followed
+by three nuclear regions (<code>ITS</code>, <em>pepC-like</em> and
+<em>phyC</em>). Those 15 alignments hold <code>7,607</code> distinct
+sequences spanning <code>1,205</code> accepted species across
+<code>139</code> genera (<code>61.3%</code> of the <code>1,965</code>
+checklist species). Single-sequence species outnumber multi-accession
+species within every locus, constraining the empirical sample available
+for intraspecific variance estimation.</p>
 <div class="figure">
-<img src="figures/Figure_TB1_alignment_matK.png" class="r-plt" alt="**Figure 2.** Alignment of `matK` in the library, 1446 sequences and 2466 columns. A, the share of sequences with a base in each column; B, each sequence (rows, ordered by genus) coloured by base, gaps in white. Most records cover a central block of about 800 columns, and fewer than two thirds the flanks." width="100%"><p class="caption">
-<strong>Figure 2.</strong> Alignment of <code>matK</code> in the
-library, 1446 sequences and 2466 columns. A, the share of sequences with
-a base in each column; B, each sequence (rows, ordered by genus)
-coloured by base, gaps in white. Most records cover a central block of
-about 800 columns, and fewer than two thirds the flanks.
+<img src="figures/Figure_TB1_alignment_matK.png" class="r-plt" alt="**Figure 2.** Reference alignment of *matK* in the library (`1,446` sequences across `2,466` aligned columns), showing (**A**) per-column nucleotide occupancy and (**B**) sequence rows ordered alphabetically by genus and shaded by nucleotide base (gaps in white). Most submissions span a central `~800`-column core while fewer than two thirds extend into the flanking regions." width="100%"><p class="caption">
+<strong>Figure 2.</strong> Reference alignment of <em>matK</em> in the
+library (<code>1,446</code> sequences across <code>2,466</code> aligned
+columns), showing (<strong>A</strong>) per-column nucleotide occupancy
+and (<strong>B</strong>) sequence rows ordered alphabetically by genus
+and shaded by nucleotide base (gaps in white). Most submissions span a
+central <code>~800</code>-column core while fewer than two thirds extend
+into the flanking regions.
 </p>
 </div>
 <div class="figure">
-<img src="figures/Figure_TB1_alignment_ITS.png" class="r-plt" alt="**Figure 3.** Alignment of `ITS` in the library, 685 sequences and 949 columns, drawn as Figure 2. Most records cover a block of about 550 columns; the columns outside it hold few records." width="100%"><p class="caption">
-<strong>Figure 3.</strong> Alignment of <code>ITS</code> in the library,
-685 sequences and 949 columns, drawn as Figure 2. Most records cover a
-block of about 550 columns; the columns outside it hold few records.
+<img src="figures/Figure_TB1_alignment_ITS.png" class="r-plt" alt="**Figure 3.** Reference alignment of nuclear ITS in the library (`685` sequences across `949` aligned columns), formatted as in Figure 2. Most accessions span a `~550`-column central core flanked by sparsely occupied terminal columns." width="100%"><p class="caption">
+<strong>Figure 3.</strong> Reference alignment of nuclear ITS in the
+library (<code>685</code> sequences across <code>949</code> aligned
+columns), formatted as in Figure 2. Most accessions span a
+<code>~550</code>-column central core flanked by sparsely occupied
+terminal columns.
 </p>
 </div>
 <div class="figure">
-<img src="figures/Figure_TB2_species_by_locus.png" class="r-plt" alt="**Figure 4.** Presence (dark) or absence (light) of each of the 15 loci (columns) for each of the 1205 species of the library (rows, ordered by genus). No species has every locus, and the loci are sampled in blocks of genera." width="100%"><p class="caption">
-<strong>Figure 4.</strong> Presence (dark) or absence (light) of each of
-the 15 loci (columns) for each of the 1205 species of the library (rows,
-ordered by genus). No species has every locus, and the loci are sampled
-in blocks of genera.
+<img src="figures/Figure_TB2_species_by_locus.png" class="r-plt" alt="**Figure 4.** Presence (dark grey) and absence (light grey) across the 15 reference library loci (columns ordered into 12 plastid loci followed by nuclear ITS, *pepC-like* and *phyC*) and the 1,205 sampled Cactaceae species (rows ordered by genus). Zero species carry all 15 loci, and locus availability clusters sharply by genus." width="100%"><p class="caption">
+<strong>Figure 4.</strong> Presence (dark grey) and absence (light grey)
+across the 15 reference library loci (columns ordered into 12 plastid
+loci followed by nuclear ITS, <em>pepC-like</em> and <em>phyC</em>) and
+the 1,205 sampled Cactaceae species (rows ordered by genus). Zero
+species carry all 15 loci, and locus availability clusters sharply by
+genus.
 </p>
 </div>
 <div class="figure">
-<img src="figures/Figure_TB3_funnel.png" class="r-plt" alt="**Figure 5.** Accessions of each locus at four steps from the assembly to the library: assembled, curated, homologous and kept in the library. The y axis differs between panels; for most loci the largest drop is at the last step." width="100%"><p class="caption">
-<strong>Figure 5.</strong> Accessions of each locus at four steps from
-the assembly to the library: assembled, curated, homologous and kept in
-the library. The y axis differs between panels; for most loci the
-largest drop is at the last step.
+<img src="figures/Figure_TB3_funnel.png" class="r-plt" alt="**Figure 5.** Sequence retention funnel per locus across the four library-construction stages (`assembled`, `curated`, `homologous` and `library`, with free y-axis scales across facets). Collapsing identical intraspecific haplotypes at the final step accounts for the largest numeric reduction in most loci." width="100%"><p class="caption">
+<strong>Figure 5.</strong> Sequence retention funnel per locus across
+the four library-construction stages (<code>assembled</code>,
+<code>curated</code>, <code>homologous</code> and <code>library</code>,
+with free y-axis scales across facets). Collapsing identical
+intraspecific haplotypes at the final step accounts for the largest
+numeric reduction in most loci.
 </p>
 </div>
 <div class="figure">
-<img src="figures/Figure_TB4_lengths_and_replicates.png" class="r-plt" alt="**Figure 6.** A, length in bases of the sequences of each locus before and after the cut of long records (log scale); B, species of each locus in the library by the number of sequences they have (1, 2, 3 to 5, 6 or more). For most loci most species have a single sequence." width="100%"><p class="caption">
-<strong>Figure 6.</strong> A, length in bases of the sequences of each
-locus before and after the cut of long records (log scale); B, species
-of each locus in the library by the number of sequences they have (1, 2,
-3 to 5, 6 or more). For most loci most species have a single sequence.
+<img src="figures/Figure_TB4_lengths_and_replicates.png" class="r-plt" alt="**Figure 6.** (**A**) Sequence lengths (bp, log10 scale) per locus before and after Step 1 trimming above 2,000 bp. (**B**) Library species counts per locus grouped by distinct haplotype count (`1`, `2`, `3 to 5`, `6 or more`), where single-sequence species predominate across all 15 loci." width="100%"><p class="caption">
+<strong>Figure 6.</strong> (<strong>A</strong>) Sequence lengths (bp,
+log10 scale) per locus before and after Step 1 trimming above 2,000 bp.
+(<strong>B</strong>) Library species counts per locus grouped by
+distinct haplotype count (<code>1</code>, <code>2</code>,
+<code>3 to 5</code>, <code>6 or more</code>), where single-sequence
+species predominate across all 15 loci.
 </p>
 </div>
 <div class="figure">
-<img src="figures/Figure_TB7_taxonomic_coverage.png" class="r-plt" alt="**Figure 7.** Coverage of the library against the 1965 accepted species of the checklist. A, the fraction of those species with a sequence of each locus, and of any locus (1205); B, for each genus, the fraction of its accepted species in the library against the number of accepted species of the genus (log scale)." width="100%"><p class="caption">
-<strong>Figure 7.</strong> Coverage of the library against the 1965
-accepted species of the checklist. A, the fraction of those species with
-a sequence of each locus, and of any locus (1205); B, for each genus,
-the fraction of its accepted species in the library against the number
-of accepted species of the genus (log scale).
+<img src="figures/Figure_TB7_taxonomic_coverage.png" class="r-plt" alt="**Figure 7.** Taxonomic coverage of the 15-locus reference library across the 1,965 accepted checklist species. (**A**) Fraction of checklist species sampled per locus and across any locus combined (`1,205` species), and (**B**) sampled species fraction per genus against accepted genus richness (log10 scale)." width="100%"><p class="caption">
+<strong>Figure 7.</strong> Taxonomic coverage of the 15-locus reference
+library across the 1,965 accepted checklist species.
+(<strong>A</strong>) Fraction of checklist species sampled per locus and
+across any locus combined (<code>1,205</code> species), and
+(<strong>B</strong>) sampled species fraction per genus against accepted
+genus richness (log10 scale).
 </p>
 </div>
 </div>
 <div class="section level3">
 <h3 id="step-5-validation-folds">Step 5: validation folds<a class="anchor" aria-label="anchor" href="#step-5-validation-folds"></a>
 </h3>
-<p><code><a href="../reference/build_barcoding_folds.html">build_barcoding_folds()</a></code>. Scheme E leaves one sequence
-out and asks for its species, which stays in the library. Scheme G
-leaves a whole species out and asks for its genus. The folds are
-deterministic and checked for leakage.</p>
+<p>In Step 5, <code><a href="../reference/build_barcoding_folds.html">build_barcoding_folds()</a></code> constructs two
+deterministic, leakage-checked cross-validation schemes from the
+finalized library. Scheme <code>E</code> holds out one sequence at a
+time from multi-sequence species to test species-level assignment when
+conspecific reference records remain in training. Scheme <code>G</code>
+holds out every sequence of a target species inside multi-species genera
+to test genus-level assignment and false-positive species rates when the
+true species is absent from the library.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/build_barcoding_folds.html">build_barcoding_folds</a></span><span class="op">(</span></span>
 <span>  library_dir <span class="op">=</span> <span class="st">"11_barcoding/4_library"</span>,</span>
@@ -357,13 +381,17 @@ deterministic and checked for leakage.</p>
 <div class="section level3">
 <h3 id="step-6-barcode-gap">Step 6: barcode gap<a class="anchor" aria-label="anchor" href="#step-6-barcode-gap"></a>
 </h3>
-<p><code><a href="../reference/analyze_barcode_gap.html">analyze_barcode_gap()</a></code>. Intraspecific distances and the
-distance to the nearest neighbour of another species, per locus,
-uncorrected and K80. No locus shows a barcode gap (Meyer &amp; Paulay,
-2005), so no threshold is taken from one; the remoteness threshold of
-the nearest neighbour (step 9) is a quantile of the distances in the
-folds of each locus, and the identification uses <code>IdTaxa</code>
-confidences, not distances.</p>
+<p>In Step 6, <code><a href="../reference/analyze_barcode_gap.html">analyze_barcode_gap()</a></code> computes pairwise
+intraspecific distances and minimum interspecific nearest-neighbour
+distances per locus under uncorrected <em>p</em>-distance and Kimura’s
+two-parameter model (<code>K80</code>; Kimura, 1980) over pairs sharing
+at least <code>100</code> aligned bases. Because intraspecific and
+interspecific distance distributions overlap across every locus, no
+locus exhibits a discrete barcode gap (Meyer &amp; Paulay, 2005).
+Nearest-neighbour remoteness cutoffs are therefore calibrated
+empirically on Scheme <code>G</code> folds in Step 9, while user
+specimen queries rely on <code>IdTaxa</code> k-mer confidence scores
+rather than pairwise distances.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/analyze_barcode_gap.html">analyze_barcode_gap</a></span><span class="op">(</span></span>
 <span>  library_dir <span class="op">=</span> <span class="st">"11_barcoding/4_library"</span>,</span>
@@ -377,19 +405,21 @@ confidences, not distances.</p>
 <div class="section level3">
 <h3 id="step-7-classification-of-the-folds">Step 7: classification of the folds<a class="anchor" aria-label="anchor" href="#step-7-classification-of-the-folds"></a>
 </h3>
-<p><code><a href="../reference/classify_barcoding_folds.html">classify_barcoding_folds()</a></code>. Two classifiers: the nearest
-neighbour, with each query added to the training alignment of its fold
-by <code>MAFFT --add</code> (3 h 14 min for the 15 loci on an Apple M2
-Pro with 8 parallel processes), and <code>IdTaxa</code> (Murali <em>et
-al</em>., 2018), which retrains once per fold and took 126 core-hours on
-the cluster. <code>IdTaxa</code> is run once, on a computing cluster, on
-the final library (<code><a href="../reference/generate_barcoding_job_scripts.html">generate_barcoding_job_scripts()</a></code>,
-<code><a href="../reference/merge_barcoding_chunks.html">merge_barcoding_chunks()</a></code>); the script reads its merged
-tables through the switch <code>idtaxa_tables</code> and never trains
-it.</p>
+<p>In Step 7, <code><a href="../reference/classify_barcoding_folds.html">classify_barcoding_folds()</a></code> evaluates the
+Scheme <code>E</code> and Scheme <code>G</code> folds under two
+classification engines. The local nearest-neighbour classifier strips
+gaps from each held-out query, aligns it into its fold’s training
+alignment via <code>MAFFT --add --keeplength</code> (Katoh &amp; Frith,
+2012), and classifies <code>11,180</code> total queries across the 15
+loci in <code>3 h 14 min</code> on an Apple M2 Pro (<code>8</code>
+workers, <code>24.1</code> core-hours). Alongside it,
+<code>IdTaxa</code> (<code>DECIPHER</code>; Murali <em>et al</em>.,
+2018; Wright, 2024) trains an alignment-free k-mer decision tree on each
+fold (<code>126</code> core-hours on a computing cluster); setting
+<code>idtaxa_tables</code> copies those merged cluster predictions
+directly into <code>11_barcoding/7_classifier/</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The classifier of the internal validation of Module 14: exact leave-one-out over the distance matrix</span></span>
-<span><span class="co"># of the locus, and seconds of running time.</span></span>
+<code class="sourceCode R"><span><span class="co"># Fast internal check: exact leave-one-out over the pre-aligned locus distance matrix.</span></span>
 <span><span class="fu"><a href="../reference/classify_barcoding_folds.html">classify_barcoding_folds</a></span><span class="op">(</span></span>
 <span>  library_dir <span class="op">=</span> <span class="st">"11_barcoding/4_library"</span>,</span>
 <span>  folds_dir <span class="op">=</span> <span class="st">"11_barcoding/5_folds"</span>,</span>
@@ -399,13 +429,8 @@ it.</p>
 <span>  min_comparable <span class="op">=</span> <span class="fl">100L</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># The same classifier, with every query measured the way a query of a user is measured: stripped of</span></span>
-<span><span class="co"># gaps, oriented against the training set of its fold and added to it with MAFFT --add --keeplength,</span></span>
-<span><span class="co"># one call per query. Writes the tables with the suffix _add and the running time per locus. The</span></span>
-<span><span class="co"># folds are split among n_workers processes and merged into the same tables as one process would</span></span>
-<span><span class="co"># write. Step 9 reads these tables. Measured on 2026-10-13 on the library of 15 loci, Apple M2 Pro,</span></span>
-<span><span class="co"># 8 workers, 11 180 queries of both schemes: 3 h 14 min, 24.1 hours summed over the processes,</span></span>
-<span><span class="co"># matK 60 % of them.</span></span>
+<span><span class="co"># Realistic de novo alignment evaluation: strip gaps, orient against training sequences, and align</span></span>
+<span><span class="co"># each query independently via MAFFT --add --keeplength across n_workers parallel processes.</span></span>
 <span><span class="fu"><a href="../reference/classify_barcoding_folds.html">classify_barcoding_folds</a></span><span class="op">(</span></span>
 <span>  library_dir <span class="op">=</span> <span class="st">"11_barcoding/4_library"</span>,</span>
 <span>  folds_dir <span class="op">=</span> <span class="st">"11_barcoding/5_folds"</span>,</span>
@@ -416,8 +441,7 @@ it.</p>
 <span>  notify <span class="op">=</span> <span class="va">notify_email</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># The classifier of the real use: IdTaxa needs no alignment, so it is the one that can answer a</span></span>
-<span><span class="co"># query a user brings. Its tables come from the cluster run (see idtaxa_tables in the SETUP block).</span></span>
+<span><span class="co"># Copy precomputed HPC cluster IdTaxa fold predictions when idtaxa_tables is set.</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">idtaxa_tables</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">idtaxa_tables</span>, pattern <span class="op">=</span> <span class="st">"^TABLE_barcoding_(predictions_(species|genus)|timing)_idtaxa\\.csv$"</span>,</span>
 <span>                       full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
@@ -428,18 +452,19 @@ it.</p>
 <h3 id="idtaxa-on-a-computing-cluster">
 <code>IdTaxa</code> on a computing cluster<a class="anchor" aria-label="anchor" href="#idtaxa-on-a-computing-cluster"></a>
 </h3>
-<p><code>IdTaxa</code> retrains once per fold, so classifying every fold
-of the library with it took 126 core-hours on the library of 15 loci,
-and <code>LearnTaxa()</code> differs in floating point between machines:
-it is run once, on a computing cluster, and its merged tables are the
-result. <code><a href="../reference/generate_barcoding_job_scripts.html">generate_barcoding_job_scripts()</a></code> writes the job
-array (one chunk of folds per task, one core each), the merge job, which
-runs <code><a href="../reference/merge_barcoding_chunks.html">merge_barcoding_chunks()</a></code> once every task has finished,
-and <code>submit.sh</code>, which submits both
-(<code>bash submit.sh</code> on the cluster). The paths are those of the
-cluster. The outgroup control with <code>IdTaxa</code> is run there too,
-with
-<code>run_barcoding_controls(method = "idtaxa", controls = "CN2")</code>.</p>
+<p>Because <code>IdTaxa</code> calls <code><a href="https://rdrr.io/pkg/DECIPHER/man/LearnTaxa.html" class="external-link">DECIPHER::LearnTaxa()</a></code>
+afresh on every held-out fold, full cross-validation across all 15 loci
+consumes <code>126</code> core-hours, and minor floating-point
+differences across CPU architectures can shift boundary bootstrap
+scores. One SLURM cluster run archived as merged prediction tables
+ensures bit-exact threshold calibration. In R,
+<code><a href="../reference/generate_barcoding_job_scripts.html">generate_barcoding_job_scripts()</a></code> writes an 88-task SLURM
+job array, a dependent merge job invoking
+<code><a href="../reference/merge_barcoding_chunks.html">merge_barcoding_chunks()</a></code> once all array tasks complete, and
+a master <code>submit.sh</code> wrapper; the sister-family outgroup
+control
+(<code>run_barcoding_controls(method = "idtaxa", controls = "CN2")</code>)
+executes on the cluster alongside those tasks.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_barcoding_job_scripts.html">generate_barcoding_job_scripts</a></span><span class="op">(</span></span>
 <span>  library_dir <span class="op">=</span> <span class="st">"11_barcoding/4_library"</span>,</span>
@@ -449,40 +474,37 @@ with
 <span>  n_chunks <span class="op">=</span> <span class="fl">88L</span>,              <span class="co"># one array task each</span></span>
 <span>  seed <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="fl">60</span>,</span>
-<span>  cluster_mem <span class="op">=</span> <span class="st">"24G"</span>,         <span class="co"># about 16 GiB at the peak of a task of all loci</span></span>
+<span>  cluster_mem <span class="op">=</span> <span class="st">"24G"</span>,         <span class="co"># about 16 GiB peak memory when evaluating all 15 loci</span></span>
 <span>  cluster_time <span class="op">=</span> <span class="st">"06:00:00"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>On the library of 15 loci of this version, the run of all loci took
-126 core-hours. When the merged tables are back, set
-<code>idtaxa_tables</code> in the Setup to their folder (here
-<code>11_barcoding/idtaxa_cluster</code>) and run steps 7 to 10 again:
-the blocks that read them copy the tables into steps 7 and 8, and steps
-9 and 10 then include <code>IdTaxa</code>.</p>
+<p>Set <code>idtaxa_tables</code> in the Setup block to
+<code>11_barcoding/idtaxa_cluster</code> once the merged CSV files
+return from the cluster, then re-run Steps 7 through 10 so threshold
+sweeps and summary tables include both <code>nn_add</code> and
+<code>idtaxa</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="step-8-negative-controls">Step 8: negative controls<a class="anchor" aria-label="anchor" href="#step-8-negative-controls"></a>
 </h3>
-<p><code><a href="../reference/run_barcoding_controls.html">run_barcoding_controls()</a></code> runs the controls before any
-accuracy is read. The label permutation (<code>controls = "CN1"</code>)
-checks that the classifier reaches the label of a query only through the
-labels of its training set; it is not a test of leakage, since a query
-whose own record were in its training set would meet it under a permuted
-label too. Leakage of accessions is excluded by
-<code><a href="../reference/build_barcoding_folds.html">build_barcoding_folds()</a></code>, which stops when a training set
-shares an accession with its evaluation set or, in scheme G, holds the
-species left out. The outgroup control (<code>"CN2"</code>) asks the
-library about sequences of the sister lineages (Anacampserotaceae,
-Portulacaceae, Talinaceae). The resubstitution control
-(<code>"CN3"</code>) measures the bias of classifying a sequence still
-in the library. <code>IdTaxa</code> rejects every comparable outgroup
-query. The rule of remoteness of the nearest neighbour rejects them in
-six loci but not in <code>ITS</code>, where cactus and outgroup
-distances overlap.</p>
+<p>Before accuracy metrics are interpreted,
+<code><a href="../reference/run_barcoding_controls.html">run_barcoding_controls()</a></code> executes three negative controls
+(<code>CN1</code>, <code>CN2</code> and <code>CN3</code>). Label
+permutation (<code>"CN1"</code>) shuffles training species labels across
+10 replicates to confirm that predictions depend solely on taxonomic
+training associations rather than pipeline artifacts (accession leakage
+itself is blocked earlier by <code><a href="../reference/build_barcoding_folds.html">build_barcoding_folds()</a></code>).
+Outgroup specificity (<code>"CN2"</code>) challenges the cactus library
+with sequences from sister Portulacineae genera in Anacampserotaceae,
+Portulacaceae and Talinaceae (Nyffeler &amp; Eggli, 2010), and
+resubstitution (<code>"CN3"</code>) quantifies optimism when queries
+remain inside their own training set. At operating cutoffs,
+<code>IdTaxa</code> rejects <code>100%</code> of comparable
+Portulacineae outgroup queries across every locus, whereas
+nearest-neighbour remoteness cutoffs reject outgroups across six plastid
+loci but fail in nuclear ITS where inter-family distances overlap
+intrafamilial cactus distances.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The outgroup control needs an outgroup, assembled from the raw phylotaR workspace of the outgroup with the filters</span></span>
-<span><span class="co"># of step 1. checklist_path = NA applies no checklist: NULL would load the checklist of Cactaceae</span></span>
-<span><span class="co"># and discard every outgroup name. No manual exclusions, and no minimum of species per cluster.</span></span>
-<span><span class="co"># The comparison table is written against the outgroup's own cluster-to-locus assignment.</span></span>
+<code class="sourceCode R"><span><span class="co"># Assemble sister-family outgroup queries from 0_phylotaR_raw_Outgroup without Cactaceae checklist filtering.</span></span>
 <span><span class="fu"><a href="../reference/assemble_barcoding_dataset.html">assemble_barcoding_dataset</a></span><span class="op">(</span></span>
 <span>  wd_path <span class="op">=</span> <span class="st">"0_phylotaR_raw_Outgroup"</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="st">"11_barcoding/8_controls/outgroup"</span>,</span>
@@ -496,8 +518,7 @@ distances overlap.</p>
 <span>  phylogeny_map_file <span class="op">=</span> <span class="st">"1_phylotaR_out_Outgroup/TABLE_CLUSTER_MARKER_ASSIGNMENT_OUTGROUP.csv"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># The outgroup control aligns each outgroup query to the library with MAFFT --add --keeplength, one call per query,</span></span>
-<span><span class="co"># so MAFFT has to be available. The three controls take about 11 minutes.</span></span>
+<span><span class="co"># Align outgroup queries via MAFFT --add --keeplength and run CN1, CN2 and CN3 (~11 minutes locally).</span></span>
 <span><span class="fu"><a href="../reference/run_barcoding_controls.html">run_barcoding_controls</a></span><span class="op">(</span></span>
 <span>  library_dir <span class="op">=</span> <span class="st">"11_barcoding/4_library"</span>,</span>
 <span>  folds_dir <span class="op">=</span> <span class="st">"11_barcoding/5_folds"</span>,</span>
@@ -507,7 +528,6 @@ distances overlap.</p>
 <span>  permutations <span class="op">=</span> <span class="fl">10L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">1L</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co"># The outgroup control with IdTaxa comes from the cluster run, with the tables of step 7</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">idtaxa_tables</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">idtaxa_tables</span>, <span class="st">"TABLE_barcoding_cn2_queries_idtaxa.csv"</span><span class="op">)</span>, <span class="st">"11_barcoding/8_controls"</span>,</span>
 <span>            overwrite <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -516,15 +536,20 @@ distances overlap.</p>
 <div class="section level3">
 <h3 id="step-9-thresholds">Step 9: thresholds<a class="anchor" aria-label="anchor" href="#step-9-thresholds"></a>
 </h3>
-<p><code><a href="../reference/sweep_barcoding_threshold.html">sweep_barcoding_threshold()</a></code>. For the nearest neighbour,
-a threshold of remoteness per locus (quantile 0.99 of Scheme G). For
-<code>IdTaxa</code>, the operating threshold is 60, DECIPHER’s default,
-and a species threshold per locus is written for the identification. A
-species is named only above it. <code>rbcL</code> answers at genus rank
-only (argument <code>genus_only_loci</code> of the identification
-functions): in the identification of public records (Tutorial 6: single
-records, sets of records and plastomes) its species answers were right
-in 11 of 34.</p>
+<p>In Step 9, <code><a href="../reference/sweep_barcoding_threshold.html">sweep_barcoding_threshold()</a></code> calibrates
+decision cutoffs from the Scheme <code>G</code> (species-absent) fold
+distributions. For nearest-neighbour classification, it sets per-locus
+distance remoteness thresholds at the <code>0.99</code> quantile of
+Scheme <code>G</code>. For <code>IdTaxa</code>, genus calls retain
+<code>DECIPHER</code>’s default operating confidence of <code>60</code>,
+while <code>TABLE_barcoding_species_threshold_idtaxa.csv</code> sets a
+stricter per-locus species threshold equal to the <code>0.95</code>
+quantile of false-positive species confidence in Scheme <code>G</code>
+(floored at <code>60</code>). In addition, <em>rbcL</em> is restricted
+permanently to genus rank (<code>genus_only_loci = "rbcL"</code>)
+because empirical benchmarks across public Sanger records and plastomes
+(Tutorial 6) showed that only <code>11</code> of <code>34</code>
+<em>rbcL</em> species calls were correct.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sweep_barcoding_threshold.html">sweep_barcoding_threshold</a></span><span class="op">(</span></span>
 <span>  classifier_dir <span class="op">=</span> <span class="st">"11_barcoding/7_classifier"</span>,</span>
@@ -534,12 +559,7 @@ in 11 of 34.</p>
 <span>  q <span class="op">=</span> <span class="fl">0.99</span>,</span>
 <span>  quantile_type <span class="op">=</span> <span class="fl">1L</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co"># IdTaxa: the curve runs over its confidence. The operating threshold is 60, DECIPHER's default,</span></span>
-<span><span class="co"># and step 10 reads that row; the quantile 0.01 of the genus confidence of</span></span>
-<span><span class="co"># Scheme G is reported next to it, not used. The sweep also writes</span></span>
-<span><span class="co"># TABLE_barcoding_species_threshold_idtaxa.csv: for each locus, the quantile 0.95 of the species</span></span>
-<span><span class="co"># confidence of Scheme G (species absent from the library), never under 60. The identification of</span></span>
-<span><span class="co"># a user query names a species only above it; the validation stays at 60</span></span>
+<span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">idtaxa_tables</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/sweep_barcoding_threshold.html">sweep_barcoding_threshold</a></span><span class="op">(</span></span>
 <span>    classifier_dir <span class="op">=</span> <span class="st">"11_barcoding/7_classifier"</span>,</span>
@@ -553,9 +573,11 @@ in 11 of 34.</p>
 <div class="section level3">
 <h3 id="step-10-metrics">Step 10: metrics<a class="anchor" aria-label="anchor" href="#step-10-metrics"></a>
 </h3>
-<p><code><a href="../reference/summarise_barcoding_metrics.html">summarise_barcoding_metrics()</a></code>. Per locus and scheme:
-species correct, genus correct, wrong species, wrong genus and
-unassigned.</p>
+<p>In Step 10, <code><a href="../reference/summarise_barcoding_metrics.html">summarise_barcoding_metrics()</a></code> tabulates
+per-locus and per-scheme query counts alongside class-specific precision
+and recall across five mutually exclusive outcomes: correct species,
+correct genus, taxonomic abstention (<code>no answer</code>), wrong
+species and wrong genus.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summarise_barcoding_metrics.html">summarise_barcoding_metrics</a></span><span class="op">(</span></span>
 <span>  classifier_dir <span class="op">=</span> <span class="st">"11_barcoding/7_classifier"</span>,</span>
@@ -564,46 +586,52 @@ unassigned.</p>
 <span>  output_dir <span class="op">=</span> <span class="st">"11_barcoding/11_metrics"</span>,</span>
 <span>  methods <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">idtaxa_tables</span><span class="op">)</span><span class="op">)</span> <span class="st">"nn_add"</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nn_add"</span>, <span class="st">"idtaxa"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The script then draws the figures of the library and its validation
-into <code>11_barcoding/figures/</code>: the alignment of each locus,
-species by locus, the funnel from assembly to library, lengths and
-replicates, accuracy against the sampling of each genus and against
-missing data, taxonomic coverage against the checklist, and the genera
-native to Chile against <em>Opuntia</em> and <em>Mammillaria</em>. The
-figures of the folds describe the library classifying its own sequences:
-they are more favourable than the identification of new samples (step 11
-and Tutorial 6).</p>
+<p>After Step 10 completes, the tutorial script exports diagnostic plots
+into <code>11_barcoding/figures/</code> covering per-locus alignments,
+taxon-by-locus occupancy, curation funnels and amplicon length trimming.
+Additional figures summarize cross-validation accuracy against
+congeneric sampling and gap fraction, checklist coverage, and regional
+validation rates across Chilean cactus genera relative to
+<em>Opuntia</em> and <em>Mammillaria</em>. Because cross-validation
+evaluates held-out records drawn from the same curated GenBank pool,
+fold metrics provide an upper bound relative to newly sequenced wild
+specimens evaluated in Step 11 and Tutorial 6.</p>
 <div class="figure">
-<img src="figures/Figure_TB5_accuracy_against_sampling.png" class="r-plt" alt="**Figure 8.** Accuracy of the folds against the sampling of each genus, one point per genus, its size the number of queries. A, the rate of species correct in scheme E against the species of the genus in the library (log scale); B, the expected rate of a correct genus against the fraction of the accepted species of the genus in the library." width="100%"><p class="caption">
-<strong>Figure 8.</strong> Accuracy of the folds against the sampling of
-each genus, one point per genus, its size the number of queries. A, the
-rate of species correct in scheme E against the species of the genus in
-the library (log scale); B, the expected rate of a correct genus against
-the fraction of the accepted species of the genus in the library.
+<img src="figures/Figure_TB5_accuracy_against_sampling.png" class="r-plt" alt="**Figure 8.** Cross-validation accuracy per genus scaled by query count, comparing (**A**) Scheme `E` correct-species rate against library species per genus (log10 scale) and (**B**) expected genus-level accuracy weighted by checklist sampling fraction against the proportion of accepted species sampled in the library." width="100%"><p class="caption">
+<strong>Figure 8.</strong> Cross-validation accuracy per genus scaled by
+query count, comparing (<strong>A</strong>) Scheme <code>E</code>
+correct-species rate against library species per genus (log10 scale) and
+(<strong>B</strong>) expected genus-level accuracy weighted by checklist
+sampling fraction against the proportion of accepted species sampled in
+the library.
 </p>
 </div>
 <div class="figure">
-<img src="figures/Figure_TB6_accuracy_against_missing_data.png" class="r-plt" alt="**Figure 9.** Outcomes of the folds (species correct, genus correct, abstention, wrong species, wrong genus) as shares of the queries, by the share of the alignment columns that the query covers, in scheme E (species present) and scheme G (species absent)." width="100%"><p class="caption">
-<strong>Figure 9.</strong> Outcomes of the folds (species correct, genus
-correct, abstention, wrong species, wrong genus) as shares of the
-queries, by the share of the alignment columns that the query covers, in
-scheme E (species present) and scheme G (species absent).
+<img src="figures/Figure_TB6_accuracy_against_missing_data.png" class="r-plt" alt="**Figure 9.** Proportions of cross-validation outcomes (`species correct`, `genus correct`, taxonomic abstention, `wrong species`, `wrong genus`) across query alignment-coverage bins in Scheme `E` (species present in training) and Scheme `G` (species absent from training)." width="100%"><p class="caption">
+<strong>Figure 9.</strong> Proportions of cross-validation outcomes
+(<code>species correct</code>, <code>genus correct</code>, taxonomic
+abstention, <code>wrong species</code>, <code>wrong genus</code>) across
+query alignment-coverage bins in Scheme <code>E</code> (species present
+in training) and Scheme <code>G</code> (species absent from training).
 </p>
 </div>
 <div class="figure">
-<img src="figures/Figure_TB9_chilean_genera.png" class="r-plt" alt="**Figure 10.** Outcomes of the folds, as in Figure 9, for the genera native to Chile, *Opuntia*, *Mammillaria* and the other genera, in scheme E and scheme G." width="100%"><p class="caption">
-<strong>Figure 10.</strong> Outcomes of the folds, as in Figure 9, for
-the genera native to Chile, <em>Opuntia</em>, <em>Mammillaria</em> and
-the other genera, in scheme E and scheme G.
+<img src="figures/Figure_TB9_chilean_genera.png" class="r-plt" alt="**Figure 10.** Cross-validation outcome proportions under Scheme `E` and Scheme `G` comparing genera native to Chile against *Opuntia*, *Mammillaria* and all remaining Cactaceae genera." width="100%"><p class="caption">
+<strong>Figure 10.</strong> Cross-validation outcome proportions under
+Scheme <code>E</code> and Scheme <code>G</code> comparing genera native
+to Chile against <em>Opuntia</em>, <em>Mammillaria</em> and all
+remaining Cactaceae genera.
 </p>
 </div>
 </div>
 <div class="section level3">
 <h3 id="step-11-identification-of-a-sample">Step 11: identification of a sample<a class="anchor" aria-label="anchor" href="#step-11-identification-of-a-sample"></a>
 </h3>
-<p><code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code> cuts each locus of the
-library from the query, classifies it with <code>IdTaxa</code> against
-the library and gives it one of three states.</p>
+<p>In Step 11, <code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code> extracts target
+library loci from an unknown sequence input, classifies each recovered
+locus independently with <code>IdTaxa</code> against its calibrated
+per-locus thresholds, and writes both CSV prediction tables and a
+self-contained HTML report.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/identify_barcoding_query.html">identify_barcoding_query</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"barcoding_example_plastome_MN517611.1.gb"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span>,</span>
@@ -617,65 +645,63 @@ the library and gives it one of three states.</p>
 <span>  , <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"locus"</span>, <span class="st">"state"</span>, <span class="st">"predicted_species"</span>, <span class="st">"predicted_genus"</span>, <span class="st">"genus_confidence"</span>, <span class="st">"species_confidence"</span>,</span>
 <span>      <span class="st">"species_threshold"</span>, <span class="st">"reason"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Your own samples take the same call or one of the three below. They need your files, and the reads</span></span>
-<span><span class="co"># need fastp and GetOrganelle on the PATH (minimap2 and samtools for an assembly), so they are shown</span></span>
-<span><span class="co"># here and not run.</span></span>
-<span><span class="co"># Several samples at once, from a sample sheet (sample_id, input_type, file_1 and, for reads, file_2):</span></span>
+<span><span class="co"># Additional entry points for multi-sample sheets, genome assemblies (minimap2 + samtools),</span></span>
+<span><span class="co"># and paired-end Illumina reads (fastp + GetOrganelle):</span></span>
 <span><span class="co"># identify_barcoding_samples("my_samples.csv")</span></span>
-<span><span class="co"># An assembly (FASTA, plain or gzipped), from which the library loci are mapped and cut:</span></span>
 <span><span class="co"># identify_barcoding_assembly("my_assembly.fasta", run_name = "my_assembly")</span></span>
-<span><span class="co"># Paired Illumina reads (genome skim or whole-genome sequencing): plastome and nrDNA are assembled,</span></span>
-<span><span class="co"># then identified locus by locus:</span></span>
 <span><span class="co"># identify_barcoding_reads("my_run_1.fastq.gz", "my_run_2.fastq.gz", run_name = "my_run")</span></span></code></pre></div>
-<p><code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code> takes one or more sequences
-(FASTA, a GenBank flat file, a <code>DNAStringSet</code> or a character
-vector) and, for each locus of the library:</p>
-<ol style="list-style-type: decimal">
-<li>finds the locus in the query by its 20-mers, on both strands, and
-crops it from a long query such as a plastome.</li>
-<li>cuts the region to the core of the locus, so that segments held by
-one or two references cannot name them.</li>
-<li>classifies it with <code>IdTaxa</code> trained on the whole library
-of the locus, and, when a genus is reached, again on the core of that
-genus.</li>
-<li>returns state 1 only above the species threshold of the locus, state
-2 when the genus confidence reaches 60, and state 3 otherwise, with its
-reason (<code>no_overlap</code>, <code>short_overlap</code> or
-<code>low_confidence</code>).</li>
-</ol>
-<p>A self-contained HTML report is written beside the table, with the
-answer per locus, the agreement between loci, the alternatives under the
-thresholds, the sampling of the genus in the library and the provenance
-of the run (input, software, library checksums). The example is the
-plastome of <em>Mammillaria zephyranthoides</em> (GenBank MN517611.1),
-distributed with the package: it is named to species from
-<code>matK</code>, and the other loci give no answer.</p>
-<p>The same answer is available for other kinds of input:</p>
-<ul>
-<li>
-<strong>Several samples</strong> from a sample sheet:
-<code><a href="../reference/identify_barcoding_samples.html">identify_barcoding_samples()</a></code>.</li>
-<li>
-<strong>An assembly</strong> (FASTA):
-<code><a href="../reference/identify_barcoding_assembly.html">identify_barcoding_assembly()</a></code>, which maps the library loci
-with <code>minimap2</code> and <code>samtools</code>.</li>
-<li>
-<strong>Paired Illumina reads</strong> (genome skim or whole-genome
-sequencing): <code><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads()</a></code>, which assembles
-the plastome and the nuclear ribosomal DNA with <code>fastp</code> and
-<code>GetOrganelle</code>, then identifies them locus by locus. Reads
-are a query, not a source of the library.</li>
-</ul>
-<p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html">Tutorial
-6</a> identifies public samples of each of these kinds of input, shows
-their reports, and gives the rates measured with this version.</p>
+<p>When supplied with FASTA records, a GenBank flat file, a
+<code>DNAStringSet</code> or a named character vector,
+<code><a href="../reference/identify_barcoding_query.html">identify_barcoding_query()</a></code> processes each of the 15 library
+loci through four deterministic stages. It first locates homologous
+segments on either strand by 20-mer matching and crops target loci out
+of long records such as complete plastomes. Recovered segments are then
+trimmed to the well-sampled alignment core so flanking tails shared with
+only one or two reference accessions cannot drive spurious species
+calls. Next, it scores the trimmed query with <code>IdTaxa</code>
+trained on the full locus alignment and, whenever genus confidence
+reaches <code>60</code>, re-evaluates the query on the core columns of
+that named genus. State 1 (<code>Species</code>) is assigned only when
+species confidence meets the locus-specific species threshold, and state
+2 (<code>Genus</code>) is assigned when genus confidence reaches
+<code>60</code> without passing the species cutoff. All remaining
+outcomes enter state 3, separating taxonomic abstention
+(<code>no answer</code>, due to <code>low_confidence</code> or
+<code>short_overlap</code> on a present locus) from physical absence of
+the locus in the query (<code>Locus not in query</code>,
+<code>reason == "no_overlap"</code>).</p>
+<p>In the bundled plastome example of <em>Mammillaria
+zephyranthoides</em> (<code>MN517611.1</code>), <em>matK</em> assigns
+the specimen correctly to <em>M. zephyranthoides</em> (<code>82.8</code>
+confidence versus its <code>66.9</code> threshold), the remaining 11
+plastid loci return <code>no answer</code> (<code>low_confidence</code>
+or <code>short_overlap</code>), and the three nuclear loci
+(<code>ITS</code>, <em>pepC-like</em> and <em>phyC</em>) are physically
+absent from the chloroplast genome (<code>Locus not in query</code>,
+<code>no_overlap</code>).</p>
+<p>Three wrapper functions extend the exact same per-locus
+<code>IdTaxa</code> classifier and HTML report generator to other
+sequencing formats. Multi-specimen projects pass a CSV manifest to
+<code><a href="../reference/identify_barcoding_samples.html">identify_barcoding_samples()</a></code>, while
+<code><a href="../reference/identify_barcoding_assembly.html">identify_barcoding_assembly()</a></code> maps nuclear or organelle
+genome assemblies (<code>.fasta</code> or <code>.fna.gz</code>) onto the
+15 reference loci with <code>minimap2</code> (Li, 2018) and slices
+aligned regions with <code>samtools</code> (Danecek <em>et al</em>.,
+2021). Raw paired-end Illumina genome-skim reads are trimmed with
+<code>fastp</code> (Chen <em>et al</em>., 2018) and assembled de novo
+into plastome and nuclear ribosomal contigs with
+<code>GetOrganelle</code> (Jin <em>et al</em>., 2020) inside
+<code><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads()</a></code>, entering strictly as specimen
+queries rather than library training records.</p>
 </div>
 <div class="section level3">
 <h3 id="tables-of-the-run">Tables of the run<a class="anchor" aria-label="anchor" href="#tables-of-the-run"></a>
 </h3>
-<p>The script prints the tables of each step: the screening, the library
-and its funnel, the folds, the barcode gap, the controls, the thresholds
-and the metrics.</p>
+<p>The nine CSV summaries below record the empirical state of the
+reference library from initial Step 3 screening and Step 4 haplotype
+deduplication through Step 6 barcode-gap distributions, Step 8 negative
+controls, Step 9 operating thresholds and Step 10 classification
+accuracy.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/3_screening/TABLE_barcoding_marker_screening.csv"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/4_library/TABLE_barcoding_library_summary.csv"</span><span class="op">)</span><span class="op">)</span></span>
@@ -685,97 +711,102 @@ and the metrics.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/5_folds/TABLE_barcoding_folds_summary.csv"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Barcode gap per locus and model, with the candidate threshold and its decision</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/6_gap/TABLE_barcoding_gap_summary.csv"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># Negative controls: the label permutation per locus and scheme (column above_threshold: mean permuted accuracy</span></span>
-<span><span class="co"># above the base rate plus three standard deviations), and the outgroup queries per locus</span></span>
+<span><span class="co"># Negative controls: label permutation (CN1) and Portulacineae outgroup specificity (CN2)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/8_controls/TABLE_barcoding_cn1_verdict.csv"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/8_controls/TABLE_barcoding_cn2_outgroup.csv"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Threshold of remoteness per locus and scheme, with the outgroup rejection where it is measured</span></span>
+<span><span class="co"># Operating remoteness and confidence thresholds per locus</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/9_threshold/TABLE_barcoding_threshold_operating.csv"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># Metrics per locus and scheme</span></span>
+<span><span class="co"># Precision, recall and outcome counts per locus and validation scheme</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"11_barcoding/11_metrics/TABLE_barcoding_metrics_summary_nn_add.csv"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
-<h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
+<h2 id="limitations-and-design-decisions">Limitations and design decisions<a class="anchor" aria-label="anchor" href="#limitations-and-design-decisions"></a>
 </h2>
-<p>Module 14 ends with a reference library of 15 loci, the validation of
-that library, and the thresholds and metrics of each locus, which
-Tutorial 6 uses to identify samples. Its limits and the decisions it
-rests on follow.</p>
 <div class="section level3">
-<h3 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
+<h3 id="empirical-limitations-of-the-15-locus-library">Empirical limitations of the 15-locus library<a class="anchor" aria-label="anchor" href="#empirical-limitations-of-the-15-locus-library"></a>
 </h3>
-<ul>
-<li>
-<strong>Wrong species.</strong> Rare, not absent; <a href="tutorial-6-cactus-barcoding-identification.html#how-well-this-version-identifies">Tutorial
-6</a> gives the rates of this version for each kind of input. Most are
-congeners named with high confidence when the true species is absent
-from the library or shares its haplotype.</li>
-<li>
-<strong>Abstention.</strong> The common answer of this version.
-Plastid loci of closely related cacti differ little, most species are
-represented by one sequence per locus, and <code>IdTaxa</code> withholds
-an answer when its confidence does not reach the threshold.</li>
-<li>
-<strong>One locus, one answer.</strong> A species answer usually
-rests on a single locus, mostly <code>matK</code>. The agreement between
-loci, given in the report, is the main check a user has.</li>
-<li>
-<strong><code>ITS</code> and the nearest neighbour.</strong> The
-rule of remoteness of the nearest neighbour does not reject the sister
-lineages in <code>ITS</code>. The identification runs
-<code>IdTaxa</code>, which rejects them, so the nearest neighbour is
-used only in the internal validation.</li>
-<li>
-<strong>Coverage.</strong> The library holds 1205 of the accepted
-species of the checklist. A sample of a species or genus outside a locus
-library can only be named as something else in that locus (Tutorial 6
-gives examples).</li>
-</ul>
+<p>Across <code>PhyloCactus</code> (<code>0.5.10</code>), taxonomic
+abstention (<code>no answer</code>) is the most frequent per-locus
+outcome on recovered plastid regions. Closely related cacti diverge
+weakly across standard plastid spacers, most library species carry a
+single sequence per locus, and <code>IdTaxa</code> withholds assignment
+whenever k-mer bootstrap confidence falls below threshold. When a
+species-level call is issued, it typically rests on one informative
+locus (most often <em>matK</em> in plastomes or <code>ITS</code> in
+Sanger sets), making cross-locus agreement in the HTML report the
+primary safeguard against error. False-positive species calls remain
+rare after per-locus threshold calibration (quantified by input type in
+Tutorial 6) and arise mainly when a query’s true species is absent from
+the <code>1,205</code>-species library or shares an identical haplotype
+with a congener. Finally, because nearest-neighbour remoteness cutoffs
+fail to reject Portulacineae outgroups in nuclear <code>ITS</code>,
+distance-based classification is restricted to internal benchmarking
+while specimen queries run exclusively through <code>IdTaxa</code>.</p>
 </div>
 <div class="section level3">
-<h3 id="design-decisions">Design decisions<a class="anchor" aria-label="anchor" href="#design-decisions"></a>
+<h3 id="architectural-design-decisions">Architectural design decisions<a class="anchor" aria-label="anchor" href="#architectural-design-decisions"></a>
 </h3>
-<p>Module 14 rests on five design decisions:</p>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Loci and combinations.</strong> Each locus is classified on
-its own; loci are not concatenated and no combination of loci is
-evaluated as a unit.</li>
-<li>
-<strong>Unit of assignment.</strong> A graded answer per locus:
-species, genus or none, with the reason for none. A species is named
-only above the species threshold of its locus.</li>
-<li>
-<strong>Reporting ambiguity.</strong> The candidates under the
-thresholds are listed as alternatives in the report, never promoted to
-an answer. Disagreement between loci is reported as a conflict.</li>
-<li>
-<strong>Genome skims and other reads.</strong> The library is built
-from Sanger marker records of GenBank, and genome skims are not a source
-of it. Illumina reads that a user brings are a query:
-<code><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads()</a></code> assembles their plastome and
-nuclear ribosomal DNA and identifies them against the library, locus by
-locus.</li>
-<li>
-<strong>Paralogy and organelle capture.</strong> Possible paralogs
-(<code>pepC_like</code>) and saturation are flagged and kept. Conflict
-between plastid and nuclear loci is reported as disagreement between
-loci, not resolved. Per-locus monophyly and the cytonuclear diagnosis
-are planned work, with no version set.</li>
-</ol>
-<p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html">Continue
-to Tutorial 6: Identifying a sample</a></p>
+<p>Five deliberate methodological choices govern Module 14. First, loci
+are never concatenated into a composite query alignment because
+independent per-locus classification exposes cytonuclear discordance,
+chimeras and single-locus misidentifications that concatenation masks.
+Second, every present locus returns a graded three-state verdict
+(<code>Species</code>, <code>Genus</code> or <code>no answer</code>,
+separated from <code>Locus not in query</code>), requiring species
+confidence to clear the locus-specific Scheme <code>G</code> threshold
+while listing sub-threshold species matches strictly as unaccepted
+alternatives. Third, whenever two recovered loci assign conflicting
+taxa, the specimen-level summary reports an explicit taxonomic conflict
+rather than averaging confidence scores. Fourth, the reference library
+is built from curated Sanger locus records (plus optional user vouchers)
+rather than unverified raw genome-skim assemblies, reserving
+<code><a href="../reference/identify_barcoding_reads.html">identify_barcoding_reads()</a></code> for query assembly. Fifth,
+multicopy paralogy (<em>pepC-like</em>) and substitution saturation are
+flagged transparently in output tables rather than silently censored,
+leaving disagreements between plastid loci and nuclear loci visible as
+empirical inter-locus conflict. Worked public queries across all input
+formats and empirical error benchmarks are presented in <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html">Tutorial
+6: Identifying a sample</a>.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
+<li>Bennett <em>et al</em>., 2018. phylotaR: an automated pipeline for
+retrieving orthologous DNA sequences from GenBank in R. <em>Life</em>,
+8(2), 20. <a href="https://doi.org/10.3390/life8020020" class="external-link uri">https://doi.org/10.3390/life8020020</a>
+</li>
+<li>Chen <em>et al</em>., 2018. fastp: an ultra-fast all-in-one FASTQ
+preprocessor. <em>Bioinformatics</em>, 34(17), i884–i890. <a href="https://doi.org/10.1093/bioinformatics/bty560" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty560</a>
+</li>
+<li>Danecek <em>et al</em>., 2021. Twelve years of SAMtools and
+BCFtools. <em>GigaScience</em>, 10(2), giab008. <a href="https://doi.org/10.1093/gigascience/giab008" class="external-link uri">https://doi.org/10.1093/gigascience/giab008</a>
+</li>
+<li>Jin <em>et al</em>., 2020. GetOrganelle: a fast and versatile
+toolkit for accurate de novo assembly of organelle genomes. <em>Genome
+Biology</em>, 21, 241. <a href="https://doi.org/10.1186/s13059-020-02154-5" class="external-link uri">https://doi.org/10.1186/s13059-020-02154-5</a>
+</li>
+<li>Katoh &amp; Frith, 2012. Adding unaligned sequences into an existing
+alignment using MAFFT and LAST. <em>Bioinformatics</em>, 28(23),
+3144–3146. <a href="https://doi.org/10.1093/bioinformatics/bts578" class="external-link uri">https://doi.org/10.1093/bioinformatics/bts578</a>
+</li>
+<li>Katoh &amp; Standley, 2013. MAFFT multiple sequence alignment
+software version 7: improvements in performance and usability.
+<em>Molecular Biology and Evolution</em>, 30(4), 772–780. <a href="https://doi.org/10.1093/molbev/mst010" class="external-link uri">https://doi.org/10.1093/molbev/mst010</a>
+</li>
+<li>Kimura, 1980. A simple method for estimating evolutionary rates of
+base substitutions through comparative studies of nucleotide sequences.
+<em>Journal of Molecular Evolution</em>, 16(2), 111–120. <a href="https://doi.org/10.1007/BF01731581" class="external-link uri">https://doi.org/10.1007/BF01731581</a>
+</li>
 <li>Korotkova <em>et al</em>., 2021. Cactaceae at Caryophyllales.org – a
 dynamic online species-level taxonomic backbone for the family.
 <em>Willdenowia</em>, 51(2), 251–270. <a href="https://doi.org/10.3372/wi.51.51208" class="external-link uri">https://doi.org/10.3372/wi.51.51208</a>
+</li>
+<li>Li, 2018. Minimap2: pairwise alignment for nucleotide sequences.
+<em>Bioinformatics</em>, 34(18), 3094–3100. <a href="https://doi.org/10.1093/bioinformatics/bty191" class="external-link uri">https://doi.org/10.1093/bioinformatics/bty191</a>
 </li>
 <li>Meyer &amp; Paulay, 2005. DNA barcoding: error rates based on
 comprehensive sampling. <em>PLoS Biology</em>, 3(12), e422. <a href="https://doi.org/10.1371/journal.pbio.0030422" class="external-link uri">https://doi.org/10.1371/journal.pbio.0030422</a>
@@ -783,6 +814,18 @@ comprehensive sampling. <em>PLoS Biology</em>, 3(12), e422. <a href="https://doi
 <li>Murali <em>et al</em>., 2018. IDTAXA: a novel approach for accurate
 taxonomic classification of microbiome sequences. <em>Microbiome</em>,
 6, 140. <a href="https://doi.org/10.1186/s40168-018-0521-5" class="external-link uri">https://doi.org/10.1186/s40168-018-0521-5</a>
+</li>
+<li>Nyffeler &amp; Eggli, 2010. Disintegrating Portulacaceae: a new
+familial classification of the suborder Portulacineae (Caryophyllales)
+based on molecular and morphological data. <em>Taxon</em>, 59(1),
+227–240. <a href="https://doi.org/10.1002/tax.591021" class="external-link uri">https://doi.org/10.1002/tax.591021</a>
+</li>
+<li>Wang <em>et al</em>., 2026. phylotaR: Automated Phylogenetic
+Sequence Cluster Identification from ‘GenBank’. <em>R package version
+1.3.0</em>. <a href="https://docs.ropensci.org/phylotaR/" class="external-link uri">https://docs.ropensci.org/phylotaR/</a>
+</li>
+<li>Wright, 2024. Fast and flexible search for homologous biological
+sequences with DECIPHER v3. <em>The R Journal</em>, 16(2), 191–200. <a href="https://doi.org/10.32614/RJ-2024-022" class="external-link uri">https://doi.org/10.32614/RJ-2024-022</a>
 </li>
 </ul>
 </div>

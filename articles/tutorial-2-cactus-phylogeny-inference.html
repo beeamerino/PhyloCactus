@@ -5,11 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Tutorial 2: Phylogenetic inference and divergence time estimation • PhyloCactus</title>
-<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.9">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.9">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.9">
-<link rel="manifest" href="../site.webmanifest?v=0.5.9">
+<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.10">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.10">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.10">
+<link rel="manifest" href="../site.webmanifest?v=0.5.10">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-2-cactus-phylogeny-inference.Rmd" class="external-link"><code>vignettes/tutorial-2-cactus-phylogeny-inference.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-2-cactus-phylogeny-inference.Rmd</code></div>
@@ -79,34 +79,37 @@ Meriño</h4>
 <div class="section level2">
 <h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
 </h2>
-<p>Taxon sampling and sequence availability are irregular across a
-supermatrix assembled from public sequences. The maximum-likelihood
-search is therefore run under a topological constraint built from
-<code>cactus_constraints.csv</code>, which assigns the sampled species
-to 21 groups. The constraint takes the relationships among the major
-lineages of <strong>Cactaceae</strong> from published trees and
-summaries, some of which published analyses contest (Module 8 lists
-them), and leaves the relationships within the groups to be estimated
-from the data.</p>
-<p>No fossil of Cactaceae can be placed on a node with confidence. The
-fossil pollen of Ramírez-Arriaga <em>et al</em>. (2026), from 15.6 Ma
-evaporites of the Tehuacán Formation, is compared with
-<em>Cephalocereus</em> and <em>Mammillaria</em>, an affinity and not an
-assignment to a clade, and the same paper cites <em>Eopuntia
-douglassii</em>, an Eocene macrofossil of the Green River Formation
-compared with <em>Opuntia</em>. Divergence times are therefore estimated
-with one secondary calibration, a fixed age on the crown of the clade of
-Anacampserotaceae, Cactaceae and Portulacaceae taken from a published
-chronogram (<code>calibrations_bounds.csv</code>; three calibration
-schemes, the main one from the young tree of Zuntini <em>et al</em>.,
-2024). The resulting chronogram is conditional on that age and on the
-models selected here.</p>
-<p>This tutorial covers the second stage of the <code>PhyloCactus</code>
-workflow (Modules 7 to 10): substitution model selection per partition,
-constrained maximum-likelihood inference, bootstrap support, and
-divergence time estimation by penalized likelihood, starting from the
+<p>Public sequence supermatrices of recent plant radiations combine
+uneven locus occupancy with sharp contrasts in resolving power across
+phylogenetic depths. In <strong>Cactaceae</strong>, the 13-locus
 supermatrix assembled in <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html">Tutorial
-1</a>.</p>
+1</a> (<code>76.9%</code> missing cells across <code>1,208</code>
+terminals, <code>11</code> plastid and <code>2</code> nuclear
+partitions) carries informative variation within genera and tribes.
+Along early-radiation internodes, however, plastid loci accumulate too
+few substitutions for an unconstrained search to order deep lineages
+reliably. <code>PhyloCactus</code> (<code>0.5.10</code>) therefore
+estimates the maximum-likelihood (ML) tree under a multifurcating
+constraint tree built from <code>cactus_constraints.csv</code>. That
+scaffold fixes 34 deep and group-monophyly bipartitions synthesized from
+published trees while leaving all 1,171 intrageneric and basal polytomy
+relationships free for the alignments to resolve.</p>
+<p>Fossil calibration faces an analogous structural constraint because
+no macrofossil or pollen record can be assigned confidently to an
+internal node of Cactaceae. Middle Miocene cactus pollen from
+<code>15.6 Ma</code> evaporites of the Tehuacán Formation
+(Ramírez-Arriaga <em>et al</em>., 2026) shows morphological affinity to
+<em>Cephalocereus</em> and <em>Mammillaria</em> rather than
+synapomorphic placement in a crown clade, and the Eocene Green River
+impression <em>Eopuntia douglassii</em> carries equally uncertain
+affinity to <em>Opuntia</em>. Stage 2 (Modules 7 to 10) selects
+partition-specific substitution models and runs constrained ML inference
+and Felsenstein bootstrap proportions (<code>FBP</code>) in
+<code>RAxML-NG</code>. Divergence times on the ML tree and temporal
+bootstrap replicates are then estimated by penalized likelihood in
+<code>treePL</code> under an external secondary calibration on the
+Anacampserotaceae-Cactaceae-Portulacaceae (ACP) crown
+(<code>calibrations_bounds.csv</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
@@ -114,59 +117,60 @@ supermatrix assembled in <a href="https://beeamerino.github.io/PhyloCactus/artic
 <div class="section level3">
 <h3 id="setup-creating-a-clean-workspace">Setup: creating a clean workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
 </h3>
-<p>The external software <code>ModelTest-NG</code>,
-<code>RAxML-NG</code> and <code>treePL</code> must be installed and
-available on the system <code>PATH</code> before Module 7.</p>
-<p><em>On macOS and Linux, several of them can be installed with
-Homebrew (<code>brew install raxml-ng</code>). If R reports “command not
-found”, pass the absolute path of the executable in the corresponding
-argument (for example,
-<code>raxml_path = "/usr/local/bin/raxml-ng"</code>).</em></p>
-<p>The complete script of this tutorial can be copied to the working
-directory:</p>
+<p>Modules 7 through 10 invoke <code>ModelTest-NG</code>,
+<code>RAxML-NG</code> and <code>treePL</code> either through the system
+<code>PATH</code> or through explicit executable paths stored in
+<code>~/.Renviron</code> (<code>PATH_MODELTEST_NG</code>,
+<code>PATH_RAXML_NG</code>, <code>PATH_TREEPL</code>). On macOS and
+Linux workstations, binaries installed via Homebrew or Conda can also be
+passed directly to each wrapper function if graphical R sessions do not
+inherit the shell <code>PATH</code>. Copying
+<code>tutorial-2-cactus-phylogeny-inference.R</code> into
+<code>~/Desktop/PhyloCactus_Tutorial</code> places the full Stage 2
+script alongside the <code>6_Concatenated/</code> outputs generated in
+Tutorial 1.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tutorial_dir</span> <span class="op">&lt;-</span> <span class="st">"~/Desktop/PhyloCactus_Tutorial"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">tutorial_dir</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Copy the entire tutorial script for easy execution</span></span>
+<span><span class="co"># Copy the standalone Stage 2 tutorial script into the workspace</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, <span class="st">"tutorial-2-cactus-phylogeny-inference.R"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">tutorial_dir</span>, <span class="st">"tutorial-2-cactus-phylogeny-inference.R"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-7-preprocess-and-substitution-models">Module 7: preprocess and substitution models<a class="anchor" aria-label="anchor" href="#module-7-preprocess-and-substitution-models"></a>
+<h3 id="module-7-preprocess-partitions-and-select-substitution-models">Module 7: preprocess partitions and select substitution models<a class="anchor" aria-label="anchor" href="#module-7-preprocess-partitions-and-select-substitution-models"></a>
 </h3>
-<p>Loci differ in substitution pattern, base composition and rate, and a
-single model applied to the whole matrix can describe them poorly and
-bias likelihood-based inference. Each partition of the supermatrix is
-therefore assigned its own substitution model.</p>
-<p>The <code><a href="../reference/preprocess_partitions.html">preprocess_partitions()</a></code> function reads the
-supermatrix and partition file produced in Module 6, checks their
-compatibility with the <code>RAxML-NG</code> parser, and writes the
-input files for model selection and maximum-likelihood inference.</p>
-<p>The modules of this tutorial run for hours, and a complete analysis
-spans several R sessions, so each module has to run on its own. Passing
-results between modules in variables fails after a restart, and typing
-the file names at each call site lets them drift out of step with the
-run prefix.</p>
-<p>The <code><a href="../reference/resolve_run_paths.html">resolve_run_paths()</a></code> function reconstructs the path
-of every file of the run from the output directory, the run prefix and
-the supermatrix location, and each module below starts by calling it.
-Two entries depend on what happened in the run:
-<code>analysed_phy</code> points to the reduced matrix when
-<code>RAxML-NG</code> collapsed identical terminals and to the
-supermatrix otherwise, and <code>best_tree</code> points to
-<code>ml_search/</code> when the maximum-likelihood search ran on a
-cluster and to the run root when it ran locally. The
-<code>require</code> argument names the entries a module needs, so that
-a missing input raises an error naming the module that produces it.</p>
-<p>The <code><a href="../reference/run_modeltest_ng.html">run_modeltest_ng()</a></code> function selects a substitution
-model for each partition with <code>ModelTest-NG</code> (Darriba <em>et
-al</em>., 2020; Flouri <em>et al</em>., 2015) under the corrected Akaike
-information criterion (AICc; Akaike, 1974; Hurvich &amp; Tsai, 1989).
-The selected scheme is the model used in the maximum-likelihood
-search.</p>
+<p>Plastid coding genes, plastid intergenic spacers and nuclear loci
+differ in base composition, transition-transversion bias and among-site
+rate heterogeneity, so fitting one homogeneous model across the whole
+supermatrix distorts branch lengths and likelihood rankings. Module 7
+validates partition coordinates first with
+<code><a href="../reference/preprocess_partitions.html">preprocess_partitions()</a></code> against the <code>RAxML-NG</code>
+parser and then selects an independent substitution model for each of
+the 13 partitions.</p>
+<p>Because ML searches, bootstrap arrays and penalized-likelihood dating
+span hours across separate local and cluster R sessions, passing file
+paths in transient R variables breaks whenever a session restarts. Every
+block below therefore calls <code><a href="../reference/resolve_run_paths.html">resolve_run_paths()</a></code>, which
+reconstructs canonical paths deterministically from
+<code>output_dir</code>, <code>run_prefix</code> and
+<code>supermatrix_file</code>. In that object, <code>analysed_phy</code>
+points automatically to the deduplicated PHYLIP alignment when
+<code>RAxML-NG --check</code> collapsed identical composite terminals
+(or to the full supermatrix otherwise). At the same time,
+<code>best_tree</code> resolves either to <code>ml_search/</code> (HPC
+cluster execution) or to the run root (local execution), and
+<code>require</code> halts early with an error naming whichever upstream
+module has not yet run.</p>
+<p>Once partition headers pass validation,
+<code><a href="../reference/run_modeltest_ng.html">run_modeltest_ng()</a></code> evaluates candidate nucleotide
+substitution models per partition in <code>ModelTest-NG</code> (Flouri
+<em>et al</em>., 2015; Darriba <em>et al</em>., 2020) under the
+corrected Akaike information criterion (<code>AICc</code>; Akaike, 1974;
+Hurvich &amp; Tsai, 1989) and writes the optimal partition table
+consumed by <code>RAxML-NG</code> in Modules 8 and 9.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
 <span></span>
@@ -174,7 +178,7 @@ search.</p>
 <span><span class="va">output_dir</span> <span class="op">&lt;-</span> <span class="st">"7_Phylogenetics"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">output_dir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Get model test path. Note: Configure these in your .Renviron file</span></span>
+<span><span class="co"># Get executable paths (configure these in ~/.Renviron if outside system PATH)</span></span>
 <span><span class="va">modeltest_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PATH_MODELTEST_NG"</span>, <span class="st">"modeltest-ng"</span><span class="op">)</span></span>
 <span><span class="va">raxml_path</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PATH_RAXML_NG"</span>, <span class="st">"raxml-ng"</span><span class="op">)</span></span>
 <span><span class="va">treepl_path</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"PATH_TREEPL"</span>, <span class="st">"treePL"</span><span class="op">)</span></span>
@@ -223,8 +227,8 @@ search.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Resolve every path of the run from the naming convention. RAxML-NG --check collapses terminals</span></span>
-<span><span class="co"># whose concatenated sequences are identical and writes a reduced matrix; those terminals are</span></span>
-<span><span class="co"># absent from the tree, so `paths$analysed_phy` points at the reduced matrix when one was written</span></span>
+<span><span class="co"># whose concatenated sequences are identical and writes a reduced alignment; those terminals are</span></span>
+<span><span class="co"># absent from the tree, so `paths$analysed_phy` points at the reduced alignment when one was written</span></span>
 <span><span class="co"># and at the supermatrix when it was not.</span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resolve_run_paths.html">resolve_run_paths</a></span><span class="op">(</span><span class="va">output_dir</span>, <span class="va">run_prefix</span>, <span class="va">supermatrix_file</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">paths</span><span class="op">)</span></span>
@@ -237,15 +241,15 @@ search.</p>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">dup_groups</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dup_groups</span><span class="op">$</span><span class="va">group</span><span class="op">)</span><span class="op">)</span>, <span class="st">"will be collapsed.\n"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">was_reduced</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Reduced matrix header (taxa sites):"</span>, <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">analysed_phy</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Reduced alignment header (taxa sites):"</span>, <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">analysed_phy</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"No reduced matrix written: RAxML-NG kept every terminal of the supermatrix.\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"No reduced alignment written: RAxML-NG kept every terminal of the supermatrix.\n"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Run `ModelTest-NG` to select substitution models for each partition.</span></span>
 <span><span class="co"># ModelTest-NG resolves its output prefix relative to the working directory, so the call is made</span></span>
 <span><span class="co"># from inside output_dir. resolve_run_paths() already returns absolute paths, which matters because</span></span>
-<span><span class="co"># when RAxML-NG applied no reduction the analysed matrix still lives in 6_Concatenated.</span></span>
+<span><span class="co"># when RAxML-NG applied no reduction the analysed supermatrix still lives in 6_Concatenated.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">output_dir</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/run_modeltest_ng.html">run_modeltest_ng</a></span><span class="op">(</span></span>
 <span>  modeltest_exec_path <span class="op">=</span> <span class="va">modeltest_path</span>,</span>
@@ -257,186 +261,170 @@ search.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="st">".."</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-8-constraint-trees-and-maximum-likelihood-search">Module 8: constraint trees and maximum likelihood search<a class="anchor" aria-label="anchor" href="#module-8-constraint-trees-and-maximum-likelihood-search"></a>
+<h3 id="module-8-constraint-tree-construction-and-ml-search">Module 8: constraint tree construction and ML search<a class="anchor" aria-label="anchor" href="#module-8-constraint-tree-construction-and-ml-search"></a>
 </h3>
-<p>The maximum-likelihood tree is the topology that maximizes the
-likelihood of the alignment under the selected models and the
-topological constraint. Taxon sampling is incomplete and irregular, so
-relationships among major lineages taken from published phylogenies
-restrict the search to the rest of tree space.</p>
-<p>The <code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code> function builds the
-constraint tree from <code>cactus_constraints.csv</code>, which assigns
-each sampled species to one of 21 groups.</p>
-<p>The constraint tree written by
-<code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code> fixes four kinds of
-relationship. The first is the monophyly of the groups whose terminals
-the scaffold collapses into one polytomy each: 14 in Cactaceae
+<p>Under the partition models selected in Module 7,
+<code>RAxML-NG</code> searches for the ML tree within the topological
+subspace permitted by a multifurcating constraint tree. Calling
+<code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code> on
+<code>cactus_constraints.csv</code> maps each sampled species to one of
+21 major lineages and writes a Newick constraint tree that imposes 34
+internal bipartitions (<code>26</code> inside Cactaceae and
+<code>8</code> in the outgroup) across four hierarchical levels.</p>
+<p>At the group-monophyly level (<code>19</code> bipartitions), the
+constraint tree collapses 14 multi-species Cactaceae groups
 (<em>Leuenbergeria</em>, <em>Pereskia</em>, Cylindropuntieae,
 Tephrocacteae, Opuntieae, <em>Maihuenia</em>, Cacteae, <em>Frailea</em>,
 <em>Calymmanthium</em>, <em>Copiapoa</em>, core Cactoideae I,
-Rhipsalideae, Notocacteae and BCT) and five genera of the outgroup
-(<em>Portulaca</em>, <em>Grahamia</em>, <em>Anacampseros</em>,
-<em>Talinum</em> and <em>Talinella</em>); <em>Blossfeldia</em> and
-<em>Talinopsis</em> are single terminals and add no bipartition. The
-second is the backbone of Cactaceae: the monophyly of the family, the
-order <em>Leuenbergeria</em>, <em>Pereskia</em>, Opuntioideae,
-<em>Maihuenia</em>, Cactoideae, in which each lineage is sister to all
-those after it, and <em>Blossfeldia</em> as sister to the rest of
-Cactoideae. The third is the arrangement within the two large
-subfamilies, (Cylindropuntieae, (Tephrocacteae, Opuntieae)) in
-Opuntioideae and, in Cactoideae without <em>Blossfeldia</em>, Cacteae
-sister to core Cactoideae, core Cactoideae I sister to core Cactoideae
-II, and (Rhipsalideae, (Notocacteae, BCT)) within core Cactoideae II.
-The fourth is the outgroup families: the monophyly of Anacampserotaceae
-with the order (<em>Talinopsis</em>, (<em>Grahamia</em>,
-<em>Anacampseros</em>)), and the monophyly of Talinaceae
-(<em>Talinum</em> and <em>Talinella</em>), the bipartition that
-separates Talinaceae from the clade of Anacampserotaceae, Cactaceae and
-Portulacaceae (ACP). In the reference run these are 34 bipartitions, 19
-of groups, 6 of the backbone, 6 within subfamilies and 3 of the outgroup
-families (26 in Cactaceae and 8 in the outgroup).</p>
-<p>The data decide the other 1171 of the 1205 internal bipartitions of
-the reference maximum-likelihood tree: the relationships among
-Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold
-leaves as a trichotomy; the base of core Cactoideae, a polytomy of
-<em>Frailea</em>, <em>Calymmanthium</em>, <em>Copiapoa</em> and core
-Cactoideae I plus II; and every relationship within the collapsed
-groups. The topology is written in the code of the function
-(<code>R/inference.R</code>, step 7 of
-<code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code>), and
-<code>cactus_constraints.csv</code> only assigns each species to one of
-21 groups in its <code>Clade</code> column. The relationships among
-groups follow published phylogenies, principally Hernández-Hernández
-<em>et al</em>. (2014), Guerrero <em>et al</em>. (2019), Zuntini <em>et
-al</em>. (2024) and de Vos <em>et al</em>. (2025). Published analyses
-contest two of them: the relationships among the three tribes of
-Opuntioideae, where the constraint follows transcriptome trees and
-plastome trees place Opuntieae sister to the other two tribes (Majure
-<em>et al</em>., 2019, 2023), and the internal arrangement of core
-Cactoideae II (Rhipsalideae sister to Notocacteae plus BCT), which
-conflicts with Amaral <em>et al</em>. (2022) and with Zuntini <em>et
-al</em>. (2024).</p>
-<p>In the reference run, the constrained tree differs slightly from the
-reference trees in Stage 4 at shared terminals. Of the eleven
-constrained bipartitions absent from Zuntini <em>et al</em>. (2024) and
-de Vos <em>et al</em>. (2025), only two conflict with supported
-relationships above the level of single terminals: the monophyly of
-<em>Pereskia</em> and of <em>Copiapoa</em> (two terminals each in the
-tree of Zuntini <em>et al</em>., 2024). No conflict at the level of a
-tribe remains when <em>Haageocereus fascicularis</em> and
-<em>Neoraimondia arequipensis</em>, which Zuntini <em>et al</em>. (2024)
-places differently, are excluded.</p>
-<p>Zuntini <em>et al</em>. (2024) also relies on a constrained backbone,
-with at most five samples per family. The first split in Cactaceae is
-unresolved in its quartet frequencies (0.346, 0.324, 0.330), so its deep
-relationships do not provide an independent test. The constrained
-placement of Rhipsalideae as sister to Notocacteae + BCT (core
-Cactoideae II, following Guerrero <em>et al</em>., 2019) conflicts with
-Amaral <em>et al</em>. (2022) (ultrafast bootstrap 87, below the
-threshold of 95 recommended for <code>IQ-TREE</code>; Minh <em>et
-al</em>., 2013; Hoang <em>et al</em>., 2018) and with Zuntini <em>et
-al</em>. (2024), whose tree has no node joining Rhipsalideae with
-Notocacteae + BCT and places Rhipsalideae with <em>Frailea</em> (local
-posterior probability 0.58) and that clade with <em>Calymmanthium</em>
-and core Cactoideae I (0.93). Amaral <em>et al</em>. (2022) also differs
-in supported tribe relationships within Opuntioideae and in the
-placement of <em>Copiapoa</em> and <em>Calymmanthium</em>. Core
-Cactoideae II was then checked on this matrix by repeating the
-maximum-likelihood search with that bipartition removed from the
-constraint and everything else unchanged: the relaxed search recovered
-core Cactoideae II, with Rhipsalideae (56 terminals) sister to BCT (250)
-plus Notocacteae (64).</p>
-<p>The <code><a href="../reference/calculate_ml_tree.html">calculate_ml_tree()</a></code> function runs the constrained
-search in <code>RAxML-NG</code> (Kozlov <em>et al</em>., 2019) with the
-partition models selected in Module 7. The search runs on a local
-workstation with <code><a href="../reference/calculate_ml_tree.html">calculate_ml_tree()</a></code>, or on a cluster with
-<code><a href="../reference/generate_ml_search_script.html">generate_ml_search_script()</a></code>, which writes a SLURM batch
-script for the same constrained search. The <code>run_local_ml</code>
-flag below selects between them, as <code>run_local_bs</code> does for
-the bootstrap replicates of Module 9. The search is a single job:
-<code>RAxML-NG</code> distributes the starting trees among workers
-within the job and writes one best tree.</p>
-<p>The wall-clock time of this stage depends mainly on
-<code>n_workers</code>. <code>RAxML-NG</code> gives each worker
-<code>threads / workers</code> threads and one starting tree at a time,
-so the search takes <code>ceiling(n_init_trees / workers)</code> rounds:
-50 starting trees take 50 rounds on one worker and two rounds on 25
-workers. On an AMD EPYC 9754 node with 25 workers and 75 threads (3 per
-worker), 50 starting trees took 4468 s (about 75 minutes), corresponding
-to an average of 89.4 s per tree.</p>
-<p>With <code>n_workers = NULL</code> the worker count is chosen as a
-divisor of the number of starting trees, so that no worker is idle in
-the last round; 16 workers on 50 trees run four rounds with two workers
-busy in the last one, and finish no sooner than 25 workers on two full
-rounds. Each worker should keep several hundred site patterns per
-thread, below which parallel efficiency within a worker saturates.
-<code>min_threads_per_worker</code> sets that floor; on unfamiliar
-hardware it can be checked with a short trial search
-(<code>n_init_trees = "rand{2}"</code>).</p>
-<p>The <code><a href="../reference/calculate_rf_distances.html">calculate_rf_distances()</a></code> function computes
-Robinson-Foulds distances (Robinson &amp; Foulds, 1981) among the trees
-of independent searches, as a measure of their convergence.</p>
-<p>In the reference run the 50 searches ended in 50 distinct topologies
-(mean relative RF 0.2246; log-likelihoods from -132207.2 to -132294.1;
-<code>cactus_RF.raxml.log</code> and
-<code>cactus_search.raxml.log</code>), and the best of them is the
-maximum-likelihood tree. The constrained bipartitions do not vary among
-searches, and of the 1171 free bipartitions of the best tree, the share
-found in all 50 searches is 487 of 911 among those with 2 to 10
-terminals on their smaller side, 67 of 210 with 11 to 50, 4 of 39 with
-51 to 200 and 4 of 11 with more than 200 (the least frequent of these in
-4 of the 50 searches).</p>
-<p>The root is placed after the search. Under time-reversible
-substitution models the likelihood of a topology is the same for all its
-rootings (Felsenstein, 1981), so the data carry no information on the
-position of the root, and constraint trees, like the search, are
-unrooted. The <code>--outgroup</code> option of <code>RAxML-NG</code>
-only orders the output. The root is placed by
-<code><a href="../reference/automate_treePL.html">automate_treePL()</a></code> through <code><a href="../reference/root_on_clade.html">root_on_clade()</a></code>, and
-its position determines which groups are monophyletic, which nodes exist
-and where each calibration falls, because <code>treePL</code> addresses
-nodes by the MRCA of the terminals declared for them.</p>
-<p>The root is placed on the whole outgroup clade. Rooting on a single
-terminal places the root inside the clade: the other terminals of that
-lineage fall on the ingroup side, the lineage becomes paraphyletic, and
-its crown node collapses onto the root, so a calibration addressed by
-the MRCA of that lineage falls on the root.
-<code><a href="../reference/resolve_rooting_outgroup.html">resolve_rooting_outgroup()</a></code> returns the full set, and
-<code><a href="../reference/root_on_clade.html">root_on_clade()</a></code> places the root on its stem edge and stops
-with an error when the terminals are not a clade of the unrooted
-topology. <code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::root()</a></code> is not used directly because
-<code>RAxML-NG</code> writes the tree as an unrooted trifurcation, and
-when the rooting terminals fall on more than one of its basal branches,
-as in the reference dataset, <code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::root()</a></code> does not recognize
-them as a clade.</p>
-<p>In the reference dataset the rooting set comprises the 8 sampled
-terminals of Talinaceae (<em>Talinum</em> and <em>Talinella</em>); their
-occupancy is reported in
-<code>6_Concatenated/final_tables/TABLE_final_species_alignment_summary.csv</code>.
-Rooting on Talinaceae places the root on the stem of the ACP clade
-(Anacampserotaceae, Cactaceae, Portulacaceae). Rooting on Portulacaceae,
-without a fourth lineage, would impose a sister relationship between
-Cactaceae and Anacampserotaceae.</p>
-<p>With this rooting the crown of the ACP clade is an internal node, and
-the likelihood can choose among the three resolutions of the three
-families (Arakaki <em>et al</em>., 2011; Ramírez-Barahona <em>et
-al</em>., 2020; Zuntini <em>et al</em>., 2024). Relationships among
-these families are in conflict across published analyses, and the
-resolution in the tree is an estimate from this supermatrix. The
-outgroup is sampled as GenBank holds it: 18 of its 28 terminals carry
-one locus, and it has data in five of the 13 partitions (Tutorial 1).
-Module 8 constrains each of the four families to be monophyletic, and in
-the unrooted tree the bipartition of Talinaceae is that of the ACP
-clade, so the only relationship among the families that the data decide
-is the grouping of Anacampserotaceae with Portulacaceae (FBP 81, not
-constrained).</p>
+Rhipsalideae, Notocacteae and the BCT clade) into one basal polytomy
+each. Five multi-species outgroup genera (<em>Portulaca</em>,
+<em>Grahamia</em>, <em>Anacampseros</em>, <em>Talinum</em> and
+<em>Talinella</em>) are likewise collapsed into group polytomies, while
+<em>Blossfeldia</em> and <em>Talinopsis</em> enter as single terminals.
+Along the deep nodes of Cactaceae (<code>6</code> bipartitions), the
+scaffold fixes family monophyly, the sequential grade
+<em>Leuenbergeria</em>, <em>Pereskia</em>, Opuntioideae,
+<em>Maihuenia</em> and Cactoideae, and <em>Blossfeldia</em> sister to
+the remaining Cactoideae. Within the two largest subfamilies
+(<code>6</code> bipartitions), it enforces
+<code>(Cylindropuntieae, (Tephrocacteae, Opuntieae))</code> in
+Opuntioideae and places Cacteae sister to core Cactoideae, core
+Cactoideae I sister to core Cactoideae II, and
+<code>(Rhipsalideae, (Notocacteae, BCT))</code> inside core Cactoideae
+II. Across the outgroups (<code>3</code> bipartitions), it constrains
+<code>(*Talinopsis*, (*Grahamia*, *Anacampseros*))</code> in
+Anacampserotaceae, the monophyly of Talinaceae (<em>Talinum</em> plus
+<em>Talinella</em>), and the root bipartition separating Talinaceae from
+the ACP clade.</p>
+<p>Sequence alignments alone resolve the remaining 1,171 of the 1,205
+internal bipartitions of the ML tree. Those free nodes cover the
+three-family branching order inside the ACP trichotomy, the four-way
+basal polytomy of core Cactoideae (<em>Frailea</em>,
+<em>Calymmanthium</em>, <em>Copiapoa</em> and core Cactoideae I plus
+II), and every interspecific relationship within the 19 collapsed
+groups. While <code>cactus_constraints.csv</code> records only the 21
+group assignments in its <code>Clade</code> column, step 7 of
+<code><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold()</a></code> (<code>R/inference.R</code>)
+encodes the inter-group topology synthesized from published trees
+(Hernández-Hernández <em>et al</em>., 2014; Guerrero <em>et al</em>.,
+2019; Zuntini <em>et al</em>., 2024; de Vos <em>et al</em>., 2025). Two
+constrained nodes remain contested among published trees. In
+Opuntioideae, plastome trees place Opuntieae sister to Cylindropuntieae
+plus Tephrocacteae against transcriptome topologies (Majure <em>et
+al</em>., 2019, 2023), while the sisterhood of Rhipsalideae to
+Notocacteae plus BCT conflicts with Amaral <em>et al</em>. (2022) and
+Zuntini <em>et al</em>. (2024).</p>
+<p>Across shared terminals, the constraint tree shows minimal conflict
+with the nuclear target-capture published trees evaluated in Stage 4. Of
+the eleven constrained bipartitions absent from Zuntini <em>et al</em>.
+(2024) and de Vos <em>et al</em>. (2025), only two contradict supported
+relationships above individual terminals, specifically the monophyly of
+<em>Pereskia</em> and of <em>Copiapoa</em> (each sampled by two
+terminals in Zuntini <em>et al</em>., 2024). Excluding <em>Haageocereus
+fascicularis</em> and <em>Neoraimondia arequipensis</em>, which occupy
+discordant positions in Zuntini <em>et al</em>. (2024), removes all
+tribal-level conflict.</p>
+<p>Note that Zuntini <em>et al</em>. (2024) likewise estimated their
+angiosperm tree onto a constrained backbone tree sampling at most five
+species per family, and their earliest divergence within Cactaceae
+carries equivocal quartet frequencies (<code>0.346</code>,
+<code>0.324</code>, <code>0.330</code>), so it does not test early
+cactus branching independently. The constrained sister relationship
+between Rhipsalideae and Notocacteae plus BCT (core Cactoideae II, after
+Guerrero <em>et al</em>., 2019) differs from Amaral <em>et al</em>.
+(2022), where ultrafast bootstrap reaches <code>87</code> (below the
+<code>95</code> threshold recommended for <code>IQ-TREE</code>; Minh
+<em>et al</em>., 2013; Hoang <em>et al</em>., 2018), and from Zuntini
+<em>et al</em>. (2024), which groups Rhipsalideae with <em>Frailea</em>
+(local posterior probability <code>0.58</code>) alongside
+<em>Calymmanthium</em> and core Cactoideae I (<code>0.93</code>). Amaral
+<em>et al</em>. (2022) also diverges in Opuntioideae tribal topology and
+the placements of <em>Copiapoa</em> and <em>Calymmanthium</em>. To
+verify whether core Cactoideae II depends solely on the scaffold,
+repeating the ML search on our supermatrix with that single constraint
+bipartition removed still recovered core Cactoideae II, placing
+Rhipsalideae (<code>56</code> terminals) sister to BCT
+(<code>250</code>) plus Notocacteae (<code>64</code>).</p>
+<p>Constrained ML tree inference runs locally via
+<code><a href="../reference/calculate_ml_tree.html">calculate_ml_tree()</a></code> or on a SLURM cluster via
+<code><a href="../reference/generate_ml_search_script.html">generate_ml_search_script()</a></code> (<code>RAxML-NG</code>; Kozlov
+<em>et al</em>., 2019), toggled by <code>run_local_ml</code> below.
+Within a single job, <code>RAxML-NG</code> distributes independent
+starting trees across parallel workers and retains the
+highest-likelihood topology.</p>
+<p>Wall-clock runtime scales primarily with <code>n_workers</code>,
+because <code>RAxML-NG</code> assigns <code>threads / workers</code> CPU
+cores and one starting tree at a time to each worker across
+<code>ceiling(n_init_trees / workers)</code> sequential rounds. A
+50-tree search (<code>25</code> random and <code>25</code> parsimony)
+runs 50 sequential rounds on a single worker versus two rounds across 25
+workers. On an AMD EPYC 9754 node (<code>25</code> workers,
+<code>75</code> threads, <code>3</code> threads per worker), those 50
+searches finished in <code>4,468 s</code> (~<code>75</code> minutes,
+<code>89.4 s</code> per tree).</p>
+<p>Leaving <code>n_workers = NULL</code> chooses a divisor of the
+starting-tree count automatically so workers do not sit idle during a
+partial final round (for instance, <code>16</code> workers on
+<code>50</code> trees require four rounds and finish no faster than
+<code>25</code> workers in two full rounds). At the same time,
+<code>min_threads_per_worker</code> preserves several hundred compressed
+site patterns per thread so intra-worker vectorization does not
+saturate, which users can benchmark on new hardware with a quick
+two-tree trial (<code>n_init_trees = "rand{2}"</code>).</p>
+<p>After the search completes, <code><a href="../reference/calculate_rf_distances.html">calculate_rf_distances()</a></code>
+computes pairwise normalized Robinson-Foulds (<code>RF</code>) distances
+(Robinson &amp; Foulds, 1981) across the 50 starting-tree optima to
+diagnose likelihood-surface ruggedness. In the reference run, the 50
+searches converged on 50 distinct topologies (mean relative
+<code>RF = 0.2246</code>, log-likelihoods <code>-132,207.2</code> to
+<code>-132,294.1</code> in <code>cactus_RF.raxml.log</code> and
+<code>cactus_search.raxml.log</code>), with the highest-likelihood tree
+retained as the ML tree. All 34 constrained bipartitions appear in every
+search by construction. Among the 1,171 free bipartitions, exact
+recovery across all 50 replicates reached <code>487</code> of
+<code>911</code> for clades of <code>2</code> to <code>10</code>
+terminals on the smaller side, <code>67</code> of <code>210</code> for
+<code>11</code> to <code>50</code> terminals, <code>4</code> of
+<code>39</code> for <code>51</code> to <code>200</code> terminals, and
+<code>4</code> of <code>11</code> above <code>200</code> terminals.</p>
+<p>Outgroup rooting is applied after ML optimization rather than during
+tree search. Under time-reversible substitution models, likelihood
+scores are invariant to root placement (Felsenstein, 1981), and
+<code>--outgroup</code> in <code>RAxML-NG</code> merely formats Newick
+drawing order. Instead, <code><a href="../reference/automate_treePL.html">automate_treePL()</a></code> roots the
+unrooted ML tree via <code><a href="../reference/root_on_clade.html">root_on_clade()</a></code> before dating, a
+critical step because <code>treePL</code> locates calibrated nodes by
+the most recent common ancestor (MRCA) of their declared terminal
+sets.</p>
+<p>Outgroup rooting must target the entire sister family rather than a
+single species. When the root is placed on one terminal, its remaining
+family members fall on the ingroup side, the outgroup family becomes
+paraphyletic, and its crown node collapses onto the global tree root. To
+prevent that bug, <code><a href="../reference/resolve_rooting_outgroup.html">resolve_rooting_outgroup()</a></code> gathers all
+matching terminals (<code>8</code> sampled <em>Talinum</em> and
+<em>Talinella</em> species in Talinaceae) and
+<code><a href="../reference/root_on_clade.html">root_on_clade()</a></code> bisects their shared stem edge, halting
+with an error if they fail to form a clade. Direct calls to
+<code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::root()</a></code> are avoided because <code>RAxML-NG</code>
+exports unrooted basal trifurcations across which multi-branch outgroup
+clades are misparsed by <code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::root()</a></code>.</p>
+<p>With Talinaceae as the outgroup, the root falls on the ACP stem so
+the ACP crown becomes an internal node. Likelihood search can then test
+the three-family branching order directly rather than forcing it through
+Portulacaceae rooting (Arakaki <em>et al</em>., 2011; Ramírez-Barahona
+<em>et al</em>., 2020; Zuntini <em>et al</em>., 2024). Eighteen of the
+28 outgroup terminals carry a single locus across five of the 13
+partitions (Tutorial 1), yet the constraint tree fixes monophyly for
+each of the four families individually without pre-ordering the ACP
+crown. Sequence alignments alone therefore recover Anacampserotaceae
+sister to Portulacaceae (<code>FBP 81</code>, unconstrained).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Module 8 needs the outputs of Module 7. Asking for them by name turns a missing input into an</span></span>
 <span><span class="co"># error that says which module has not run yet, instead of a missing object after a restart.</span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resolve_run_paths.html">resolve_run_paths</a></span><span class="op">(</span><span class="va">output_dir</span>, <span class="va">run_prefix</span>, <span class="va">supermatrix_file</span>,</span>
 <span>                           require <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"analysed_phy"</span>, <span class="st">"best_models"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Assembles taxonomic classifications into a constraint scaffold</span></span>
+<span><span class="co"># Assemble taxonomic classifications into a constraint tree scaffold</span></span>
 <span><span class="fu"><a href="../reference/build_constraint_scaffold.html">build_constraint_scaffold</a></span><span class="op">(</span></span>
 <span>  alignment_path <span class="op">=</span> <span class="va">paths</span><span class="op">$</span><span class="va">analysed_phy</span>,</span>
 <span>  constraints_csv_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"cactus_constraints.csv"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span>,</span>
@@ -444,7 +432,7 @@ constrained).</p>
 <span>  prefix <span class="op">=</span> <span class="va">run_prefix</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Execute the constrained maximum-likelihood search with `RAxML-NG`, either on this machine or as a</span></span>
+<span><span class="co"># Execute the constrained ML search with `RAxML-NG`, either on this machine or as a</span></span>
 <span><span class="co"># SLURM job on an HPC allocation. Set run_local_ml to TRUE to search now, or FALSE to write a batch</span></span>
 <span><span class="co"># script to submit on the cluster.</span></span>
 <span><span class="va">run_local_ml</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span>
@@ -504,8 +492,8 @@ constrained).</p>
 <span><span class="co"># step below is identical either way.</span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resolve_run_paths.html">resolve_run_paths</a></span><span class="op">(</span><span class="va">output_dir</span>, <span class="va">run_prefix</span>, <span class="va">supermatrix_file</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Calculate Robinson-Foulds distance among maximum-likelihood trees</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Calculating distances among maximum-likelihood trees...\n"</span><span class="op">)</span></span>
+<span><span class="co"># Calculate Robinson-Foulds distance among independent ML search optima</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Calculating distances among ML search trees...\n"</span><span class="op">)</span></span>
 <span><span class="va">rf_dist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_rf_distances.html">calculate_rf_distances</a></span><span class="op">(</span></span>
 <span>  raxml_bin_path <span class="op">=</span> <span class="va">raxml_path</span>,</span>
 <span>  ml_trees_file <span class="op">=</span> <span class="va">paths</span><span class="op">$</span><span class="va">ml_trees</span>,</span>
@@ -513,79 +501,84 @@ constrained).</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-9-bootstrap-support">Module 9: bootstrap support<a class="anchor" aria-label="anchor" href="#module-9-bootstrap-support"></a>
+<h3 id="module-9-bootstrap-proportions-and-temporal-replicates">Module 9: bootstrap proportions and temporal replicates<a class="anchor" aria-label="anchor" href="#module-9-bootstrap-proportions-and-temporal-replicates"></a>
 </h3>
-<p>Bootstrap analysis measures how consistently each clade of the
-maximum-likelihood tree is recovered when the alignment is
-resampled.</p>
-<p>The <code><a href="../reference/generate_bootstrap_script.html">generate_bootstrap_script()</a></code> and
-<code><a href="../reference/run_local_bootstraps.html">run_local_bootstraps()</a></code> functions run the bootstrap searches
-in <code>RAxML-NG</code> with the same models, constraint and partition
-scheme as the maximum-likelihood search.</p>
-<p>The <code><a href="../reference/collect_bootstraps.html">collect_bootstraps()</a></code> function gathers the
-replicates, and <code><a href="../reference/check_bs_convergence.html">check_bs_convergence()</a></code> tests whether their
-number is sufficient with the autoMRE bootstopping criterion (Pattengale
-<em>et al</em>., 2010) on Felsenstein bootstrap proportions (FBP), with
-a cutoff of 0.03. In the reference run the criterion was met after 550
-of 1000 replicates.</p>
-<p>The <code><a href="../reference/map_branch_supports.html">map_branch_supports()</a></code> function maps the bootstrap
-support onto the maximum-likelihood tree. FBP is the primary measure, as
-in published phylogenies of Cactaceae, which report bipartition
-frequencies or posterior probabilities (Arakaki <em>et al</em>., 2011;
-Hernández-Hernández <em>et al</em>., 2014). The transfer bootstrap
-expectation (TBE; Lemoine <em>et al</em>., 2018) is computed as a
-secondary measure. TBE is less sensitive to unstable terminals in large
-matrices with missing data, but it is higher than FBP on large clades:
-on the 1171 unconstrained nodes of the reference tree, clades of 51 to
-200 terminals have a median FBP of 8 (in percent, as the tree labels it)
-and a median TBE of 0.930. FBP is reported for comparability with
-published studies, and TBE as a measure of the stability of taxon
-placement.</p>
-<p>Nodes imposed by the constraint
-(<code>cactus_constraints.tree</code>) are recovered in every bootstrap
-replicate by construction and receive a support of 100. That value
-reproduces the constraint and does not measure support from the data.
-These nodes are reported as constrained in publication tables.</p>
-<p>Outside the 34 constrained nodes the backbone is weakly supported:
-clades of 51 to 200 terminals have a median FBP of 8; the supermatrix is
-76.9% gaps, and 214 of the 1208 terminals are represented by a single
-locus, whose parent nodes have a median FBP of 49.5, against 58 for
-terminals with two loci or more. These nodes are soft polytomies. With
-so much missing data the supermatrix cannot tell short internodes from
-rapid diversification, which de Vos <em>et al</em>. (2025) infer at the
-base of Cactaceae, Opuntioideae, Cactoideae s.s. and Cereeae, from a
-plain lack of informative sites; only more loci could test a hard
-polytomy.</p>
+<p>Non-parametric bootstrapping quantifies how consistently each
+unconstrained bipartition of the ML tree reappears when alignment
+columns are resampled with replacement. Module 9 executes constrained
+bootstrap replicates under the Module 7 partition models via
+<code><a href="../reference/run_local_bootstraps.html">run_local_bootstraps()</a></code> or SLURM job arrays generated by
+<code><a href="../reference/generate_bootstrap_script.html">generate_bootstrap_script()</a></code>. Completed replicate batches
+are merged with <code><a href="../reference/collect_bootstraps.html">collect_bootstraps()</a></code> and checked for
+replicate sufficiency via <code><a href="../reference/check_bs_convergence.html">check_bs_convergence()</a></code> under the
+<code>autoMRE</code> criterion (<code>bs_cutoff = 0.03</code> on
+<code>FBP</code>; Pattengale <em>et al</em>., 2010), which converged at
+550 of 1,000 replicates in the reference run.</p>
+<p>In R, <code><a href="../reference/map_branch_supports.html">map_branch_supports()</a></code> projects <code>FBP</code>
+onto the ML tree as the primary support measure alongside transfer
+bootstrap expectation (<code>TBE</code>; Lemoine <em>et al</em>., 2018)
+as a secondary summary. While <code>FBP</code> matches bipartition
+frequencies reported in published trees of Cactaceae (Arakaki <em>et
+al</em>., 2011; Hernández-Hernández <em>et al</em>., 2014),
+<code>TBE</code> dampens rogue-terminal instability in sparse
+supermatrices at the cost of elevated scores on deep clades. Across the
+39 unconstrained clades of 51 to 200 terminals in the ML tree, median
+<code>FBP</code> is <code>8</code> (<code>%</code>) whereas median
+<code>TBE</code> reaches <code>0.930</code>. Biologically, concatenated
+<code>FBP</code> measures site-sampling stability conditional on the
+11-plastid plus 2-nuclear supermatrix rather than locus-by-locus
+gene-tree agreement. Under rapid diversification with incomplete lineage
+sorting (Kubatko &amp; Degnan, 2007), hybridization or plastid capture,
+high concatenated <code>FBP</code> can reflect a coherent plastome
+genealogy that diverges from nuclear coalescent species trees (Zuntini
+<em>et al</em>., 2024; de Vos <em>et al</em>., 2025).</p>
+<p>The 34 bipartitions imposed by the constraint tree
+(<code>cactus_constraints.tree</code>) appear in every replicate by
+construction and carry a nominal label of <code>100</code>. Because that
+number reflects the input constraint rather than empirical support from
+sequence alignments, publication figures and tables classify those 34
+nodes separately (<code>Fixed by constraint tree</code>) and never
+report them as empirical <code>FBP = 100</code>.</p>
+<p>Outside the 34 constrained nodes, several intermediate and deep nodes
+remain weakly supported (<code>median FBP = 8</code> across clades of
+<code>51</code> to <code>200</code> terminals) because
+<code>76.9%</code> of supermatrix cells are unsampled. Among the 1,208
+terminals, 214 are sampled for only a single locus, and their immediate
+parent nodes show median <code>FBP = 49.5</code> compared with
+<code>58</code> for multi-locus terminals. When collapsed below
+<code>FBP 70</code>, those weakly supported nodes form soft polytomies
+caused by insufficient substitution signal rather than hard polytomies
+of simultaneous speciation. Dense multi-locus nuclear sampling rather
+than sparse GenBank concatenation is needed to test whether the rapid
+basal radiations inferred by de Vos <em>et al</em>. (2025) across
+Cactaceae, Opuntioideae, Cactoideae <em>s.s.</em> and Cereeae approach
+hard polytomies.</p>
 <div class="section level4">
 <h4 id="temporal-bootstrap-replicates-for-divergence-time-estimation">Temporal bootstrap replicates for divergence time estimation<a class="anchor" aria-label="anchor" href="#temporal-bootstrap-replicates-for-divergence-time-estimation"></a>
 </h4>
-<p>Following Maurin (2020), a second set of bootstrap replicates is
-generated for dating, to measure the uncertainty in branch lengths.</p>
-<p>The <code><a href="../reference/calculate_temporal_bootstraps.html">calculate_temporal_bootstraps()</a></code> function resamples
-the alignment and estimates branch lengths for each replicate with the
-topology fixed to the maximum-likelihood tree.</p>
-<p>In the reference run the 500 temporal replicates were estimated on
-the cluster by <code>RAxML-NG</code> 1.2.2-master with its default
-branch length optimization, <code>NR-FAST</code>, as
-<code>cactus_temporal.raxml.log</code> records. From 0.5.5 the cluster
-script of <code><a href="../reference/generate_temporal_bootstrap_script.html">generate_temporal_bootstrap_script()</a></code> writes
-<code>--blopt</code> with the same default as
-<code><a href="../reference/calculate_temporal_bootstraps.html">calculate_temporal_bootstraps()</a></code>, <code>nr_safe</code>; the
-calls below pass <code>blopt = "nr_fast"</code> to reproduce the
+<p>To propagate branch-length variance into divergence-time confidence
+intervals without altering node identity, Module 9 generates a second
+bootstrap ensemble following Maurin (2020). In
+<code><a href="../reference/calculate_temporal_bootstraps.html">calculate_temporal_bootstraps()</a></code> (or its cluster counterpart
+<code><a href="../reference/generate_temporal_bootstrap_script.html">generate_temporal_bootstrap_script()</a></code>), alignment sites are
+resampled while holding the tree topology fixed to the ML tree so
+<code>RAxML-NG</code> re-optimizes branch lengths alone on every
+replicate.</p>
+<p>In the October 2026 reference run, 500 temporal bootstrap replicates
+were optimized on the cluster with <code>RAxML-NG</code>
+<code>1.2.2-master</code> under its default <code>NR-FAST</code>
+branch-length optimizer (<code>cactus_temporal.raxml.log</code>).
+Beginning in <code>PhyloCactus</code> <code>0.5.5</code>,
+<code><a href="../reference/generate_temporal_bootstrap_script.html">generate_temporal_bootstrap_script()</a></code> defaults to
+<code>nr_safe</code> to match
+<code><a href="../reference/calculate_temporal_bootstraps.html">calculate_temporal_bootstraps()</a></code>; the calls below pass
+<code>blopt = "nr_fast"</code> explicitly to reproduce the archived
 reference run.</p>
-<p>Because the topology is fixed, the dated replicates measure
-uncertainty in branch lengths only. The confidence intervals of node
-ages do not include topological uncertainty, which is measured
-separately by the bootstrap support of Module 9.</p>
-<p>Following Maurin (2020), the penalized likelihood parameters and the
-smoothing value are selected on the maximum-likelihood tree with
-<code>treePL</code> (Smith &amp; O’Meara, 2012) and then applied to the
-temporal replicates, whose dated trees give the confidence intervals of
-node ages.</p>
-<p>The two bootstrap procedures therefore measure different things: the
-standard bootstrap measures topological support (FBP, TBE), and the
-temporal bootstrap measures uncertainty in branch lengths for
-dating.</p>
+<p>Because topology is locked across all temporal replicates, their
+resulting chronograms capture branch-length substitution uncertainty
+conditional on the ML tree and exclude topological uncertainty (which is
+quantified separately by the standard <code>FBP</code> replicates above)
+as well as secondary calibration prior uncertainty.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># -------------------------------------------------------------</span></span>
 <span><span class="co"># Estimate Bootstrap Replicates</span></span>
@@ -596,7 +589,7 @@ dating.</p>
 <span>                                       <span class="st">"constraint_tree"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># `RAxML-NG` supports running Bootstraps either locally or via HPC array chunks.</span></span>
-<span><span class="co"># You can set run_local_bs to TRUE to run them now on your machine, </span></span>
+<span><span class="co"># Set run_local_bs to TRUE to run them now on your machine,</span></span>
 <span><span class="co"># or FALSE to generate an HPC bash script to run them remotely.</span></span>
 <span><span class="va">run_local_bs</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span>
 <span></span>
@@ -647,12 +640,7 @@ dating.</p>
 <span><span class="co"># -------------------------------------------------------------</span></span>
 <span><span class="co"># Collect Bootstrap Replicates</span></span>
 <span><span class="co"># -------------------------------------------------------------</span></span>
-<span><span class="co"># Run this step after all bootstrap replicates have finished.</span></span>
-<span><span class="co"># If you ran them on HPC, make sure all chunks completed successfully and</span></span>
-<span><span class="co"># optionally sync the files back to your local repository.</span></span>
-<span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\n2. Collecting bootstrap replicates...\n"</span><span class="op">)</span></span>
-<span><span class="co"># bs_dir was set above by run_local_bs (local run or HPC chunks)</span></span>
 <span><span class="va">bs_concat_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_bootstraps.html">collect_bootstraps</a></span><span class="op">(</span></span>
 <span>  bs_dir <span class="op">=</span> <span class="va">bs_dir</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="va">output_dir</span>,</span>
@@ -682,11 +670,11 @@ dating.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">converge_log</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># -------------------------------------------------------------</span></span>
-<span><span class="co"># Map Bootstrap supports onto Best Tree (FBP Primary, TBE Secondary)</span></span>
+<span><span class="co"># Map Bootstrap proportions onto Best Tree (FBP Primary, TBE Secondary)</span></span>
 <span><span class="co"># -------------------------------------------------------------</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nMapping bootstrap supports onto the best tree...\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nMapping bootstrap proportions onto the best tree...\n"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Primary metric: FBP support (comparable with published literature)</span></span>
+<span><span class="co"># Primary metric: FBP (comparable with published literature)</span></span>
 <span><span class="va">support_tree</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_branch_supports.html">map_branch_supports</a></span><span class="op">(</span></span>
 <span>  raxml_bin <span class="op">=</span> <span class="va">raxml_path</span>,</span>
 <span>  best_tree <span class="op">=</span> <span class="va">paths</span><span class="op">$</span><span class="va">best_tree</span>,</span>
@@ -695,9 +683,9 @@ dating.</p>
 <span>  output_dir <span class="op">=</span> <span class="va">output_dir</span>,</span>
 <span>  prefix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">run_prefix</span>, <span class="st">"_support"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Primary FBP support tree generated at:"</span>, <span class="va">support_tree</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Primary FBP tree generated at:"</span>, <span class="va">support_tree</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Secondary metric: TBE support (complementary missing-data assessment)</span></span>
+<span><span class="co"># Secondary metric: TBE (complementary missing-data assessment)</span></span>
 <span><span class="va">support_tree_tbe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_branch_supports.html">map_branch_supports</a></span><span class="op">(</span></span>
 <span>  raxml_bin <span class="op">=</span> <span class="va">raxml_path</span>,</span>
 <span>  best_tree <span class="op">=</span> <span class="va">paths</span><span class="op">$</span><span class="va">best_tree</span>,</span>
@@ -706,7 +694,7 @@ dating.</p>
 <span>  output_dir <span class="op">=</span> <span class="va">output_dir</span>,</span>
 <span>  prefix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">run_prefix</span>, <span class="st">"_support_tbe"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Secondary TBE support tree generated at:"</span>, <span class="va">support_tree_tbe</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Secondary TBE tree generated at:"</span>, <span class="va">support_tree_tbe</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Note: for Dating, run sequential temporal bootstraps constrained over the best tree.</span></span>
 <span><span class="va">run_local_temporal_bs</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span>  <span class="co"># Set to TRUE to execute locally on your machine</span></span>
@@ -757,79 +745,75 @@ dating.</p>
 <div class="section level3">
 <h3 id="module-10-estimating-divergence-times-via-penalized-likelihood">Module 10: estimating divergence times via penalized likelihood<a class="anchor" aria-label="anchor" href="#module-10-estimating-divergence-times-via-penalized-likelihood"></a>
 </h3>
-<p>Divergence times are estimated by penalized likelihood in
-<code>treePL</code> (Sanderson, 2002; Smith &amp; O’Meara, 2012), which
-allows rates to vary among lineages and is computationally feasible for
-trees of thousands of terminals.</p>
-<p>Temporal constraints are provided through the
-<code>calibrations_bounds.csv</code> reference file distributed with the
-package. Each row declares the node it constrains as a set of taxa
-(<code>column</code> and <code>value</code>), the kind of node it
-represents (<code>node_type</code>, either <code>stem</code> or
-<code>crown</code>), the minimum and maximum age bounds, and the
-reference the bounds were taken from. <code>treePL</code> addresses
-nodes by the MRCA of the terminals listed for them, so the taxon set,
-not the row label, is what determines where a bound lands.</p>
-<p>The distinction between stem and crown nodes governs which bound may
-be assigned to which node. A crown node is the first divergence within a
-clade and a stem node is the divergence separating that clade from its
-sister, and is therefore always older. Assigning a stem age to a crown
-node inflates the node by construction, and propagates that inflation to
-every node below it.</p>
-<p>No calibration is placed inside Cactaceae. The crown ages of
-Opuntioideae, of Cactoideae after the split of <em>Blossfeldia</em> and
-of Cacteae from Hernández-Hernández <em>et al</em>. (2014) are kept in
+<p>Full Bayesian relaxed-clock dating does not scale tractably across a
+1,208-terminal, 13-partition supermatrix and 100 bootstrap replicates,
+so Module 10 estimates divergence times by penalized likelihood in
+<code>treePL</code> (Sanderson, 2002; Smith &amp; O’Meara, 2012),
+accommodating branch-specific rate variation while penalizing abrupt
+parent-to-daughter rate jumps.</p>
+<p>Node age constraints are read from
+<code>calibrations_bounds.csv</code> in <code>inst/extdata</code>. Each
+row defines a target clade by taxon membership (<code>column</code> and
+semicolon-separated <code>value</code>), records whether the bound
+applies to a <code>stem</code> or <code>crown</code> node
+(<code>node_type</code>), and stores its <code>min</code> and
+<code>max</code> ages alongside the source citation. Because
+<code>treePL</code> identifies calibrated nodes solely from the MRCA of
+the terminals passed in <code>mrca =</code>, exact terminal resolution
+rather than row naming determines where every constraint lands.</p>
+<p>Stem and crown nodes must remain distinct to prevent systematic age
+inflation. A clade’s crown node (the earliest divergence among its
+extant sampled lineages) is always younger than its stem node (its
+divergence from its sister clade). When a published stem age is placed
+on a crown MRCA, that crown and every descendant divergence shift
+backward in time by construction.</p>
+<p>No calibration is placed inside Cactaceae because no fossil can be
+assigned unambiguously to an internal cactus clade (Ramírez-Arriaga
+<em>et al</em>., 2026); published crown estimates for Opuntioideae,
+Cactoideae after the divergence of <em>Blossfeldia</em>, and Cacteae
+from Hernández-Hernández <em>et al</em>. (2014) remain in
 <code>calibrations_bounds.csv</code> with
-<code>used_in_analysis = FALSE</code>, as references against which the
-estimated ages can be read.</p>
-<p>No fossil of Cactaceae can be placed on an internal node with
-confidence (Ramírez-Arriaga <em>et al</em>., 2026). The scale of the
-chronogram is therefore set by one secondary calibration with a fixed
-age (<code>min</code> equal to <code>max</code>) on one node:</p>
-<ul>
-<li>
-<code>ACP_root</code>: the crown of the clade of Anacampserotaceae,
-Portulacaceae and Cactaceae. <code>calibrations_bounds.csv</code> holds
-three calibration schemes for this node, each a fixed age from a
-published chronogram (below). Scheme 1 is the row with
-<code>used_in_analysis = TRUE</code>, and the distributed chronogram is
-dated under it.</li>
-</ul>
-<p>The three calibration schemes of <code>ACP_root</code> are:</p>
-<ol style="list-style-type: decimal">
-<li>Zuntini <em>et al</em>. (2024): 53.22 Ma, the stem age of Cactaceae
-on their young tree (Supplementary Table 3), which on the topology of
-this tree is the ACP crown. Their tree was inferred from the
-Angiosperms353 loci, samples 117 terminals of Cactaceae, recovers the
-relationships among the three families found here, and was dated with
-<code>treePL</code>.</li>
-<li>Ramírez-Barahona <em>et al</em>. (2020): 41.82 Ma, the height of the
-stem node of Portulacaceae on the maximum clade credibility tree of the
-<code>RC_complete</code> BEAST analysis (<code>Data4_Ages.xlsx</code>,
-column <code>Stem_BEAST</code>). In their tree, where Cactaceae is
-sister to Anacampserotaceae, that node is the ACP crown.</li>
-<li>Arakaki <em>et al</em>. (2011): 37.0 Ma, their age for this node
-(Table S4), applied as a fixed age and not as the interval of 31.90 to
-42.10 Ma (mean ± 1.96 SD).</li>
-</ol>
-<p>Scheme 1 is the main scheme. The tree of Zuntini <em>et al</em>.
-(2024) resolves Cactaceae as sister to Anacampserotaceae plus
-Portulacaceae, as this tree does, while Ramírez-Barahona <em>et al</em>.
-(2020) place Cactaceae sister to Anacampserotaceae. Six published crown
-ages come from none of the three sources: four of Hernández-Hernández
-<em>et al</em>. (2014), the crowns of Cactaceae, Cactoideae without
-<em>Blossfeldia</em> (Cacteae plus core Cactoideae), Cacteae and
-Opuntioideae, and two of Wu <em>et al</em>. (2026), the most recent
-common ancestor of Cactaceae and Portulacaceae in a sampling without
-Anacampserotaceae, and the root. Scheme 1 places five of them inside
-their intervals, and five of its six ages are 1.2 to 1.4 times the point
-estimates. Schemes 2 and 3 place all six.</p>
-<p>Each scheme fixes one age, and every age of its chronogram is
-conditional on that age, so the chronogram does not carry the
-uncertainty of the study the age was taken from. Ages in Ma on the
-maximum-likelihood chronogram of each scheme, dated at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math>,
-with the 2.5 and 97.5 percentiles over the 100 dated replicates:</p>
+<code>used_in_analysis = FALSE</code> strictly as external comparison
+benchmarks. Instead, the temporal scale of the chronogram is anchored by
+one fixed secondary age (<code>min = max</code>) on
+<code>ACP_root</code>, the crown node uniting Anacampserotaceae,
+Cactaceae and Portulacaceae, evaluated across three published
+calibration schemes (<code><a href="../reference/evaluate_calibration_schemes.html">evaluate_calibration_schemes()</a></code>).</p>
+<p>Scheme 1 sets <code>ACP_root</code> to <code>53.22 Ma</code>
+(<code>used_in_analysis = TRUE</code>, the distributed reference
+chronogram), matching the stem age of Cactaceae on the
+<code>treePL</code>-dated Angiosperms353 young chronogram of Zuntini
+<em>et al</em>. (2024, Supplementary Table 3, <code>117</code> Cactaceae
+terminals). Scheme 2 sets <code>ACP_root</code> to
+<code>41.82 Ma</code>, matching the <code>BEAST</code> stem age of
+Portulacaceae on the <code>RC_complete</code> chronogram of
+Ramírez-Barahona <em>et al</em>. (2020, <code>Data4_Ages.xlsx</code>,
+column <code>Stem_BEAST</code>), where Cactaceae is sister to
+Anacampserotaceae. Scheme 3 sets <code>ACP_root</code> to
+<code>37.0 Ma</code>, the point estimate reported for the ACP crown by
+Arakaki <em>et al</em>. (2011, Table S4, applied without its
+<code>31.90</code> to <code>42.10 Ma</code>
+<code>mean +/- 1.96 SD</code> interval).</p>
+<p>Scheme 1 is the primary reference configuration because Zuntini
+<em>et al</em>. (2024) recovers our
+<code>(Cactaceae, (Anacampserotaceae, Portulacaceae))</code> branching
+order whereas Ramírez-Barahona <em>et al</em>. (2020) groups Cactaceae
+with Anacampserotaceae. When benchmarked against six independent
+published node intervals outside the three calibration sources, namely
+four internal cactus crowns from Hernández-Hernández <em>et al</em>.
+(2014; Cactaceae, Cactoideae without <em>Blossfeldia</em>, Cacteae and
+Opuntioideae) and two outer nodes from Wu <em>et al</em>. (2026; the
+Cactaceae-Portulacaceae ancestor and the root), Scheme 1 falls inside
+five of the six intervals (<code>1.2</code> to <code>1.4</code> times
+their point estimates), while Schemes 2 and 3 fall inside all six.</p>
+<p>Because each scheme fixes a single point age on
+<code>ACP_root</code>, all downstream node ages are conditional on that
+anchor and omit the posterior credible interval of the donor study. The
+table below reports point ages (Ma) on the chronogram of each scheme
+dated at smoothing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda = 10^{-5}</annotation></semantics></math>,
+followed in parentheses by the <code>2.5</code> and <code>97.5</code>
+percentiles across the 100 dated temporal bootstrap replicates.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -877,74 +861,63 @@ with the 2.5 and 97.5 percentiles over the 100 dated replicates:</p>
 </tr>
 </tbody>
 </table>
-<p><code>inst/scripts/analysis-calibration-schemes.R</code> dates the
-three schemes.</p>
-<p>The <code><a href="../reference/automate_treePL.html">automate_treePL()</a></code> function runs the dating: it
-prepares the maximum-likelihood tree and the calibrations for
-<code>treePL</code>, selects the optimization parameters and the
-smoothing value, and dates the maximum-likelihood tree and the temporal
-replicates.</p>
-<p>Following Maurin (2020), the optimization parameters and the
-smoothing value are selected on the maximum-likelihood tree and applied
-unchanged to every temporal replicate. Repeating the cross-validation
-for each replicate is computationally prohibitive; as a consequence, the
-confidence intervals do not include uncertainty in the smoothing
-value.</p>
-<p>100 of the 500 temporal replicates, drawn at random with the seed of
-the run (<code>num_bs = 100</code>, <code>seed</code>), are then dated
-with those parameters; <code>num_bs = NULL</code> dates all of them. The
-dated replicates give the distribution of each node age, from which the
-confidence intervals are obtained.</p>
-<p><code>treePL</code> does not accept a branch shorter than one
-expected substitution over the alignment. When it read the
-maximum-likelihood tree of the reference run, it set 563 branches (300
-of them terminal) to that minimum, 0.0073 in the rescaled units (100 /
-13 700 sites), and lists each one in its log
-(<code>cv_ML_tree.log</code>, “tiny branch length at … setting to
-0.0072992701”). These are near-zero branches, such as those leading to
-identical or nearly identical composite terminals, which therefore
-receive a small nonzero duration in the chronogram. The effect of this
-on the ages of the shallowest nodes has not been measured.</p>
-<p>This is the longest step that runs on the local machine, and it has
-no scheduler to send a notification. With
-<code>notify_email &lt;- TRUE</code> in the SETUP block,
-<code><a href="../reference/automate_treePL.html">automate_treePL()</a></code> sends an email when the run ends, with
-its status, start and end times, elapsed time, host, output paths and,
-if the run failed, the R error. This requires <code>MY_EMAIL</code> in
-<code>.Renviron</code> and a <code>blastula</code> credentials file
-created with <code><a href="https://rstudio.github.io/blastula/reference/create_smtp_creds_file.html" class="external-link">blastula::create_smtp_creds_file()</a></code>.
-<code>PhyloCactus</code> passes the path of that file to
-<code>blastula</code> and does not read it. A notification that cannot
-be sent is reported and does not fail the run. See
-<code><a href="../reference/send_run_notification.html">?send_run_notification</a></code>.</p>
+<p>In <code><a href="../reference/automate_treePL.html">automate_treePL()</a></code>, the wrapper roots and rescales the
+ML tree, then runs <code>treePL</code> priming and random-subsample
+cross-validation to select optimizer settings and the rate-smoothing
+penalty. After dating the ML tree, it applies those selected parameters
+unchanged across <code>num_bs = 100</code> randomly sampled temporal
+replicates (<code>seed = 79992967</code>, or all 500 replicates when
+<code>num_bs = NULL</code>). Per-replicate cross-validation across
+hundreds of 1,208-terminal trees is computationally prohibitive (Maurin,
+2020), so the resulting bootstrap age intervals hold the smoothing
+penalty fixed at the ML optimum.</p>
+<p>Because <code>treePL</code> enforces a floor of one expected
+substitution across the analysed alignment, it clamped 563 branches of
+the reference ML tree (<code>300</code> terminal branches) to
+<code>0.0072992701</code> in rescaled units (<code>100 / 13,700</code>
+sites, logged in <code>cv_ML_tree.log</code>). Those clamped near-zero
+branches occur primarily on identical or nearly identical composite
+terminals and therefore receive small positive durations in the
+chronogram whose local effect on terminal-adjacent ages remains
+unmeasured.</p>
+<p>Module 10 (<code><a href="../reference/automate_treePL.html">automate_treePL()</a></code>) is the longest step
+executed on a local workstation without a cluster scheduler to report
+completion. Setting <code>notify_email &lt;- TRUE</code> in the
+<code>SETUP</code> block instructs <code><a href="../reference/automate_treePL.html">automate_treePL()</a></code> to
+dispatch a summary email via <code><a href="../reference/send_run_notification.html">send_run_notification()</a></code>
+containing exit status, wall-clock timings, output paths and any R error
+message. Email delivery requires <code>MY_EMAIL</code> in
+<code>~/.Renviron</code> together with a <code>blastula</code> SMTP
+credentials file whose path <code>PhyloCactus</code> forwards to
+<code>blastula</code> without reading; failed mail attempts print a
+console warning without aborting the dating run.</p>
 <div class="section level4">
 <h4 id="summarizing-dated-temporal-bootstrap-replicates">Summarizing dated temporal bootstrap replicates<a class="anchor" aria-label="anchor" href="#summarizing-dated-temporal-bootstrap-replicates"></a>
 </h4>
-<p>The dated replicates are summarized with <code>TreeAnnotator</code>,
-the summary program of BEAST 2.7 (Bouckaert <em>et al</em>., 2019; Heled
-&amp; Bouckaert, 2013), following Maurin (2020).</p>
-<p>All replicates share the maximum-likelihood topology, so the summary
-estimates the distribution of node ages and does not compare topologies,
-and the choice of target tree does not change the ages.</p>
-<p><code>TreeAnnotator</code> is run with the settings of Maurin (2020),
-0% burn-in and mean node heights, and with the maximum clade credibility
-tree as target tree; Maurin (2020) notes that the other settings do not
-matter when every replicate has the same topology. It computes the mean
-age of each node and its interval across the dated replicates.</p>
+<p>Following Maurin (2020), the 100 dated temporal bootstrap chronograms
+are summarized outside R with <code>TreeAnnotator</code>
+(<code>BEAST</code> 2.7; Heled &amp; Bouckaert, 2013; Bouckaert <em>et
+al</em>., 2019) using <code>0%</code> burn-in, mean node heights and the
+maximum clade credibility target option
+(<code>-burnin 0 -height mean -topology MCC</code>). Because all 100
+temporal replicates share the identical ML tree topology, target-tree
+selection never alters branching order and <code>TreeAnnotator</code>
+simply aggregates the empirical age distribution at every node.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">treeannotator</span> <span class="at">-burnin</span> 0 <span class="at">-height</span> mean <span class="at">-topology</span> MCC 8_Dating/Zuntini2024_young/bsTree_treePL.tree 8_Dating/Zuntini2024_young/dated_summary_hpd.tree</span></code></pre></div>
-<p>The distributed summary
-(<code>phylocactus_chronogram_hpd.tree</code>, 2415 nodes) is the output
-of this command on the 100 dated replicates of scheme 1. Its node ages
-are the means of the replicates and its intervals the shortest that hold
-95% of them, so they differ from the maximum-likelihood ages and
-percentiles of the table above.</p>
-<p><code>TreeAnnotator</code> labels these intervals as highest
-posterior density (HPD) intervals because it is written for Bayesian
-analyses. Here they are confidence intervals from independently dated
-bootstrap replicates, not posterior distributions.</p>
-<p>Mean ages in Ma on the <code>TreeAnnotator</code> summary of each
-scheme, with the shortest interval that holds 95% of the 100 dated
-replicates (confidence intervals, not posterior intervals):</p>
+<p>On the 100 dated replicates of Scheme 1, <code>TreeAnnotator</code>
+writes the bundled reference chronogram
+(<code>phylocactus_chronogram_hpd.tree</code>, <code>2,415</code> total
+nodes and terminals) with replicate mean node heights. Each node’s
+<code>height_0.95_HPD</code> annotation stores the shortest interval
+containing <code>95%</code> of the bootstrap replicate ages, which is a
+frequentist bootstrap confidence interval rather than a Bayesian
+posterior interval despite <code>TreeAnnotator</code>’s <code>HPD</code>
+tag. Notice in the <code>TreeAnnotator</code> summary table below that
+the <code>6.44 Myr</code> shift in the Cactaceae crown mean across
+Schemes 1 to 3 (<code>26.60</code>, <code>21.74</code> and
+<code>20.16 Ma</code>) exceeds the <code>6.06 Myr</code> within-scheme
+bootstrap interval under Scheme 1 (<code>22.87</code> to
+<code>28.93 Ma</code>).</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -996,67 +969,65 @@ replicates (confidence intervals, not posterior intervals):</p>
 <div class="section level4">
 <h4 id="selecting-the-rate-smoothing-parameter">Selecting the rate-smoothing parameter<a class="anchor" aria-label="anchor" href="#selecting-the-rate-smoothing-parameter"></a>
 </h4>
-<p>In penalized likelihood dating, the rate-smoothing parameter
+<p>In penalized-likelihood dating, the smoothing parameter
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>)
-governs the roughness penalty that balances adherence to observed branch
-lengths against the enforcement of rate autocorrelation across
-ancestral-descendant lineages (Sanderson, 2002). When
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
-approaches zero, each branch is permitted its own independent
-substitution rate (approaching a clockless model); as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
-increases toward infinity, rate variation across lineages is penalized
-until rates become identical across the entire tree (enforcing a strict
-molecular clock).</p>
-<p>Cross-validation (<code>randomcv</code>) removes subsets of the data,
-re-estimates rates and times without them, and scores the prediction
-error of each smoothing value as a chi-square
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>);
-the value with the lowest
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
-is selected (Maurin, 2020). <code><a href="../reference/automate_treePL.html">automate_treePL()</a></code> evaluates one
-value per order of magnitude from
+controls the roughness penalty trading off branch-length likelihood fit
+against parent-daughter rate autocorrelation (Sanderson, 2002),
+approaching free branch-specific rates as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda \to 0</annotation></semantics></math>
+and a strict molecular clock as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\lambda \to \infty</annotation></semantics></math>.
+Inside <code><a href="../reference/automate_treePL.html">automate_treePL()</a></code>, <code><a href="../reference/run_treePL_cv.html">run_treePL_cv()</a></code> runs
+random-subsample cross-validation (<code>randomcv</code>; Maurin, 2020)
+across one value per order of magnitude from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>3</mn></msup><annotation encoding="application/x-tex">10^3</annotation></semantics></math>
-to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>14</mn></mrow></msup><annotation encoding="application/x-tex">10^{-14}</annotation></semantics></math>.
-The meaning of the selected value depends on the shape of the curve,
-which <code><a href="../reference/run_treePL_cv.html">run_treePL_cv()</a></code> classifies and reports:</p>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Interior minimum.</strong> The curve decreases and then
-increases within the grid. The chronogram is dated at the lowest
-value.</li>
-<li>
-<strong>Edge.</strong> The lowest value lies at the end of the grid,
-and the curve is still decreasing there. The optimum lies beyond the
-grid; <code>cvstop</code> has to be extended and the analysis repeated
-before any age is interpreted (Maurin, 2020).</li>
-<li>
-<strong>Plateau.</strong> The curve decreases and then levels off,
-so that smoothing values below a threshold fit the data about equally
-well. The lowest
+down to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>14</mn></mrow></msup><annotation encoding="application/x-tex">10^{-14}</annotation></semantics></math>
+and classifies the resulting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
-is one of several equivalent values, and node ages have to be reported
-across the plateau.</li>
-</ol>
-<p>Some random subsamples fit badly at intermediate smoothing values
-(0.1 to about
+prediction-error profile into one of three diagnostic shapes.</p>
+<p>An interior minimum occurs when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+drops and rises again inside the tested grid, allowing the tree to be
+dated unambiguously at the lowest-error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>.
+An edge minimum occurs when the lowest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+sits at the boundary of the grid while error is still falling, requiring
+<code>cvstop</code> to be extended further before ages are interpreted
+(Maurin, 2020). A plateau occurs when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+flattens across several small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+orders of magnitude that fit the subsamples almost equally well, in
+which case node-age sensitivity should be inspected across the plateau
+with <code><a href="../reference/report_smoothing_sensitivity.html">report_smoothing_sensitivity()</a></code>.</p>
+<p>Individual <code>randomcv</code> subsamples occasionally suffer
+numerical spikes at intermediate smoothing values
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">10^{-1}</annotation></semantics></math>
+to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math>)
-but normally at the lowest values, so the chi-square summed over all
-subsamples is lowest at the smallest values. In the reference run
-(scheme 1) the fourth of the ten subsamples added 18 to 31 times the
-median increment of the subsamples at
+while behaving normally at smaller
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>,
+artificially tilting the raw summed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+curve toward the bottom of the grid. In Scheme 1 of the reference run,
+subsample 4 added <code>18</code> to <code>31</code> times the median
+subsample increment across
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">10^{-2}</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math>.
-<code><a href="../reference/run_treePL_cv.html">run_treePL_cv()</a></code> therefore leaves out of the selection a
-subsample that fails, or adds more than <code>cv_outlier_factor</code>
-(default 5) times the median increment of the subsamples, at any value
-of 0.1 or below, and compares the values on one set of subsamples. It
-warns when it does so, writes both curves to
-<code>cv_&lt;label&gt;_selection.csv</code> and its account to
-<code>cv_&lt;label&gt;_selection.txt</code>.
-<code>cv_outlier_factor = NULL</code> selects on every subsample.</p>
+To prevent single anomalous subsamples from dominating selection,
+<code><a href="../reference/run_treePL_cv.html">run_treePL_cv()</a></code> excludes any subsample that fails or
+exceeds <code>cv_outlier_factor = 5</code> times the median increment at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>≤</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\lambda \le 0.1</annotation></semantics></math>,
+logs both raw and filtered curves to
+<code>cv_&lt;label&gt;_selection.csv</code> and
+<code>cv_&lt;label&gt;_selection.txt</code>, and allows unfiltered
+selection via <code>cv_outlier_factor = NULL</code>. Once dating and
+sensitivity checks complete, proceed to <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html">Tutorial
+3: Visualization and metadata integration</a> to combine the ML tree and
+chronogram with IUCN Red List assessments.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Resuming here after a restart: run the SETUP block of Module 7, then continue from this line.</span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resolve_run_paths.html">resolve_run_paths</a></span><span class="op">(</span><span class="va">output_dir</span>, <span class="va">run_prefix</span>, <span class="va">supermatrix_file</span>,</span>
@@ -1081,14 +1052,13 @@ warns when it does so, writes both curves to
 <span><span class="va">ml_tree</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/read.tree.html" class="external-link">read.tree</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">best_tree</span><span class="op">)</span></span>
 <span><span class="va">tip_labels</span> <span class="op">&lt;-</span> <span class="va">ml_tree</span><span class="op">$</span><span class="va">tip.label</span></span>
 <span></span>
-<span><span class="co"># `numsites` must be the length of the matrix RAxML-NG actually analysed, not a rounded figure.</span></span>
+<span><span class="co"># `numsites` must be the length of the alignment RAxML-NG actually analysed, not a rounded figure.</span></span>
 <span><span class="co"># treePL uses it to convert branch lengths into expected substitution counts, so it is read from</span></span>
-<span><span class="co"># the header of the matrix Module 7 reported as analysed. `paths$analysed_phy` already resolves to the</span></span>
-<span><span class="co"># reduced PHYLIP when terminals were collapsed and to the supermatrix when they were not, so no</span></span>
-<span><span class="co"># second guess at the filename is needed here.</span></span>
+<span><span class="co"># the header of the alignment Module 7 reported as analysed. `paths$analysed_phy` already resolves to</span></span>
+<span><span class="co"># the reduced PHYLIP when terminals were collapsed and to the supermatrix when they were not.</span></span>
 <span><span class="va">phy_header</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">analysed_phy</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="st">"\\s+"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">num_sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">phy_header</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Matrix analysed:"</span>, <span class="va">paths</span><span class="op">$</span><span class="va">analysed_phy</span>, <span class="st">"-"</span>, <span class="va">phy_header</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="st">"taxa x"</span>, <span class="va">num_sites</span>, <span class="st">"sites\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Alignment analysed:"</span>, <span class="va">paths</span><span class="op">$</span><span class="va">analysed_phy</span>, <span class="st">"-"</span>, <span class="va">phy_header</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="st">"taxa x"</span>, <span class="va">num_sites</span>, <span class="st">"sites\n"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Rooting terminals, declared once in Module 8 and re-derived here so this block also runs</span></span>
 <span><span class="co"># standalone after a restart.</span></span>
@@ -1105,9 +1075,7 @@ warns when it does so, writes both curves to
 <span><span class="va">tips_for</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">column</span>, <span class="va">value</span><span class="op">)</span> <span class="fu"><a href="../reference/calibration_tips.html">calibration_tips</a></span><span class="op">(</span><span class="va">constraints</span>, <span class="va">column</span>, <span class="va">value</span>, <span class="va">tip_labels</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Bounds are declared per node, but the nodes are nested and an ultrametric tree forces every</span></span>
-<span><span class="co"># ancestor to be older than each of its descendants. A set that is defensible row by row can still</span></span>
-<span><span class="co"># describe a tree that cannot exist, and treePL does not report the violation: it pins the</span></span>
-<span><span class="co"># offending node to a bound and returns a chronogram that reads like an estimate.</span></span>
+<span><span class="co"># ancestor to be older than each of its descendants.</span></span>
 <span><span class="fu"><a href="../reference/check_calibration_consistency.html">check_calibration_consistency</a></span><span class="op">(</span><span class="va">calibs</span>, <span class="va">rooted_ml</span>, <span class="va">constraints</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cfg_lines</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -1124,27 +1092,16 @@ warns when it does so, writes both curves to
 <span>  <span class="va">cfg_lines</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cfg_lines</span>, <span class="va">mrca_line</span>, <span class="va">min_line</span>, <span class="va">max_line</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="co"># Node-identity assertions. With Talinaceae rooting the tree, the root is the crown of the ACPT</span></span>
-<span><span class="co"># clade and ACP_root is an internal node with a parent branch, which makes its age identifiable.</span></span>
-<span><span class="co">#</span></span>
-<span><span class="co"># What still has to hold, and what these lines check:</span></span>
-<span><span class="co">#   1. The rooting clade is monophyletic. Rooting on a single terminal instead of the clade leaves</span></span>
-<span><span class="co">#      the lineage paraphyletic and collapses its crown onto the root, which silently reassigns</span></span>
-<span><span class="co">#      every bound addressed by that lineage.</span></span>
-<span><span class="co">#   2. ACP_root resolves to a node that is NOT the root, so the fixed age is placed on an internal</span></span>
-<span><span class="co">#      node and not on the deepest split of the tree.</span></span>
-<span><span class="co">#   3. ACP_root is monophyletic. If the likelihood placed Talinaceae inside the ACP clade, the</span></span>
-<span><span class="co">#      calibration would be addressing something other than the node it was written for.</span></span>
-<span><span class="co"># Lines 1 and 3 assert relationships that the constraint imposes: Talinaceae is a constrained clade, and</span></span>
-<span><span class="co"># in the unrooted tree its bipartition is that of the ACP clade. They cannot fail on a constrained</span></span>
-<span><span class="co"># run; they guard the rooting and the calibrated node, not a result of the data.</span></span>
+<span><span class="co"># Node-identity assertions:</span></span>
+<span><span class="co">#   1. The rooting clade is monophyletic.</span></span>
+<span><span class="co">#   2. ACP_root resolves to an internal node that is NOT the root.</span></span>
+<span><span class="co">#   3. ACP_root is monophyletic.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/is.monophyletic.html" class="external-link">is.monophyletic</a></span><span class="op">(</span><span class="va">rooted_ml</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^(Talinum|Talinella)_"</span>, <span class="va">tip_labels</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">acp_tips</span> <span class="op">&lt;-</span> <span class="fu">tips_for</span><span class="op">(</span><span class="st">"Family"</span>, <span class="st">"Cactaceae;Anacampserotaceae;Portulacaceae"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/mrca.html" class="external-link">getMRCA</a></span><span class="op">(</span><span class="va">rooted_ml</span>, <span class="va">acp_tips</span><span class="op">)</span> <span class="op">!=</span> <span class="va">root_node</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/is.monophyletic.html" class="external-link">is.monophyletic</a></span><span class="op">(</span><span class="va">rooted_ml</span>, <span class="va">acp_tips</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># The resolution of the ACPT quartet is estimated by this run, so it is reported and not asserted. Whether Cactaceae_Anacampserotaceae_stem can be reactivated in</span></span>
-<span><span class="co"># calibrations_bounds.csv depends on what this prints.</span></span>
+<span><span class="co"># The resolution of the ACPT quartet is estimated by this run, so it is reported and not asserted.</span></span>
 <span><span class="va">cact_anac</span> <span class="op">&lt;-</span> <span class="fu">tips_for</span><span class="op">(</span><span class="st">"Family"</span>, <span class="st">"Cactaceae;Anacampserotaceae"</span><span class="op">)</span></span>
 <span><span class="va">anac_por</span>  <span class="op">&lt;-</span> <span class="fu">tips_for</span><span class="op">(</span><span class="st">"Family"</span>, <span class="st">"Anacampserotaceae;Portulacaceae"</span><span class="op">)</span></span>
 <span><span class="va">cact_por</span>  <span class="op">&lt;-</span> <span class="fu">tips_for</span><span class="op">(</span><span class="st">"Family"</span>, <span class="st">"Cactaceae;Portulacaceae"</span><span class="op">)</span></span>
@@ -1156,10 +1113,8 @@ warns when it does so, writes both curves to
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Cactaceae + Portulacaceae monophyletic: "</span>,</span>
 <span>    <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/is.monophyletic.html" class="external-link">is.monophyletic</a></span><span class="op">(</span><span class="va">rooted_ml</span>, <span class="va">cact_por</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># `num_sites` here is the true length of the analysed matrix, which is what belongs in a file</span></span>
-<span><span class="co"># meant to document the analysis. `automate_treePL()` rescales branch lengths and divides this</span></span>
-<span><span class="co"># value by the same factor before handing a copy to `treePL`, so the substitution count per</span></span>
-<span><span class="co"># branch stays correct. The copy it actually runs is written to `auto_results/ML_tree/`.</span></span>
+<span><span class="co"># `num_sites` here is the true length of the analysed supermatrix. `automate_treePL()` rescales</span></span>
+<span><span class="co"># branch lengths and divides this value by the same factor before handing a copy to `treePL`.</span></span>
 <span><span class="va">treepl_cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"numsites = "</span>, <span class="va">num_sites</span><span class="op">)</span>,</span>
 <span>  <span class="va">cfg_lines</span>,</span>
@@ -1172,15 +1127,14 @@ warns when it does so, writes both curves to
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Calibrations compiled successfully to:"</span>, <span class="va">calibrations_cfg_path</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Dating with automate_treePL()</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nRunning automated `treePL` wrapper script over maximum-likelihood tree and bootstrap replicates...\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nRunning automated `treePL` wrapper script over ML tree and bootstrap replicates...\n"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Priming, cross-validation and dating follow the protocol of Maurin (2020, arXiv:2008.07054) and</span></span>
 <span><span class="co"># run through run_treePL_cv(). Priming is repeated with consecutive seeds from the seed of the run</span></span>
 <span><span class="co"># (0.5.5; up to 0.5.4 every repeat had the same seed and gave the same parameters), and the</span></span>
 <span><span class="co"># priming parameters are the lowest of the repeats,</span></span>
 <span><span class="co"># cross-validation uses `randomcv`, and the smoothing grid runs from 1e+03 to 1e-14, one value per</span></span>
-<span><span class="co"># order of magnitude. The grid extends well below the 1e-06 to 1e-08 range reported by Maurin, so</span></span>
-<span><span class="co"># that a plateau can be distinguished from a search that stopped at the edge of the grid.</span></span>
+<span><span class="co"># order of magnitude.</span></span>
 <span><span class="co">#</span></span>
 <span><span class="co"># The seed fixes every stochastic step of the dating. 79992967 is the seed of the reference run:</span></span>
 <span><span class="co"># keep it to reproduce the published chronogram, or change it for an independent run. The published</span></span>
@@ -1212,13 +1166,8 @@ warns when it does so, writes both curves to
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"   Best ML Chronogram:\n"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"     - File path:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dating_dir</span>, <span class="st">"BestTree_treePL.tree"</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"     - Root age:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/node.depth.html" class="external-link">node.depth.edgelength</a></span><span class="op">(</span><span class="va">ml_chronogram</span><span class="op">)</span><span class="op">)</span>, <span class="st">"Mya\n"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"     - Number of tips:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ml_chronogram</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"     - Number of terminals:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ml_chronogram</span><span class="op">$</span><span class="va">tip.label</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="co"># A node whose age equals one of its own bounds was not estimated: penalized likelihood returned</span></span>
-<span>  <span class="co"># the constraint, and the chronogram gives no sign of it. ACP_root is fixed (min = max), so it</span></span>
-<span>  <span class="co"># sits on its bound by construction; the check matters when a bound with min &lt; max is added.</span></span>
-<span>  <span class="co"># The bootstrap chronograms are passed because a single point estimate can land just inside</span></span>
-<span>  <span class="co"># a bound while the underlying age is unidentifiable, and only the replicates separate the two.</span></span>
 <span>  <span class="va">bs_chronograms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dating_dir</span>, <span class="st">"bsTree_treePL.tree"</span><span class="op">)</span></span>
 <span>  <span class="va">adherence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/report_bound_adherence.html">report_bound_adherence</a></span><span class="op">(</span></span>
 <span>    <span class="va">ml_chronogram</span>, <span class="va">calibs</span>, <span class="va">constraints</span>,</span>
@@ -1230,11 +1179,6 @@ warns when it does so, writes both curves to
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"--------------------------------------------\n"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 4. The cross-validation curves</span></span>
-<span><span class="co"># run_treePL_cv() reported the shape of the curve when it ran (interior minimum, edge or plateau).</span></span>
-<span><span class="co"># cv_ML_tree_selection.csv holds the chi-square summed over every random subsample and, beside it,</span></span>
-<span><span class="co"># the sum without the anomalous subsamples, on which the smoothing was selected (NA where a value</span></span>
-<span><span class="co"># was left out). Values from 1 upward are of the order of 1e38 or more: treePL fails numerically at</span></span>
-<span><span class="co"># high smoothing, and those rows carry no information.</span></span>
 <span><span class="va">cv_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dating_dir</span>, <span class="st">"auto_results"</span>, <span class="st">"ML_tree"</span>, <span class="st">"cv_ML_tree_selection.csv"</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">cv_file</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">cv_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">cv_file</span><span class="op">)</span></span>
@@ -1242,10 +1186,6 @@ warns when it does so, writes both curves to
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># 5. Smoothing sensitivity</span></span>
-<span><span class="co"># The same tree dated across the grid and beyond it. ACP_root is the only calibrated node, and its</span></span>
-<span><span class="co"># age is fixed, so the ages read are those of the root and of the crowns of Cactaceae, Cactoideae</span></span>
-<span><span class="co"># without Blossfeldia (Subfam of Blossfeldia is "Blossfeldia"), Cacteae and Opuntioideae, given to `nodes` as sets of terminals. Read the range of each node from</span></span>
-<span><span class="co"># 1e-14 to 1e-02; values of 1 and above lie outside the part of the curve the selection reads.</span></span>
 <span><span class="va">sensitivity_cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dating_dir</span>, <span class="st">"auto_results"</span>, <span class="st">"ML_tree"</span>, <span class="st">"configure_smooth_ML_tree"</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">sensitivity_cfg</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nRunning smoothing sensitivity analysis across 1e-14 to 100...\n"</span><span class="op">)</span></span>
@@ -1266,17 +1206,55 @@ warns when it does so, writes both curves to
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"--------------------------------------------\n"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
+<div class="section level4">
+<h4 id="comparing-secondary-calibration-schemes-across-acp_root">Comparing secondary calibration schemes across
+<code>ACP_root</code><a class="anchor" aria-label="anchor" href="#comparing-secondary-calibration-schemes-across-acp_root"></a>
+</h4>
+<p>Calling <code><a href="../reference/evaluate_calibration_schemes.html">evaluate_calibration_schemes()</a></code> dates any
+remaining secondary calibration schemes declared in
+<code>calibrations_bounds.csv</code> (<code>Zuntini2024_young</code> at
+<code>53.22 Ma</code>, <code>RamirezBarahona2020</code> at
+<code>41.82 Ma</code> and <code>Arakaki2011</code> at
+<code>37.0 Ma</code>) or reuses existing
+<code>BestTree_treePL.tree</code> and <code>bsTree_treePL.tree</code>
+chronograms when <code>overwrite = FALSE</code>. Across all three
+folders under <code>8_Dating/</code>, the function extracts
+maximum-likelihood ages, <code>2.5</code> and <code>97.5</code>
+replicate quantiles, and (when <code>dated_summary_hpd.tree</code> from
+<code>TreeAnnotator</code> is present) mean node heights and
+<code>95%</code> intervals across the root and the crowns of Cactaceae,
+Cactoideae without <em>Blossfeldia</em>, Cacteae and Opuntioideae, and
+writes <code>8_Dating/TABLE_ages_calibration_schemes.csv</code>.</p>
+<p>Because penalized likelihood penalizes parent-to-daughter rate jumps
+through a non-scale-invariant roughness term, node ages across the three
+fixed <code>ACP_root</code> anchors are near-proportional rescalings
+rather than exact scalar multiples. As an independent paleobotanical
+check, tricolpate fossil pollen recovered from <code>15.6 Ma</code>
+evaporites of the Tehuacán Formation by Ramírez-Arriaga <em>et al</em>.
+(2026) and compared with <em>Cephalocereus</em> and <em>Mammillaria</em>
+implies an exploratory minimum of <code>15.6 Ma</code> on
+<code>Cactoideae_without_Blossfeldia_crown</code> (the most recent
+common ancestor uniting Pachycereeae and Cacteae on this topology); all
+three schemes return that crown at or above <code>15.6 Ma</code>
+(<code>21.54</code>, <code>17.90</code> and <code>16.42 Ma</code> on the
+maximum-likelihood chronograms; <code>21.12</code>, <code>17.13</code>
+and <code>15.62 Ma</code> in <code>TreeAnnotator</code> replicate
+means).</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># 6. Compare all three secondary calibration schemes on ACP_root</span></span>
+<span><span class="va">scheme_ages</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_calibration_schemes.html">evaluate_calibration_schemes</a></span><span class="op">(</span></span>
+<span>  output_dir <span class="op">=</span> <span class="va">output_dir</span>,</span>
+<span>  run_prefix <span class="op">=</span> <span class="va">run_prefix</span>,</span>
+<span>  supermatrix_file <span class="op">=</span> <span class="va">supermatrix_file</span>,</span>
+<span>  dating_dir <span class="op">=</span> <span class="st">"8_Dating"</span>,</span>
+<span>  scheme_dirs <span class="op">=</span> <span class="va">scheme_dirs</span>,</span>
+<span>  treepl_bin <span class="op">=</span> <span class="va">treepl_path</span>,</span>
+<span>  num_bs <span class="op">=</span> <span class="fl">100L</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">79992967L</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">scheme_ages</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
-<div class="section level2">
-<h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
-</h2>
-<p>Stage 2 ends with the maximum-likelihood tree, its bootstrap support,
-and the dated chronogram with confidence intervals for node ages.</p>
-<p>Tutorial 3 adds IUCN Red List assessments and produces the tree,
-chronogram and conservation figures.</p>
-<p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html">Continue
-to Tutorial 3: Visualization and metadata integration</a></p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -1336,6 +1314,10 @@ in small samples. <em>Biometrika</em>, 76(2), 297–307. <a href="https://doi.or
 <li>Kozlov <em>et al</em>., 2019. RAxML-NG: a fast, scalable and
 user-friendly tool for maximum likelihood phylogenetic inference.
 <em>Bioinformatics</em>, 35(21), 4453–4455. <a href="https://doi.org/10.1093/bioinformatics/btz305" class="external-link uri">https://doi.org/10.1093/bioinformatics/btz305</a>
+</li>
+<li>Kubatko &amp; Degnan, 2007. Inconsistency of phylogenetic estimates
+from concatenated data under coalescence. <em>Systematic Biology</em>,
+56(1), 17–24. <a href="https://doi.org/10.1080/10635150601146041" class="external-link uri">https://doi.org/10.1080/10635150601146041</a>
 </li>
 <li>Lemoine <em>et al</em>., 2018. Renewing Felsenstein’s phylogenetic
 bootstrap in the era of big data. <em>Nature</em>, 556(7702), 452–456.

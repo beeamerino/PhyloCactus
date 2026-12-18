@@ -1,8 +1,8 @@
 # Comparative Tree-Space Projection and Topological Validation Pipeline
 
 Compares the focal tree produced by `PhyloCactus` with published
-phylogenies (Amaral *et al*. 2022, Thompson *et al*. 2024, Zuntini *et
-al*. 2024, de Vos *et al*. 2025, Carruthers *et al*. 2026). Outgroup
+phylogenies (Amaral *et al*. 2022, Zuntini *et al*. 2024, de Vos *et
+al*. 2025, Thompson *et al*. 2026, Carruthers *et al*. 2026). Outgroup
 terminals outside `family` are dropped without pre-pruning published
 trees against the species checklist: because the focal tree is already
 curated against the checklist (Korotkova *et al*., 2021), any species
@@ -36,10 +36,9 @@ validate_phylogenies(
 
 - checklist_csv:
 
-  Character. Path to accepted botanical checklist CSV or Excel file
-  (Korotkova *et al*., 2021), used to identify accepted genera and
-  species of `family` and to audit non-checklist names without pruning
-  them.
+  Character. Path to the taxonomic checklist CSV or Excel file, used to
+  identify accepted genera and species of `family` and to audit
+  non-checklist names without pruning them.
 
 - constraints_map:
 

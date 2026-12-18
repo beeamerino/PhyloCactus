@@ -1,14 +1,17 @@
 # Draw the answer of an identification
 
-Draws, from the tables the identification report writes, the answer per
-locus of an identification: for each locus found, the IdTaxa confidence
-at genus rank (striped bar) and at species rank (solid bar), coloured by
-state (1 species, 2 genus, 3 no answer), with the threshold as a dashed
-line. When the sampling table is given, the sampling of the named genera
-in the library (sequences per species and locus) is drawn below. The
-figure is the one of section 2 and section 6 of the report
-([`report_barcoding_identification()`](https://beeamerino.github.io/PhyloCactus/reference/report_barcoding_identification.md)),
-drawn without the library.
+Draws, from the tables the identification report writes, the
+locus-by-locus identification profile: canonical plastid-then-nuclear
+locus order (`12` plastid loci alphabetical followed by `3` nuclear loci
+alphabetical, separated by a dotted compartment rule), `IdTaxa`
+confidence at genus rank (open circle) and species rank (filled circle)
+coloured by state (`1` Species, `2` Genus, `3` No answer), the genus
+threshold as a dashed vertical line, per-locus species threshold ticks
+(omitted on genus-only *rbcL* with an italic *genus rank only*
+annotation), and italic status annotations (*short overlap*, *no
+overlap*, *low confidence*). When the sampling table is given, the
+sampling of the named genera in the library (sequences per species and
+locus) is drawn below.
 
 ## Usage
 
@@ -28,8 +31,7 @@ plot_barcoding_identification(
   Data frame or path. `REPORT_<run_name>_answer.csv`, or a table with
   its columns `query`, `locus`, `compartment`, `state`,
   `predicted_species`, `predicted_genus`, `genus_confidence` and
-  `species_confidence` (`reason`, if present, leaves out the loci not
-  found).
+  `species_confidence` (plus optional `species_threshold` and `reason`).
 
 - sampling:
 
@@ -39,13 +41,14 @@ plot_barcoding_identification(
 
 - threshold:
 
-  Numeric. The IdTaxa threshold drawn as a dashed line. Defaults to 60.
+  Numeric. The `IdTaxa` genus confidence threshold drawn as a dashed
+  vertical line. Defaults to `60`.
 
 - max_species:
 
   Integer. Above this number of species in the sampling, the species not
   named are gathered into one row per genus, whose cells count the
-  species with sequences at each locus. Defaults to 40.
+  species with sequences at each locus. Defaults to `40L`.
 
 ## Value
 

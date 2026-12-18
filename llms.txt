@@ -8,153 +8,149 @@ molecular identification in Cactaceae**
 
 Multilocus sequence datasets assembled from public repositories such as
 GenBank inherit the heterogeneity of decades of deposition: inconsistent
-locus annotations, duplicated accessions, records without vouchers,
-orthographic variants and nomenclatural synonyms. Converting these
-records into a phylogenetic matrix requires taxonomic curation and
-quality control of each alignment.
+locus annotations, duplicated accessions, unvouchered records,
+orthographic variants and nomenclatural synonyms. Researchers who build
+a phylogenetic supermatrix from these records must reconcile species
+names against an accepted taxonomic checklist and screen each locus
+alignment for sequence and annotation errors.
 
-The difficulty increases in plant lineages that diversified recently and
-rapidly. Low plastid divergence leaves few informative sites per locus.
-Incomplete lineage sorting (ILS) and reticulate evolution make the
-histories of loci differ from each other and from the species tree, a
-discordance that a concatenated analysis does not model. Errors of
-orthology assessment have other sources: paralogous copies, and
-homeologous copies left by hybridization or polyploidy, as in the
-nuclear ribosomal ITS region. Both kinds of problem can bias the
-inferred topology.
+Those curation steps become critical in plant lineages that diversified
+recently and rapidly, where low plastid divergence leaves few
+parsimony-informative sites per locus. Incomplete lineage sorting (ILS),
+hybridization and introgression make individual gene trees diverge from
+one another and from the species tree, a discordance that concatenation
+does not model. Orthology errors arise separately through paralogous
+gene copies and homeologous ribotypes retained after hybridization or
+polyploidy, particularly in the nuclear ribosomal `ITS` region, and both
+sources of conflict can distort the inferred topology.
 
-**Cactaceae** combine these properties. The family is one of the largest
-succulent radiations of the Neotropics (Arakaki *et al*., 2011;
-Hernández-Hernández *et al*., 2014; Guerrero *et al*., 2019), and its
-GenBank record is irregular in taxonomic and locus coverage.
+**Cactaceae** exemplify both challenges. The family forms one of the
+largest succulent radiations of the Americas (Arakaki *et al*., 2011;
+Hernández-Hernández *et al*., 2014; Guerrero *et al*., 2019), yet its
+public GenBank coverage remains uneven across tribes, genera and
+molecular loci.
 
-`PhyloCactus` is an R package that implements this assembly and analysis
-as a reproducible workflow. It links established software in stages:
-orthology-based sequence retrieval (`phylotaR`; Bennett *et al*., 2018),
-multiple sequence alignment (`MAFFT`), alignment masking (`DECIPHER`;
-Wright, 2024), a saturation screen, substitution model selection
-(`ModelTest-NG`), constrained maximum-likelihood inference (`RAxML-NG`),
-Felsenstein bootstrap proportions (FBP), penalized likelihood dating
-(`treePL`), retrieval of IUCN Red List assessments (`rredlist`), and
-comparison with published phylogenies.
+`PhyloCactus` (`0.5.10`) implements this curation and phylogenetic
+pipeline in R through explicit, resumable modules that wrap established
+command-line and R tools. Across the first two stages, the package links
+similarity-based sequence clustering in `phylotaR` (Bennett *et al*.,
+2018), alignment in `MAFFT`, column masking in `DECIPHER` (Wright, 2024)
+and saturation screening to partition model selection in `ModelTest-NG`.
+Constrained maximum-likelihood (ML) inference and Felsenstein bootstrap
+proportions (FBP) run in `RAxML-NG`, penalized-likelihood dating runs in
+`treePL`, and downstream stages add IUCN Red List synthesis via
+`rredlist` and topological comparison against published trees.
 
-`PhyloCactus` can also identify samples of cacti by DNA barcoding: from
-the same mining it builds a reference library of Sanger marker records,
-validates it, and identifies a sample (sequences, an assembly or
-Illumina reads) against it, locus by locus.
+From the same `phylotaR` sequence clusters, `PhyloCactus` also
+constructs and cross-validates a curated 15-locus reference library of
+Sanger and plastome records for DNA barcoding. Specimen queries supplied
+as Sanger amplicons, assembled plastomes, nuclear genome assemblies or
+raw Illumina genome-skim reads are classified locus by locus with
+calibrated confidence thresholds and diagnostic HTML reports.
 
 ## Workflow
 
-The workflow comprises fourteen modules grouped in five stages.
+![PhyloCactus workflow
+architecture](reference/figures/Fig1_PhyloCactus_Workflow.png)
 
-![PhyloCactus Workflow
-Architecture](reference/figures/Fig1_PhyloCactus_Workflow.png)
+`PhyloCactus` workflow architecture
 
-PhyloCactus Workflow Architecture
+`PhyloCactus` organizes fourteen analytical modules into five sequential
+stages, each reading the documented disk outputs of the preceding stage
+so runs can be audited or resumed from any checkpoint. Stage 1 (Modules
+1 to 6) retrieves orthologous GenBank clusters by sequence similarity
+with `phylotaR` rather than trusting raw gene labels, aligns each locus
+with `MAFFT`, masks ambiguous columns with `DECIPHER` and screens loci
+for substitution saturation. It then reconciles ingroup names strictly
+against accepted species in the Caryophyllales.org checklist (Korotkova
+*et al*., 2021), realigns Cactaceae jointly with outgroup genera
+(*Portulaca*, *Anacampseros*, *Talinopsis*, *Grahamia*, *Talinum* and
+*Talinella*), and concatenates the retained alignments into a
+partitioned supermatrix.
 
-1.  **Stage 1: Data assembly and preparation (Modules 1 to 6)**  
-    Retrieves orthologous sequence clusters from GenBank by
-    similarity-based clustering with `phylotaR`, which reduces the
-    dependence on locus annotations. Aligns each locus with `MAFFT` and
-    masks unreliable alignment columns with `DECIPHER`. Checks species
-    names against the Caryophyllales.org checklist (Korotkova *et
-    al*., 2021) by matching them to accepted names only. Finally,
-    realigns ingroup (Cactaceae) and outgroup (*Portulaca*,
-    *Anacampseros*, *Talinopsis*, *Grahamia*, *Talinum*, *Talinella*)
-    sequences jointly, and concatenates the loci into a partitioned
-    supermatrix.
+Stage 2 (Modules 7 to 10) selects a nucleotide substitution model per
+partition with `ModelTest-NG` (Darriba *et al*., 2020) under the
+corrected Akaike information criterion (AICc; Hurvich & Tsai, 1989).
+Under those partition models, `RAxML-NG` estimates the ML tree on a
+multifurcating constraint tree (`cactus_constraints.csv`) that fixes 34
+of the 1,205 internal bipartitions. Branch support is quantified with
+FBP alongside transfer bootstrap expectation (TBE) as a secondary
+summary, after which `treePL` estimates divergence times by penalized
+likelihood under an outer-clade secondary calibration on the ACP crown
+(`calibrations_bounds.csv`) across temporal bootstrap replicates.
 
-2.  **Stage 2: Phylogenetic Inference and Dating (Modules 7 to 10)**  
-    Selects a substitution model for each partition with `ModelTest-NG`
-    under the corrected Akaike information criterion (AICc). Infers the
-    maximum-likelihood tree with `RAxML-NG` under a topological
-    constraint (`cactus_constraints.csv`) that fixes 34 of the 1205
-    internal bipartitions of the reference tree. The constraint is
-    described in the paragraph after this list. Node support is
-    estimated with Felsenstein bootstrap proportions (FBP), with the
-    transfer bootstrap expectation (TBE) as a secondary measure.
-    Divergence times are estimated by penalized likelihood in `treePL`
-    with one secondary calibration, a fixed age on the crown of the ACP
-    clade (`calibrations_bounds.csv`), and their confidence intervals
-    from temporal bootstrap replicates.
+Stage 3 (Modules 11 and 12) integrates species-level IUCN Red List
+categories and threat summaries retrieved through `rredlist` with
+`ggplot2` and `ggtree` graphics; Tutorial 3 displays all internal nodes
+by support class, whereas
+[`integrate_publication_tree()`](https://beeamerino.github.io/PhyloCactus/reference/integrate_publication_tree.md)
+collapses unconstrained nodes with FBP \< 70 (`collapse_cutoff = 0.70`)
+into soft polytomies. Stage 4 (Module 13) compares the ML tree and
+chronogram against five published trees (Amaral *et al*., 2022; Zuntini
+*et al*., 2024; de Vos *et al*., 2025; Carruthers *et al*., 2026;
+Thompson *et al*., 2026). Pairwise normalized Robinson-Foulds and
+information-theoretic distances are computed across shared-taxon sets
+and projected into tree space by classical multidimensional scaling
+([`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
+and
+[`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md)).
+Stage 5 (Module 14) curates a 15-locus reference library from the Stage
+1 clusters and evaluates species-level and leave-one-species-out
+genus-level cross-validation folds alongside three negative controls.
+Unknown queries are then classified locus by locus with `IdTaxa` (Murali
+*et al*., 2018) into species assignment, genus assignment or taxonomic
+abstention (`no answer`), kept distinct from loci physically absent from
+the query (`Locus not in query`).
 
-3.  **Stage 3: Visualization and metadata integration (Modules 11 and
-    12)**  
-    Adds species-level IUCN Red List assessments retrieved with
-    `rredlist` and produces the tree, chronogram and conservation
-    figures with `ggplot2` and `ggtree`. Tutorial 3 draws every node
-    with its FBP;
-    [`integrate_publication_tree()`](https://beeamerino.github.io/PhyloCactus/reference/integrate_publication_tree.md)
-    collapses internal nodes with FBP \< 70 (`collapse_cutoff = 0.70`)
-    into soft polytomies for data visualization.
-
-4.  **Stage 4: Validation (Module 13)**  
-    Compares the focal tree with published phylogenies (Amaral *et al*.,
-    2022; Thompson *et al*., 2024; Zuntini *et al*., 2024; de Vos *et
-    al*., 2025; Carruthers *et al*., 2026) by Robinson-Foulds and
-    information-theoretic distances and by multidimensional scaling
-    (MDS) of tree space
-    ([`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)).
-
-5.  **Stage 5: Molecular identification (Module 14)**  
-    Builds a reference library of 15 loci from the same phylotaR mining
-    retrieved in Stage 1, validates it with folds that ask for the
-    species or, with the species left out, for the genus, with negative
-    controls, and identifies a sample locus by locus with `IdTaxa`
-    (Murali *et al*., 2018) in three states: species, genus or no
-    answer. Each identification writes an HTML report (Tutorial 6
-    identifies samples of each kind of input).
-
-The constraint tree written by
+Within Stage 2,
 [`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)
-fixes four kinds of relationship. The first is the monophyly of the
-groups whose terminals the scaffold collapses into one polytomy each: 14
-in Cactaceae (*Leuenbergeria*, *Pereskia*, Cylindropuntieae,
+imposes 34 internal bipartitions (`26` inside Cactaceae and `8` in the
+outgroup) partitioned across four structural levels. At the group level
+(`19` bipartitions), the constraint tree enforces the monophyly of 14
+Cactaceae lineages (*Leuenbergeria*, *Pereskia*, Cylindropuntieae,
 Tephrocacteae, Opuntieae, *Maihuenia*, Cacteae, *Frailea*,
 *Calymmanthium*, *Copiapoa*, core Cactoideae I, Rhipsalideae,
-Notocacteae and BCT) and five genera of the outgroup (*Portulaca*,
-*Grahamia*, *Anacampseros*, *Talinum* and *Talinella*); *Blossfeldia*
-and *Talinopsis* are single terminals and add no bipartition. The second
-is the backbone of Cactaceae: the monophyly of the family, the order
-*Leuenbergeria*, *Pereskia*, Opuntioideae, *Maihuenia*, Cactoideae, in
-which each lineage is sister to all those after it, and *Blossfeldia* as
-sister to the rest of Cactoideae. The third is the arrangement within
-the two large subfamilies, (Cylindropuntieae, (Tephrocacteae,
-Opuntieae)) in Opuntioideae and, in Cactoideae without *Blossfeldia*,
-Cacteae sister to core Cactoideae, core Cactoideae I sister to core
-Cactoideae II, and (Rhipsalideae, (Notocacteae, BCT)) within core
-Cactoideae II. The fourth is the outgroup families: the monophyly of
-Anacampserotaceae with the order (*Talinopsis*, (*Grahamia*,
-*Anacampseros*)), and the monophyly of Talinaceae (*Talinum* and
-*Talinella*), the bipartition that separates Talinaceae from the clade
-of Anacampserotaceae, Cactaceae and Portulacaceae (ACP). In the
-reference run these are 34 bipartitions, 19 of groups, 6 of the
-backbone, 6 within subfamilies and 3 of the outgroup families (26 in
-Cactaceae and 8 in the outgroup).
+Notocacteae and the BCT clade). Five multi-species outgroup genera
+(*Portulaca*, *Grahamia*, *Anacampseros*, *Talinum* and *Talinella*) are
+likewise collapsed into basal group polytomies, while *Blossfeldia* and
+*Talinopsis* enter as singletons. Along the deep nodes of Cactaceae (`6`
+bipartitions), the scaffold fixes family monophyly, the pectinate
+succession *Leuenbergeria*, *Pereskia*, Opuntioideae, *Maihuenia* and
+Cactoideae, and *Blossfeldia* as sister to the remaining Cactoideae.
+Within the two major subfamilies (`6` bipartitions), it specifies
+`(Cylindropuntieae, (Tephrocacteae, Opuntieae))` inside Opuntioideae and
+places Cacteae sister to core Cactoideae, core Cactoideae I sister to
+core Cactoideae II, and `(Rhipsalideae, (Notocacteae, BCT))` inside core
+Cactoideae II. Across the outgroups (`3` bipartitions), it fixes
+`(*Talinopsis*, (*Grahamia*, *Anacampseros*))` in Anacampserotaceae, the
+monophyly of Talinaceae (*Talinum* plus *Talinella*), and the root
+bipartition separating Talinaceae from the
+Anacampserotaceae-Cactaceae-Portulacaceae (ACP) clade.
 
-The data decide the other 1171 of the 1205 internal bipartitions of the
-reference maximum-likelihood tree: the relationships among
-Anacampserotaceae, Cactaceae and Portulacaceae, which the scaffold
-leaves as a trichotomy; the base of core Cactoideae, a polytomy of
-*Frailea*, *Calymmanthium*, *Copiapoa* and core Cactoideae I plus II;
-and every relationship within the collapsed groups. The topology is
-written in the code of the function (`R/inference.R`, step 7 of
-[`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)),
-and `cactus_constraints.csv` only assigns each species to one of 21
-groups in its `Clade` column. The relationships among groups follow
-published phylogenies, principally Hernández-Hernández *et al*. (2014),
-Guerrero *et al*. (2019), Zuntini *et al*. (2024) and de Vos *et al*.
-(2025). Published analyses contest two of them: the relationships among
-the three tribes of Opuntioideae, where the constraint follows
-transcriptome trees and plastome trees place Opuntieae sister to the
-other two tribes (Majure *et al*., 2019, 2023), and the internal
-arrangement of core Cactoideae II (Rhipsalideae sister to Notocacteae
-plus BCT), which conflicts with Amaral *et al*. (2022) and with Zuntini
-*et al*. (2024).
+Sequence alignments alone resolve the remaining 1,171 of the 1,205
+internal bipartitions in the ML tree. Those unconstrained nodes include
+the branching order inside the ACP trichotomy, the basal four-way
+polytomy of core Cactoideae (*Frailea*, *Calymmanthium*, *Copiapoa* and
+core Cactoideae I plus II), and every interspecific relationship inside
+the 19 collapsed groups. While `cactus_constraints.csv` maps each
+accepted species to one of 21 lineage labels in its `Clade` column, step
+7 of
+[`build_constraint_scaffold()`](https://beeamerino.github.io/PhyloCactus/reference/build_constraint_scaffold.md)
+(`R/inference.R`) encodes the inter-group topology synthesized from
+published trees (Hernández-Hernández *et al*., 2014; Guerrero *et al*.,
+2019; Zuntini *et al*., 2024; de Vos *et al*., 2025). Two imposed
+relationships remain contested among published trees. In Opuntioideae,
+plastome trees place Opuntieae sister to Cylindropuntieae plus
+Tephrocacteae against nuclear transcriptome topologies (Majure *et al*.,
+2019, 2023), and inside core Cactoideae II the sister placement of
+Rhipsalideae relative to Notocacteae plus BCT differs from Amaral *et
+al*. (2022) and Zuntini *et al*. (2024).
 
 ## Installation
 
-Install the development version from GitHub:
+`PhyloCactus` (`0.5.10`) is distributed on GitHub and can be installed
+directly in R using `remotes::install_github()` once CRAN and
+Bioconductor prerequisites are available.
 
 ``` r
 
@@ -164,7 +160,8 @@ if (!requireNamespace("remotes", quietly = TRUE))
 remotes::install_github("beeamerino/PhyloCactus")
 ```
 
-Check the installed version:
+After installation finishes, load the package namespace and confirm that
+R resolves version `0.5.10` in the active library path.
 
 ``` r
 
@@ -181,7 +178,10 @@ packageVersion("PhyloCactus")
 | **Bioconductor** | `DECIPHER`, `Biostrings`, `ggtree` |
 | **CRAN** | `ape`, `phangorn`, `TreeDist`, `ggplot2`, `dplyr`, `tidyr`, `readr`, `stringr`, `purrr`, `rredlist` |
 
-The Bioconductor dependencies are installed with:
+Because `remotes::install_github()` queries CRAN by default, install
+`DECIPHER`, `Biostrings` and `ggtree` beforehand through
+`BiocManager::install()` so alignment masking and tree rendering load
+without missing-namespace errors.
 
 ``` r
 
@@ -193,19 +193,21 @@ BiocManager::install(c("DECIPHER", "Biostrings", "ggtree"))
 
 ## External software
 
-The following software must be installed and available on the system
-`PATH`, or declared in `~/.Renviron` (`usethis::edit_r_environ()`). The
-version column gives the version used by the reference run of October
-2026; the package does not check which versions are installed.
+`PhyloCactus` locates external command-line executables through the
+system `PATH` or user-level environment variables set in `~/.Renviron`
+(`usethis::edit_r_environ()`). The table below lists the binary versions
+executed during the October 2026 reference run; wrapper functions invoke
+whichever compatible binary is installed locally rather than locking
+execution to a single build number.
 
 | Software | Version of the reference run | Purpose | Needed in | Citation |
 |:---|:---|:---|:---|:---|
 | [`BLAST+`](https://www.ncbi.nlm.nih.gov/books/NBK279690/) | 2.17.0 | Sequence similarity search for cluster identification | Tutorial 1 | Camacho *et al*. (2009) *BMC Bioinformatics* |
 | [`MAFFT`](https://mafft.cbrc.jp/alignment/software/) | 7.526 | Multiple sequence alignment | Tutorials 1 and 5 | Katoh & Standley (2013) *Mol. Biol. Evol.* |
 | [`ModelTest-NG`](https://github.com/ddarriba/modeltest) | 0.1.7 | Substitution model selection for partitioned data | Tutorial 2 | Darriba *et al*. (2020) *Mol. Biol. Evol.* |
-| [`RAxML-NG`](https://github.com/amkozlov/raxml-ng) | 1.2.2 | Constrained maximum-likelihood inference and bootstrap support | Tutorial 2 | Kozlov *et al*. (2019) *Bioinformatics* |
+| [`RAxML-NG`](https://github.com/amkozlov/raxml-ng) | 1.2.2 | Constrained ML inference and FBP | Tutorial 2 | Kozlov *et al*. (2019) *Bioinformatics* |
 | [`treePL`](https://github.com/blackrim/treePL) | build 2022.04.06 of brewsci/bio | Penalized likelihood divergence time estimation | Tutorial 2 | Smith & O’Meara (2012) *Bioinformatics* |
-| [`TreeAnnotator`](https://www.beast2.org/treeannotator/) | 2.7.7 (BEAST 2.7) | Summary of the dated replicates; run outside the package | Tutorial 2 | Bouckaert *et al*. (2019) *PLoS Comput. Biol.* |
+| [`TreeAnnotator`](https://www.beast2.org/treeannotator/) | 2.7.7 (`BEAST` 2.7) | Summary of the dated replicates; run outside the package | Tutorial 2 | Bouckaert *et al*. (2019) *PLoS Comput. Biol.* |
 | [`fastp`](https://github.com/OpenGene/fastp) | 1.3.7 | Read trimming before organelle assembly (identification from Illumina reads only) | Tutorials 5 and 6 | Chen *et al*. (2018) *Bioinformatics* |
 | [`GetOrganelle`](https://github.com/Kinggerm/GetOrganelle) | 1.7.7.1 | Assembly of the plastome and nuclear ribosomal DNA from reads (identification from Illumina reads only) | Tutorials 5 and 6 | Jin *et al*. (2020) *Genome Biol.* |
 | [`minimap2`](https://github.com/lh3/minimap2) | 2.31-r1302 | Mapping of the library loci onto an assembly (identification from an assembly only) | Tutorials 5 and 6 | Li (2018) *Bioinformatics* |
@@ -214,20 +216,22 @@ version column gives the version used by the reference run of October
 
 ## Data obtained by the user
 
-The checklist of Cactaceae of Caryophyllales.org is not distributed with
-the package. Request it from the team of Caryophyllales.org
-(<https://caryophyllales.org>) and set the path of the Excel workbook in
-`~/.Renviron` as `PHYLOCACTUS_CHECKLIST`.
+The Cactaceae taxonomic checklist maintained at Caryophyllales.org is
+permitted for analytical use but not redistributed inside `PhyloCactus`.
+Users obtain the Excel workbook from the Caryophyllales.org editorial
+team (<https://caryophyllales.org>) and declare its local path in
+`~/.Renviron` under `PHYLOCACTUS_CHECKLIST`. At runtime,
 [`phylocactus_checklist()`](https://beeamerino.github.io/PhyloCactus/reference/phylocactus_checklist.md)
-returns it to every module that reads the checklist.
+resolves that path and verifies the workbook MD5 checksum across every
+taxonomic module.
 
-The IUCN Red List assessments of Tutorial 3 are retrieved with the
-user’s own token (`IUCN_REDLIST_KEY`), and the five published trees
-compared in Tutorial 4 are read from the folder in
-`PHYLOCACTUS_REFERENCE_TREES` (sources in Tutorial 4). The package
-distributes the IUCN Red List category of each species and counts by
-country, threat class and habitat class, not the assessments or their
-occurrences.
+Live IUCN Red List queries in Tutorial 3 authenticate with a personal
+API token (`IUCN_REDLIST_KEY`), and full topological recalculation in
+Tutorial 4 reads the five comparative Newick files from
+`PHYLOCACTUS_REFERENCE_TREES`. In compliance with IUCN Red List terms of
+use, `inst/extdata` distributes only per-species Red List categories and
+aggregated counts by country, threat class and habitat class rather than
+full assessment narratives or point occurrences.
 
 ## Documentation
 
@@ -235,16 +239,18 @@ occurrences.
 |:---|:---|
 | [**Get started**](https://beeamerino.github.io/PhyloCactus/articles/PhyloCactus.html) | Package overview, design and dependency configuration |
 | [**Tutorial 1**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-1-cactus-phylogeny-prep.html) | Stage 1: data assembly, alignment, saturation screen and supermatrix concatenation |
-| [**Tutorial 2**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html) | Stage 2: substitution models, constrained maximum-likelihood search, bootstrap support and `treePL` dating |
+| [**Tutorial 2**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html) | Stage 2: substitution models, constrained ML search, FBP and `treePL` dating |
 | [**Tutorial 3**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-3-cactus-phylogeny-visualization.html) | Stage 3: IUCN Red List data, collapse of weakly supported nodes and figures |
-| [**Tutorial 4**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-phylogeny-validation.html) | Stage 4: tree distances, MDS of tree space and the optional `ASTRAL-III` reference summary |
-| [**Tutorial 5**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html) | Stage 5 (Module 14): the reference library and its validation |
-| [**Tutorial 6**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html) | Stage 5 (Module 14): identifying a sample, with worked examples of each kind of input, the report, and the rates measured with this version |
+| [**Tutorial 4**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-4-cactus-phylogeny-validation.html) | Stage 4: tree distances, MDS of tree space and the optional `ASTRAL-III` species-tree summary |
+| [**Tutorial 5**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html) | Stage 5 (Module 14): the 15-locus reference library and its cross-validation |
+| [**Tutorial 6**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-6-cactus-barcoding-identification.html) | Stage 5 (Module 14): identifying a sample across eight worked input examples, HTML reports and validation rates in `0.5.10` |
 | [**Function Reference**](https://beeamerino.github.io/PhyloCactus/articles/tutorial-7-cactus-phylogeny-functions.html) | Package functions and the methods they implement |
 
 ## Citation
 
-To cite `PhyloCactus`, use the entry returned by:
+Calling `citation("PhyloCactus")` in R prints the bibliographic
+reference and installed version (`0.5.10`) for citing the package in
+empirical studies.
 
 ``` r
 
@@ -281,6 +287,9 @@ citation("PhyloCactus")
   selection of DNA and protein evolutionary models. *Molecular Biology
   and Evolution*, 37(1), 291–294.
   <https://doi.org/10.1093/molbev/msz189>
+- de Vos *et al*., 2025. Phylogenomics and classification of Cactaceae
+  based on hundreds of nuclear genes. *Plant Systematics and Evolution*,
+  311(5), 28. <https://doi.org/10.1007/s00606-025-01948-z>
 - Guerrero *et al*., 2019. Phylogenetic relationships and evolutionary
   trends in the cactus family. *Journal of Heredity*, 110(1), 4–21.
   <https://doi.org/10.1093/jhered/esy064>
@@ -288,6 +297,9 @@ citation("PhyloCactus")
   explanations for the elevated diversification of cacti in the New
   World Succulent Biome. *New Phytologist*, 202(4), 1382–1397.
   <https://doi.org/10.1111/nph.12752>
+- Hurvich & Tsai, 1989. Regression and time series model selection in
+  small samples. *Biometrika*, 76(2), 297–307.
+  <https://doi.org/10.1093/biomet/76.2.297>
 - Jin *et al*., 2020. GetOrganelle: a fast and versatile toolkit for
   accurate de novo assembly of organelle genomes. *Genome Biology*,
   21, 241. <https://doi.org/10.1186/s13059-020-02154-5>
@@ -320,12 +332,10 @@ citation("PhyloCactus")
 - Smith & O’Meara, 2012. treePL: divergence time estimation using
   penalized likelihood for large phylogenies. *Bioinformatics*, 28(20),
   2689–2690. <https://doi.org/10.1093/bioinformatics/bts492>
-- Thompson *et al*., 2024. Identifying the multiple drivers of cactus
-  diversification. *Nature Communications*, 15(1), 7282.
-  <https://doi.org/10.1038/s41467-024-51666-2>
-- de Vos *et al*., 2025. Phylogenomics and classification of Cactaceae
-  based on hundreds of nuclear genes. *Plant Systematics and Evolution*,
-  311(5), 28. <https://doi.org/10.1007/s00606-025-01948-z>
+- Thompson *et al*., 2026. CactEcoDB: trait, spatial, environmental,
+  phylogenetic and diversification data for the cactus family.
+  *Scientific Data*, 13(1), 623.
+  <https://doi.org/10.1038/s41597-026-06936-7>
 - Wright, 2024. Fast and flexible search for homologous biological
   sequences with DECIPHER v3. *The R Journal*, 16(2), 191–200.
   <https://doi.org/10.32614/RJ-2024-022>
@@ -339,7 +349,11 @@ citation("PhyloCactus")
 
 ## License
 
-`PhyloCactus` is distributed under the MIT License.
+`PhyloCactus` source code and bundled derivative summaries are
+distributed under the MIT License, while external third-party resources
+accessed during execution (the Caryophyllales.org checklist and full
+IUCN Red List assessments) remain governed by their respective
+data-provider terms.
 
 # Package index
 
@@ -437,6 +451,10 @@ scaffolds.
   : Map Bootstrap Support Values onto Reference Phylogeny
 - [`classify_constrained_nodes()`](https://beeamerino.github.io/PhyloCactus/reference/classify_constrained_nodes.md)
   : Classify Every Internal Node as Constrained or Estimated
+- [`summarise_free_node_support()`](https://beeamerino.github.io/PhyloCactus/reference/summarise_free_node_support.md)
+  : Summarise Free-Node Bootstrap Support by Clade Size
+- [`audit_nonmonophyletic_genera()`](https://beeamerino.github.io/PhyloCactus/reference/audit_nonmonophyletic_genera.md)
+  : Audit Non-Monophyletic Ingroup Genera on a Rooted Support Tree
 
 ## Divergence Time Estimation & treePL Automation
 
@@ -452,6 +470,8 @@ divergence time chronograms over temporal bootstrap cohorts.
 - [`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
   : Automate treePL Divergence Time Estimation Pipeline Across Bootstrap
   Cohorts
+- [`evaluate_calibration_schemes()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_calibration_schemes.md)
+  : Evaluate Secondary Calibration Schemes on the ACP Crown
 - [`send_run_notification()`](https://beeamerino.github.io/PhyloCactus/reference/send_run_notification.md)
   : Send a Run Notification by Email
 - [`report_smoothing_sensitivity()`](https://beeamerino.github.io/PhyloCactus/reference/report_smoothing_sensitivity.md)
@@ -505,8 +525,8 @@ standardized IUCN color scales to phylogenetic trees.
 
 ## Barcoding Library
 
-Build the reference library of Module 14 from the phylotaR mining of the
-phylogeny and, optionally, own sequences (Tutorial 5, steps 1 to 4).
+Build the reference library of Module 14 from the `phylotaR` mining of
+the phylogeny and, optionally, own sequences (Tutorial 5, steps 1 to 4).
 
 - [`assemble_barcoding_dataset()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_barcoding_dataset.md)
   : Assemble the Reference Library of Module 14
@@ -524,7 +544,7 @@ phylogeny and, optionally, own sequences (Tutorial 5, steps 1 to 4).
 ## Barcoding Validation
 
 Validation folds, barcode gap, classification of the folds by nearest
-neighbour and IdTaxa (on one machine or a computing cluster), negative
+neighbour and `IdTaxa` (on one machine or a computing cluster), negative
 controls, thresholds and metrics (Tutorial 5, steps 5 to 10).
 
 - [`build_barcoding_folds()`](https://beeamerino.github.io/PhyloCactus/reference/build_barcoding_folds.md)
@@ -567,10 +587,14 @@ its answer (Tutorials 5 and 6).
   : Draw the answer of an identification
 - [`plot_barcoding_identification_summary()`](https://beeamerino.github.io/PhyloCactus/reference/plot_barcoding_identification_summary.md)
   : Draw the answers of several identifications side by side
+- [`evaluate_identification_rates()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_identification_rates.md)
+  : Evaluate Specimen-Holdout Identification Rates of the Barcoding
+  Library
 
-## Internal Tools and Visualization Helpers
+## Run Path, Rooting, and Visualization Helpers
 
-Internal functions for phylogenetic visualization and data preparation.
+Helper functions for run-directory resolution, tree rooting, taxon
+formatting, and plot annotation.
 
 - [`resolve_run_paths()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_run_paths.md)
   [`print(`*`<cactus_run_paths>`*`)`](https://beeamerino.github.io/PhyloCactus/reference/resolve_run_paths.md)

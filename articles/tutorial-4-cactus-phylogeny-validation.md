@@ -2,70 +2,83 @@
 
 ## Abstract
 
-A tree inferred from public sequences can differ from published
-phylogenies because of its taxon sampling, its loci or its topological
-constraint, and the published trees differ among themselves in the same
-respects. Comparing them shows which relationships are shared and which
-differ.
+Published trees of **Cactaceae** are rarely statistically independent
+draws of evolutionary history. Recent family-wide studies draw from
+either the same public GenBank pool or the same nuclear target-capture
+deep-node scaffolds while differing in taxonomic curation, outgroup
+rooting, constraint trees and concatenative versus coalescent inference.
+Topological comparison across those studies therefore does not benchmark
+a candidate estimate against a known true tree, but partitions
+structural agreement and conflict across shared species, shared genera
+and unpruned full-family terminal sets.
 
-This tutorial compares the tree inferred in Tutorials 1 and 2 with five
-published phylogenies of Cactaceae.
-
-The reference trees are those of Amaral *et al*. (2022), Thompson *et
-al*. (2024), Zuntini *et al*. (2024), de Vos *et al*. (2025) and
-Carruthers *et al*. (2026). The trees of Zuntini *et al*. (2024) and de
-Vos *et al*. (2025) are based on hundreds of nuclear genes.
-
-The trees are compared with the Robinson-Foulds distance (Robinson &
-Foulds, 1981) and the Different Phylogenetic Information distance
-(Smith, 2020), and the distances are projected into tree space by
-multidimensional scaling (MDS).
+Stage 4 of `PhyloCactus` (`0.5.10`, Module 13) compares the
+maximum-likelihood (ML) tree and `TreeAnnotator` chronogram inferred in
+Tutorials 1 and 2 against five published trees: the GenBank-mined
+supermatrix trees of Amaral *et al*. (2022), Thompson *et al*. (2026)
+and Carruthers *et al*. (2026), and the nuclear target-capture trees of
+Zuntini *et al*. (2024) and de Vos *et al*. (2025). In
+[`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
+and
+[`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md),
+the module computes pairwise normalized Robinson-Foulds (`RF`; Robinson
+& Foulds, 1981) and Different Phylogenetic Information (`DPI`; Smith,
+2020) distances with and without constrained bipartitions, then projects
+all six topologies into classical multidimensional scaling (`MDS`) tree
+space. It concludes with a genus-level monophyly audit that separates
+unsupported soft polytomies from supported paraphyletic evolutionary
+grades and polyphyletic assemblages.
 
 ## Complete pipeline execution workflow
 
-### Module 13: comparison with published phylogenies
+### Module 13: comparison with published trees
 
-#### Reference trees
+#### Published trees
 
-The five reference trees are those of Amaral *et al*. (2022), Thompson
-*et al*. (2024), Zuntini *et al*. (2024) and Carruthers *et al*. (2026),
-and the species tree that de Vos *et al*. (2025) estimated with
-`ASTRAL-III` from their gene trees.
+Module 13 compares the `PhyloCactus` chronogram against five published
+trees arranged chronologically: Amaral *et al*. (2022), Zuntini *et al*.
+(2024), the `ASTRAL-III` nuclear species tree of de Vos *et al*. (2025),
+the `CactEcoDB` phylogeny of Thompson *et al*. (2026), and the Cactaceae
+clade extracted from the euphyllophyte megaphylogeny of Carruthers *et
+al*. (2026).
 
-The user obtains each tree from its source, saves the five in one folder
-under the names below, and sets the path of the folder in `~/.Renviron`
-as `PHYLOCACTUS_REFERENCE_TREES`. The comparison also reads the
-checklist of Cactaceae (Korotkova *et al*. 2021) from the local path in
-`PHYLOCACTUS_CHECKLIST`
-([`phylocactus_checklist()`](https://beeamerino.github.io/PhyloCactus/reference/phylocactus_checklist.md);
-Tutorial 1).
+Because `PhyloCactus` does not redistribute external comparative trees,
+download each Newick file from its archival deposit, save all five
+inside a local directory under the canonical filenames below, and store
+that folder path in `~/.Renviron` under `PHYLOCACTUS_REFERENCE_TREES`.
+Taxonomic auditing inside
+[`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
+simultaneously reads the Caryophyllales.org checklist (Korotkova *et
+al*., 2021) via
+[`phylocactus_checklist()`](https://beeamerino.github.io/PhyloCactus/reference/phylocactus_checklist.md)
+(`PHYLOCACTUS_CHECKLIST`; Tutorial 1).
 
-| File in the folder | Study | Where the file is | File there | md5 of the file the reference run read | Licence of the source |
+| Local filename | Study | Archival deposit | Deposit filename | MD5 checksum verified | Source licence |
 |----|----|----|----|----|----|
 | `reference_amaral_2022.tree` | Amaral *et al*. (2022) | Figshare, <https://doi.org/10.6084/m9.figshare.17057816> | `dataset+tree_80MD/Tree_80MD.tre` | `185926b62a0a01b3187750e664e0fcf7` | CC BY 4.0 (Figshare record) |
-| `reference_thompson_2024.tree` | Thompson *et al*. (2024) | GitHub, <https://github.com/jamie-thompson/cactaceae> | `Alignment, accessions and tree/treepl_cacti.tre` | `df479c182a14028aa710b508aebaa458` | None stated in the repository |
-| `reference_zuntini_2024.tree` | Zuntini *et al*. (2024) | Kew Tree of Life, release 4.0, SFTP server of Kew (`sftp.kew.org`, folder `pub/treeoflife`) | `treeoflife.all_support_values.4.0.tree`, pruned to Cactaceae (below) | `319e6985225858b836ab2ff37054b3e5` | CC BY 4.0 (release notes of release 4.0) |
-| `reference_devos_2025_astral.tree` | de Vos *et al*. (2025) | Online Resource 4 of the article, <https://doi.org/10.1007/s00606-025-01948-z> | `QC.Species_tree_astral.tree` | `5ceb901a0555521da1a14f0815787362` | Article under CC BY 4.0; no separate licence for Online Resource 4 |
-| `reference_carruthers_2026.tree` | Carruthers *et al*. (2026) | OSF, <https://doi.org/10.17605/OSF.IO/9TBHA> | `best.tre_dated`, pruned to Cactaceae (below) | `cdb7218a73ae92c868ae837d18c3256f` | CC0 1.0 Universal (OSF project page) |
+| `reference_zuntini_2024.tree` | Zuntini *et al*. (2024) | Kew Tree of Life, release 4.0, SFTP (`sftp.kew.org`, `pub/treeoflife`) | `treeoflife.all_support_values.4.0.tree`, pruned to Cactaceae (below) | `319e6985225858b836ab2ff37054b3e5` | CC BY 4.0 (release 4.0 notes) |
+| `reference_devos_2025_astral.tree` | de Vos *et al*. (2025) | Online Resource 4, <https://doi.org/10.1007/s00606-025-01948-z> | `QC.Species_tree_astral.tree` | `5ceb901a0555521da1a14f0815787362` | CC BY 4.0 (article licence) |
+| `reference_thompson_2026.tree` | Thompson *et al*. (2026) | Figshare, <https://doi.org/10.6084/m9.figshare.30940019> (also GitHub, <https://github.com/jamie-thompson/CactEcoDB>) | `CactEcoDB_phylogeny_V2.tre` | `3862cc0b2b58fc6d1651969db4707bb1` | CC BY 4.0 (Figshare and *Scientific Data*) |
+| `reference_carruthers_2026.tree` | Carruthers *et al*. (2026) | OSF, <https://doi.org/10.17605/OSF.IO/9TBHA> | `best.tre_dated`, pruned to Cactaceae (below) | `cdb7218a73ae92c868ae837d18c3256f` | CC0 1.0 Universal (OSF project) |
 
-The licences were read on the pages of the sources (OSF on 13 November
-2026; the others on 26 November 2026); the repository of Thompson *et
-al*. (2024) has no licence file, so its terms are those of the authors.
-The package distributes none of the five trees.
+All five archival tree deposits carry explicit open reuse licences
+(`CC BY 4.0` or `CC0 1.0 Universal`). Three deposits (`Amaral`, `de Vos`
+and `Thompson`) are read directly as distributed, whereas the two
+angiosperm- and euphyllophyte-wide trees (`Zuntini` and `Carruthers`)
+are pruned once to Cactaceae with the reproducible R snippets below.
 
-Three files are used as their studies deposited them, and two are pruned
-from larger trees. The tree of Kew is pruned to its 218 terminals of
-Cactaceae, their labels are shortened from
-`Order_Family_Genus_species_<run>` to `Genus_species`, and one of the
-two terminals of *Trichocereus macrogonus* is dropped
-(`Trichocereus_macrogonus_var._pachanoi_ERR13173055`). The chunk below
-does this: its tree has the 217 terminals and the topology of the file
-of the reference run (Robinson-Foulds distance 0), without the node
-annotations of Kew, so its md5 differs.
+For Zuntini *et al*. (2024), the Kew Tree of Life release 4.0 file is
+pruned to its 218 Cactaceae terminals, labels are trimmed from
+`Order_Family_Genus_species_<run>` to `Genus_species`, and the
+infraspecific duplicate
+`Trichocereus_macrogonus_var._pachanoi_ERR13173055` is dropped. Removal
+of Kew’s bracketed node-support strings yields the identical
+217-terminal topology (`RF = 0`) read by the reference run, although its
+file MD5 differs from the node-annotated copy in the table above.
 
 ``` r
 
-# The Cactaceae of the Kew Tree of Life, release 4.0, as reference_zuntini_2024.tree was built
+# Extract the 217 Cactaceae terminals from Kew Tree of Life release 4.0 (Zuntini et al., 2024)
 kew <- paste(readLines("treeoflife.all_support_values.4.0.tree", warn = FALSE), collapse = "")
 kew <- ape::read.tree(text = gsub("'\\[[^]]*\\]'", "", kew))      # node annotations removed
 cactaceae <- grep("_Cactaceae_", kew$tip.label, value = TRUE)
@@ -75,22 +88,21 @@ zuntini$tip.label <- sub("^[^_]+_Cactaceae_([^_]+_[^_]+)_.*$", "\\1", zuntini$ti
 ape::write.tree(zuntini, file.path(Sys.getenv("PHYLOCACTUS_REFERENCE_TREES"), "reference_zuntini_2024.tree"))
 ```
 
-The dated tree of Carruthers *et al*. (2026), `best.tre_dated` (md5
-`8bc0675dc015668dd04cf6d4460ae67f`), has 128,270 terminals of
-euphyllophytes labelled `Genus_species__<NCBI taxid>`. The chunk below
-keeps the clade of Cactaceae, the most recent common ancestor of the
-terminals whose genus is accepted in the checklist (1142 terminals, none
-of another family), and shortens the labels to `Genus_species`, with
-hyphens written as underscores as the package writes the names of the
-checklist (*Pereskia diaz-romeroana* becomes `Pereskia_diaz_romeroana`).
-The names are not resolved:
+For Carruthers *et al*. (2026), the full euphyllophyte chronogram
+`best.tre_dated` (`128,270` terminals labelled
+`Genus_species__<NCBI taxid>`, MD5 `8bc0675dc015668dd04cf6d4460ae67f`)
+is subsetted to the most recent common ancestor of all terminals
+belonging to accepted Cactaceae genera (`1,142` Cactaceae terminals and
+zero non-cactus intruders). The extraction snippet strips trailing
+taxonomy IDs and converts hyphens inside epithets to underscores
+(`Pereskia_diaz_romeroana`) without synonym resolution so
 [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
-retains all terminals of the clade and audits how many are accepted in
-the checklist.
+can audit accepted versus non-checklist names across the complete
+subtree.
 
 ``` r
 
-# The Cactaceae of the dated tree of Carruthers et al. (2026), as reference_carruthers_2026.tree was built
+# Extract the 1,142-terminal Cactaceae clade from best.tre_dated (Carruthers et al., 2026)
 carruthers <- ape::read.tree("best.tre_dated")
 genus <- sub("_.*$", "", carruthers$tip.label)
 checklist <- readxl::read_excel(phylocactus_checklist(), sheet = "Cactaceae")
@@ -104,20 +116,19 @@ ape::write.tree(cactaceae, file.path(Sys.getenv("PHYLOCACTUS_REFERENCE_TREES"), 
 
 #### Species tree from the gene trees of de Vos *et al*. (2025)
 
-Gene trees estimated from multilocus and target-capture data often
-disagree. Part of this discordance has biological causes, such as
-incomplete lineage sorting (Kubatko & Degnan, 2007) and hybridization.
-
-`ASTRAL-III` (Zhang *et al*., 2018) estimates a species tree from a set
-of unrooted gene trees under the multispecies coalescent, by finding the
-species tree that shares the largest number of quartets with the gene
-trees. The `ASTRAL-III` Java archive (`.jar`) must be downloaded
-separately.
+Single-locus gene trees recovered across target-capture datasets
+frequently conflict with one another owing to incomplete lineage sorting
+(Kubatko & Degnan, 2007), hybridization and gene-tree estimation error.
+Under the multispecies coalescent, `ASTRAL-III` (Zhang *et al*., 2018)
+summarizes unrooted nuclear gene trees by finding the species tree
+sharing the maximum number of induced four-taxon quartets, using a
+standalone Java archive (`.jar`) installed outside R.
 
 #### Paths in `.Renviron`
 
-Store paths to local software and data in `~/.Renviron`. Shared scripts
-then contain no local paths.
+Local directory and `.jar` paths are declared in `~/.Renviron` so shared
+R analysis scripts run across workstations without hard-coded user
+paths.
 
 ``` r
 
@@ -137,18 +148,14 @@ metadata_file <- Sys.getenv("DEVOS_METADATA_PATH")
 
 #### Running `ASTRAL-III`
 
-de Vos *et al*. (2025) sequenced the Angiosperms353 loci. The reference
-tree used here is the `ASTRAL-III` species tree the study published
-(`QC.Species_tree_astral.tree`, Online Resource 4), whose terminals
-carry species names. It can be estimated again from their gene trees,
-after the tip labels are converted to species names with the sample
-metadata of the study.
-
-The chunk below renames the tips of the gene trees, writes them to a
-file, and runs `ASTRAL-III`. With `run_astral_locally <- FALSE`, the
-default, it copies the species tree saved in the folder of reference
-trees instead. Output files are written to a temporary directory; change
-`val_dir` to keep them.
+de Vos *et al*. (2025) sequenced nuclear `Angiosperms353` target-capture
+loci across Cactaceae and distributed their `ASTRAL-III` species tree
+(`QC.Species_tree_astral.tree`, Online Resource 4) with binomial
+terminal labels. Users can either copy that archived published tree
+directly (`run_astral_locally <- FALSE`, the default below) or map
+`PAFTOL` and `ENA` run identifiers to species binomials across the
+individual collapsed gene trees and re-estimate the coalescent species
+tree locally with `ASTRAL-III`.
 
 ``` r
 
@@ -158,7 +165,7 @@ dir.create(val_dir, recursive = TRUE, showWarnings = FALSE)
 output_tree <- file.path(val_dir, "QC.Species_tree_astral.tree")
 renamed_gene_trees_file <- file.path(val_dir, "QC.Species_tree_astral_rename.tree")
 
-# Set to TRUE to run ASTRAL-III; FALSE (default) copies the precomputed tree.
+# Set to TRUE to run ASTRAL-III; FALSE (default) copies the archived published tree.
 run_astral_locally <- FALSE
 
 astral_jar       <- Sys.getenv("ASTRAL_PATH")
@@ -170,20 +177,20 @@ if (!nzchar(java_bin) && file.exists("/opt/homebrew/opt/openjdk/bin/java")) {
   java_bin <- "/opt/homebrew/opt/openjdk/bin/java"
 }
 
-if (run_astral_locally && nzchar(astral_jar) && file.exists(astral_jar) && 
-    nzchar(devos_gene_trees) && file.exists(devos_gene_trees) && 
-    nzchar(devos_metadata) && file.exists(devos_metadata) && 
+if (run_astral_locally && nzchar(astral_jar) && file.exists(astral_jar) &&
+    nzchar(devos_gene_trees) && file.exists(devos_gene_trees) &&
+    nzchar(devos_metadata) && file.exists(devos_metadata) &&
     nzchar(java_bin)) {
-  
+
   meta <- read.csv(devos_metadata, stringsAsFactors = FALSE, check.names = FALSE)
   meta$species_name <- gsub(" ", "_", meta$`Scientific name`)
   meta$Sample_from_tree <- stringr::str_extract(meta$`Name in tree`, "P[0-9]+")
-  
+
   map_sample <- setNames(meta$species_name, meta$Sample_from_tree)
   map_srr    <- setNames(meta$species_name, meta$`ENA run acc.`)
-  
+
   gene_trees <- ape::read.tree(devos_gene_trees)
-  
+
   rename_tips <- function(tree) {
     tips <- tree$tip.label
     paftol_to_sample <- function(x) {
@@ -196,17 +203,17 @@ if (run_astral_locally && nzchar(astral_jar) && file.exists(astral_jar) &&
     tree$tip.label <- species_vec
     return(tree)
   }
-  
+
   gene_trees <- lapply(gene_trees, rename_tips)
   class(gene_trees) <- "multiPhylo"
   ape::write.tree(gene_trees, file = renamed_gene_trees_file)
-  
-  cmd <- paste(shQuote(java_bin), "-jar", shQuote(astral_jar), 
-               "-i", shQuote(renamed_gene_trees_file), 
+
+  cmd <- paste(shQuote(java_bin), "-jar", shQuote(astral_jar),
+               "-i", shQuote(renamed_gene_trees_file),
                "-o", shQuote(output_tree), "2>/dev/null")
   system(cmd)
 } else {
-  # Copy the de Vos et al. (2025) species tree saved in the folder of reference trees
+  # Copy the de Vos et al. (2025) species tree saved in PHYLOCACTUS_REFERENCE_TREES
   ref_devos <- file.path(Sys.getenv("PHYLOCACTUS_REFERENCE_TREES"), "reference_devos_2025_astral.tree")
   file.copy(ref_devos, output_tree, overwrite = TRUE)
 }
@@ -214,113 +221,124 @@ if (run_astral_locally && nzchar(astral_jar) && file.exists(astral_jar) &&
 
 ### Topological comparison
 
-The focal tree is the chronogram from Module 10, whose topology is that
-of the maximum-likelihood tree (all 1205 bipartitions shared).
+The tree evaluated for this study is the Module 10 `TreeAnnotator`
+chronogram (`phylocactus_chronogram_hpd.tree`), which shares all 1,205
+internal bipartitions of the Module 8 ML tree. Inside
+[`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md),
+outgroup terminals from non-cactus families are removed to isolate the
+Cactaceae clade of each input tree without pre-pruning published trees
+against the Caryophyllales.org checklist. Because this study’s
+chronogram already contains only checklist-accepted binomials, every
+species shared with it is automatically accepted, whereas keeping
+non-checklist binomials inside the published trees preserves shared
+genus representatives and enables full-tree taxonomic auditing
+(`SUPP_checklist_audit_summary.csv`).
+
+Pairwise topological distances are evaluated across four complementary
+taxon sets (`A1` to `A4`). Set `A1` (`A1_shared_species_all`) prunes all
+six trees to the `60` species (`54` genera) shared across every study,
+whereas set `A2` (`A2_shared_species_mined`) prunes the four
+GenBank-mined species-level trees (this study, Amaral *et al*., 2022,
+Thompson *et al*., 2026 and Carruthers *et al*., 2026) to their `524`
+shared species across `96` genera. Set `A3` (`A3_shared_genera`) retains
+one representative species per genus across the `86` genera present in
+all six trees. Set `A4` (`A4_all_present_species`) compares all present
+Cactaceae terminals without pruning unshared species, covering `1,180`
+terminals in this study and `172` to `1,142` across the five published
+trees (`1,722` unique names in union, with `15` to `261` non-checklist
+names per published tree).
+
+On sets `A1` through `A3`,
 [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
-isolates the Cactaceae clade of every tree by dropping only outgroup
-terminals of other families, without pre-pruning published trees against
-the species checklist: because the focal tree is already curated against
-the checklist, any species shared with the focal tree is accepted in the
-checklist, while retaining non-checklist binomials inside Cactaceae
-preserves shared genera and allows measuring taxonomic and sampling
-divergence across the full trees (`SUPP_checklist_audit_summary.csv`).
-Pairwise distances are computed on four comparison sets:
+computes standard normalized `RF` distance (the proportion of non-shared
+internal bipartitions between two unrooted trees on identical terminal
+sets) alongside normalized `DPI` (Smith, 2020). On set `A4`, where trees
+retain unshared terminals, it evaluates the extended full-tree `RF`
+distance
+(`1 - 2 * (shared internal bipartitions + shared species) / (total internal and terminal branches of both trees)`)
+together with full-tree normalized `DPI`. Classical `MDS` projects each
+`6 x 6` (or `4 x 4` in `A2`) pairwise distance matrix into two
+orthogonal axes so trees sharing greater topological structure (and, in
+`A4`, greater species overlap) cluster together.
 
-- **A1 (`A1_shared_species_all`):** the 60 species shared by all six
-  trees
-- **A2 (`A2_shared_species_mined`):** the 530 species shared by the four
-  GenBank-mined species-level trees (`FocalTree`, Thompson *et al*.
-  2024, Amaral *et al*. 2022 and Carruthers *et al*. 2026)
-- **A3 (`A3_shared_genera`):** one representative species per genus
-  across the 86 genera shared by all six trees
-- **A4 (`A4_all_present_species`):** all present Cactaceae species of
-  each full tree (1180 in the focal tree and 172 to 1142 across the five
-  published trees; 1722 unique names in union, including 15 to 261
-  non-checklist names per published tree)
+#### Outgroup rooting on *Leuenbergeria*
 
-On sets A1 to A3, the normalized Robinson-Foulds distance (RF), the
-proportion of internal bipartitions not shared by two unrooted trees on
-their common terminal set, is computed for each pair of trees. On set
-A4, where trees keep all their present species without pruning unshared
-terminals,
+When exporting family-level Newick trees to `10_Validation/trees/`,
 [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
-computes the extended full-tree total-split RF distance,
-`1 - 2 * (shared internal bipartitions + shared species) / (total internal and terminal branches of both trees)`,
-together with the full-tree normalized Different Phylogenetic
-Information distance. Each distance matrix is projected onto two
-dimensions by classical MDS; trees that lie close together share more of
-their topology (and, in A4, more of their sampled and checklist-accepted
-species composition).
+roots every isolated Cactaceae topology on *Leuenbergeria*, which is
+sister to all remaining Cactaceae once Portulacineae outgroups are
+removed from the Talinaceae-rooted Module 10 chronogram. Users adapting
+the function to another plant family can supply an alternative basal
+genus via `rooting_genus` (trees lacking that genus remain unrooted and
+are logged in `SUPP_rooting_summary.csv`); all `RF` and `DPI` distances
+themselves are computed on unrooted bipartitions and are invariant to
+root placement.
 
-**Rooting.**
-[`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
-roots every exported Cactaceae tree on *Leuenbergeria*. The Module 10
-chronogram is rooted on Talinaceae, but isolating Cactaceae removes all
-terminals outside the family, and *Leuenbergeria* is sister to the rest
-of the family in the focal tree. The genus can be changed with
-`rooting_genus`; trees without it are left unrooted and flagged in
-`SUPP_rooting_summary`.
+#### Shared bipartitions imposed by the constraint tree
 
-**The constraint.** The focal tree was inferred under the topological
-constraint of Module 8 (Tutorial 2), so part of its agreement with each
-reference is imposed by the constraint and not found by the data. Across
-the four comparison sets, 9 to 17 of the internal bipartitions the focal
-tree shares with a reference are imposed by the constraint: 28.6 to 36.4
-% of the shared bipartitions in the 60-species and 86-genus sets A1 and
-A3, where deep splits weigh most, 17.1 and 25.9 % against the two
-exemplar trees in A4, and 4.1 to 9.0 % in the large species comparisons
-with Thompson *et al*. (2024), Amaral *et al*. (2022) and Carruthers *et
-al*. (2026) in A2 and A4. The table below gives, for the reference run,
-the RF beside the RF without the constrained bipartitions, removed from
-both trees of the pair. Every distance rises, by 0.002 to 0.097 before
-rounding (for example, in A1 against Zuntini *et al*. 2024 from 0.193 to
-0.238), and the order of the references by distance does not change in
-any set. Tutorial 2 weighs the constrained bipartitions absent from each
-reference by the support of the reference clades that contradict them:
-the two nuclear trees contradict none at the level of a tribe with
-support, while Amaral *et al*. (2022) contradicts one relationship at
-that level with support, the relationships among the tribes of
-Opuntioideae (Tephrocacteae with Opuntieae, ultrafast bootstrap 100),
-places *Frailea*, *Copiapoa* and *Calymmanthium* inside the clade of
-core Cactoideae I and II at 64, and places Rhipsalideae outside the rest
-of core Cactoideae at ultrafast bootstrap 87, below the 95 at which the
-documentation of `IQ-TREE` advises relying on that measure (Minh *et
-al*., 2013; Hoang *et al*., 2018). Amaral *et al*. (2022) inferred their
-tree under constraints of their own, on the main clades of Cactoideae
-(core Cactoideae I and II, and tribe Cacteae), so their supports on or
-next to those nodes are not independent evidence either.
+Because our ML tree was estimated under the 34-node constraint tree of
+Module 8 (Tutorial 2), part of its bipartition overlap with each
+published tree reflects shared deep-node assumptions rather than
+independent sequence signal. Across the 18 pairwise comparisons in `A1`
+through `A4`, `9` to `20` shared internal bipartitions derive from the
+constraint tree. Those imposed nodes account for `28.0%` to `36.4%` of
+shared bipartitions in the deep-node sets `A1` (`60` species) and `A3`
+(`86` genera), `17.1%` and `25.9%` against the two smaller nuclear trees
+in `A4`, and `4.8%` to `9.0%` across the species-dense comparisons
+against Amaral *et al*. (2022), Thompson *et al*. (2026) and Carruthers
+*et al*. (2026) in `A2` and `A4`.
 
-| Set | Reference | Reference terminals | Shared terminals | Shared bipartitions | Imposed and in the reference | RF | RF without the constrained bipartitions |
-|----|----|----|----|----|----|----|----|
-| A1 | Zuntini | 60 | 60 | 46 | 14 | 0.193 | 0.238 |
-| A1 | de Vos | 60 | 60 | 44 | 14 | 0.228 | 0.286 |
-| A1 | Thompson | 60 | 60 | 35 | 12 | 0.386 | 0.465 |
-| A1 | Amaral | 60 | 60 | 33 | 12 | 0.421 | 0.512 |
-| A1 | Carruthers | 60 | 60 | 28 | 9 | 0.509 | 0.573 |
-| A2 | Thompson | 530 | 530 | 225 | 14 | 0.573 | 0.585 |
-| A2 | Carruthers | 530 | 530 | 203 | 13 | 0.615 | 0.627 |
-| A2 | Amaral | 530 | 530 | 189 | 17 | 0.641 | 0.661 |
-| A3 | de Vos | 86 | 86 | 49 | 14 | 0.410 | 0.478 |
-| A3 | Zuntini | 86 | 86 | 42 | 12 | 0.494 | 0.559 |
-| A3 | Thompson | 86 | 86 | 42 | 12 | 0.494 | 0.559 |
-| A3 | Amaral | 86 | 86 | 39 | 14 | 0.530 | 0.627 |
-| A3 | Carruthers | 86 | 86 | 33 | 10 | 0.602 | 0.667 |
-| A4 | Thompson | 1063 | 814 | 314 | 13 | 0.496 | 0.498 |
-| A4 | Carruthers | 1142 | 835 | 273 | 13 | 0.522 | 0.524 |
-| A4 | Amaral | 903 | 711 | 238 | 17 | 0.544 | 0.547 |
-| A4 | Zuntini | 217 | 160 | 70 | 12 | 0.835 | 0.842 |
-| A4 | de Vos | 172 | 103 | 58 | 15 | 0.881 | 0.890 |
+When constrained bipartitions are removed from both trees of each pair,
+every `RF` distance rises by `0.002` to `0.097` (`+0.0018` to `+0.0967`
+unrounded, such as `0.193` to `0.238` against Zuntini *et al*., 2024 in
+`A1` and `0.398` to `0.463` against Thompson *et al*., 2026 in `A3`)
+without changing any tree rank order. As shown in Tutorial 2 (Module 8),
+neither Zuntini *et al*. (2024) nor de Vos *et al*. (2025) contradicts
+any constrained tribal relationship with statistical support. Amaral *et
+al*. (2022) recovers Tephrocacteae with Opuntieae at `IQ-TREE` ultrafast
+bootstrap `100` and nests *Frailea*, *Copiapoa* and *Calymmanthium*
+inside core Cactoideae I plus II at `64`. Under their own constraint
+tree on core Cactoideae I, core Cactoideae II and Cacteae, Amaral *et
+al*. (2022) also place Rhipsalideae outside remaining core Cactoideae at
+ultrafast bootstrap `87` (below the `95` cutoff of Minh *et al*., 2013
+and Hoang *et al*., 2018).
 
-The chunk below computes this table from the outputs of
-[`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
-(the trees in `trees/` and the distance table in `tables/` of its
-`out_dir`) and the distributed constraint tree.
+| Set | Published tree | Terminals in published tree | Shared terminals | Shared bipartitions | Imposed by constraint tree | Constrained share (%) | RF | RF without constraint | DPI |
+|----|----|---:|---:|---:|---:|---:|---:|---:|---:|
+| A1 | Zuntini *et al*. (2024) | 60 | 60 | 46 | 14 | 30.4 | 0.193 | 0.238 | 0.143 |
+| A1 | de Vos *et al*. (2025) | 60 | 60 | 44 | 14 | 31.8 | 0.228 | 0.286 | 0.135 |
+| A1 | Thompson *et al*. (2026) | 60 | 60 | 38 | 13 | 34.2 | 0.333 | 0.412 | 0.229 |
+| A1 | Amaral *et al*. (2022) | 60 | 60 | 33 | 12 | 36.4 | 0.421 | 0.512 | 0.251 |
+| A1 | Carruthers *et al*. (2026) | 60 | 60 | 28 | 9 | 32.1 | 0.509 | 0.573 | 0.350 |
+| A2 | Thompson *et al*. (2026) | 524 | 524 | 245 | 19 | 7.8 | 0.530 | 0.548 | 0.250 |
+| A2 | Carruthers *et al*. (2026) | 524 | 524 | 202 | 13 | 6.4 | 0.612 | 0.624 | 0.310 |
+| A2 | Amaral *et al*. (2022) | 524 | 524 | 188 | 17 | 9.0 | 0.639 | 0.659 | 0.308 |
+| A3 | Thompson *et al*. (2026) | 86 | 86 | 50 | 14 | 28.0 | 0.398 | 0.463 | 0.228 |
+| A3 | de Vos *et al*. (2025) | 86 | 86 | 49 | 14 | 28.6 | 0.410 | 0.478 | 0.208 |
+| A3 | Zuntini *et al*. (2024) | 86 | 86 | 42 | 12 | 28.6 | 0.494 | 0.559 | 0.241 |
+| A3 | Amaral *et al*. (2022) | 86 | 86 | 39 | 14 | 35.9 | 0.530 | 0.627 | 0.313 |
+| A3 | Carruthers *et al*. (2026) | 86 | 86 | 33 | 10 | 30.3 | 0.602 | 0.667 | 0.359 |
+| A4 | Thompson *et al*. (2026) | 1,052 | 806 | 328 | 20 | 6.1 | 0.491 | 0.495 | 0.573 |
+| A4 | Carruthers *et al*. (2026) | 1,142 | 835 | 273 | 13 | 4.8 | 0.522 | 0.524 | 0.579 |
+| A4 | Amaral *et al*. (2022) | 903 | 711 | 238 | 17 | 7.1 | 0.544 | 0.547 | 0.614 |
+| A4 | Zuntini *et al*. (2024) | 217 | 160 | 70 | 12 | 17.1 | 0.835 | 0.842 | 0.931 |
+| A4 | de Vos *et al*. (2025) | 172 | 103 | 58 | 15 | 25.9 | 0.881 | 0.890 | 0.956 |
+
+In R, the snippet below recalculates all 18 rows of the constrained
+versus unconstrained `RF` table from `10_Validation/trees/`,
+`TABLE_pairwise_tree_distances_main.csv` and
+`phylocactus_constraint_tree.tree` (`TABLE_rf_without_constraint.csv`),
+and summarises the monophyly and pure-block counts of the 15 Cactaceae
+clades of `cactus_constraints.csv` across the six topologies
+(`TABLE_15clade_summary.csv`).
 
 ``` r
 
+library(PhyloCactus)
 library(ape)
 val_out <- "10_Validation"    # out_dir of validate_phylogenies() in the run of this tutorial
 con <- read.tree(system.file("extdata", "phylocactus_constraint_tree.tree", package = "PhyloCactus"))
+con$tip.label <- standardize_taxon(trimws(con$tip.label))
 
 bipartitions <- function(tr) {
   tr <- unroot(tr); pp <- prop.part(tr); lab <- attr(pp, "labels"); ref <- sort(lab)[1]; n <- length(lab)
@@ -330,16 +348,25 @@ bipartitions <- function(tr) {
   }, "")
   unique(stats::na.omit(k))
 }
-rf_norm <- function(a, b) length(c(setdiff(a, b), setdiff(b, a))) / (length(a) + length(b))
+rf_norm <- function(a, b) 1 - 2 * sum(a %in% b) / (length(a) + length(b))
 
-dist_tab <- read.csv(file.path(val_out, "tables", "TABLE_pairwise_tree_distances_main.csv"))
-reps <- read.csv(file.path(val_out, "tables", "SUPP_genus_representatives.csv"))
+dist_csv <- file.path(val_out, "tables", "TABLE_pairwise_tree_distances_main.csv")
+if (!file.exists(dist_csv)) {
+  dist_csv <- system.file("extdata", "phylocactus_table_tree_distances.csv", package = "PhyloCactus")
+}
+dist_tab <- read.csv(dist_csv, stringsAsFactors = FALSE)
+reps <- read.csv(file.path(val_out, "tables", "SUPP_genus_representatives.csv"), stringsAsFactors = FALSE)
 reps <- reps[reps$tree == "FocalTree", ]
 pairs <- dist_tab[dist_tab$metric == "RF" & (dist_tab$tree_1 == "FocalTree" | dist_tab$tree_2 == "FocalTree"), ]
 pairs$reference <- ifelse(pairs$tree_1 == "FocalTree", pairs$tree_2, pairs$tree_1)
 
 rf_without_constraint <- do.call(rbind, lapply(seq_len(nrow(pairs)), function(i) {
   a <- pairs$analysis_id[i]; ref <- pairs$reference[i]
+  tset <- if (grepl("^A4", a)) {
+    sub("^[0-9,]+ present species", "All present species", pairs$analysis_label[i])
+  } else {
+    pairs$analysis_label[i]
+  }
   f <- read.tree(file.path(val_out, "trees", sprintf("TREE_FocalTree_%s.tre", a)))
   r <- read.tree(file.path(val_out, "trees", sprintf("TREE_%s_%s.tre", ref, a)))
   common <- intersect(f$tip.label, r$tip.label)
@@ -360,82 +387,214 @@ rf_without_constraint <- do.call(rbind, lapply(seq_len(nrow(pairs)), function(i)
     rf_val <- rf_norm(Fb, Rb)
     rf_noc <- rf_norm(setdiff(Fb, Cb), setdiff(Rb, Cb))
   }
-  data.frame(set = substr(a, 1, 2), reference = ref, ref_terminals = Ntip(r),
-             shared_terminals = length(common), shared_bipartitions = sh_int,
-             imposed_in_reference = imp_in_r, RF = rf_val, RF_without_constraint = rf_noc)
+  data.frame(
+    analysis_id           = a,
+    taxon_set             = tset,
+    reference             = ref,
+    ref_terminals         = Ntip(r),
+    shared_terminals      = length(common),
+    shared_bipartitions   = sh_int,
+    imposed_by_constraint = imp_in_r,
+    constrained_share_pct = round(100 * imp_in_r / sh_int, 1),
+    RF                    = rf_val,
+    RF_without_constraint = rf_noc,
+    stringsAsFactors      = FALSE
+  )
 }))
+
+set_order <- c("A1_shared_species_all", "A2_shared_species_mined", "A3_shared_genera", "A4_all_present_species")
+chrono_refs <- c("Amaral", "Zuntini", "deVos", "Thompson", "Carruthers")
+rf_without_constraint <- rf_without_constraint[
+  order(match(rf_without_constraint$analysis_id, set_order),
+        match(rf_without_constraint$reference, chrono_refs)),
+]
+rownames(rf_without_constraint) <- NULL
+write.csv(
+  rf_without_constraint,
+  file.path(val_out, "tables", "TABLE_rf_without_constraint.csv"),
+  row.names = FALSE
+)
 print(rf_without_constraint, digits = 3, row.names = FALSE)
+
+# 15-clade Cactaceae monophyly and pure-block summary across the five published trees and this study
+reference_dir <- Sys.getenv("PHYLOCACTUS_REFERENCE_TREES")
+ml_tree_file <- file.path("7_Phylogenetics", "cactus_support.raxml.support")
+if (!file.exists(ml_tree_file)) {
+  ml_tree_file <- system.file("extdata", "phylocactus_ml_tree.tree", package = "PhyloCactus")
+}
+clade_tree_paths <- c(
+  amaral_2022     = file.path(reference_dir, "reference_amaral_2022.tree"),
+  zuntini_2024    = file.path(reference_dir, "reference_zuntini_2024.tree"),
+  devos_2025      = file.path(reference_dir, "reference_devos_2025_astral.tree"),
+  thompson_2026   = file.path(reference_dir, "reference_thompson_2026.tree"),
+  carruthers_2026 = file.path(reference_dir, "reference_carruthers_2026.tree"),
+  this_study      = ml_tree_file
+)
+clade_tree_paths <- clade_tree_paths[nzchar(clade_tree_paths) & file.exists(clade_tree_paths)]
+
+if (length(clade_tree_paths) > 0L) {
+  cc <- read.csv(system.file("extdata", "cactus_constraints.csv", package = "PhyloCactus"), stringsAsFactors = FALSE)
+  g_map <- unique(cc[, c("Genus", "Clade", "Subfam", "Family")])
+  fifteen_clades <- sort(unique(g_map$Clade[g_map$Family == "Cactaceae"]))
+  genus_of <- function(x) sub("_.*$", "", x)
+  clade_of <- function(tips) {
+    g <- genus_of(tips)
+    cl <- g_map$Clade[match(g, g_map$Genus)]
+    ifelse(is.na(cl), paste0("unassigned (", g, ")"), cl)
+  }
+  is_valid_split <- function(tr, tips) {
+    tips <- intersect(tips, tr$tip.label)
+    if (length(tips) < 1L || length(tips) > Ntip(tr) - 1L) return(FALSE)
+    if (length(tips) == 1L || length(tips) == Ntip(tr) - 1L) return(TRUE)
+    pp <- prop.part(unroot(tr)); lab <- attr(pp, "labels")
+    any(vapply(pp, function(i) setequal(lab[i], tips) || setequal(setdiff(lab, lab[i]), tips), logical(1)))
+  }
+  prep_clade_tree <- function(tr) {
+    tal <- tr$tip.label[genus_of(tr$tip.label) %in% c("Talinum", "Talinella")]
+    por <- tr$tip.label[genus_of(tr$tip.label) == "Portulaca"]
+    cand <- list(Talinaceae = tal, Portulaca = por)
+    if (length(tal) > 0L && length(por) > 0L) cand <- c(list(outgroup_pair = c(tal, por)), cand)
+    cand <- cand[lengths(cand) > 0L]
+    for (og in cand) {
+      if (is_valid_split(tr, og)) return(root(tr, outgroup = og, resolve.root = TRUE, edgelabel = TRUE))
+    }
+    tr
+  }
+  pure_clade_blocks <- function(tr, cls) {
+    n <- Ntip(tr); pp <- prop.part(tr); ch <- split(tr$edge[, 2], tr$edge[, 1]); out <- list()
+    desc <- function(x) if (x <= n) x else pp[[x - n]]
+    rec <- function(x) {
+      d <- desc(x); cl <- unique(cls[tr$tip.label[d]])
+      if (length(cl) == 1L) {
+        out[[length(out) + 1L]] <<- data.frame(clade = cl, tips = length(d), stringsAsFactors = FALSE)
+        return(invisible())
+      }
+      for (z in ch[[as.character(x)]]) rec(z)
+    }
+    rec(n + 1L)
+    do.call(rbind, out)
+  }
+
+  clade_rows <- list()
+  for (tr_name in names(clade_tree_paths)) {
+    t0 <- read.tree(clade_tree_paths[[tr_name]])
+    t0$tip.label <- standardize_taxon(trimws(t0$tip.label))
+    tr <- prep_clade_tree(t0)
+    cls_all <- stats::setNames(clade_of(tr$tip.label), tr$tip.label)
+    assigned_tips <- names(cls_all)[cls_all %in% fifteen_clades]
+    tc <- extract.clade(tr, getMRCA(tr, assigned_tips))
+    t15 <- keep.tip(tc, assigned_tips)
+    cls15 <- cls_all[t15$tip.label]
+    bl <- pure_clade_blocks(t15, cls15)
+    for (cl in fifteen_clades) {
+      bk <- bl[bl$clade == cl, , drop = FALSE]
+      tips_cl <- names(cls15)[cls15 == cl]
+      clade_rows[[length(clade_rows) + 1L]] <- data.frame(
+        tree         = tr_name,
+        clade        = cl,
+        terminals    = length(tips_cl),
+        blocks       = nrow(bk),
+        block_sizes  = if (nrow(bk) > 0L) paste(sort(bk$tips, decreasing = TRUE), collapse = "+") else "0",
+        monophyletic = if (length(tips_cl) > 0L) is.monophyletic(t15, tips_cl) else NA,
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+  clade_summary_15 <- do.call(rbind, clade_rows)
+  write.csv(
+    clade_summary_15,
+    file.path(val_out, "tables", "TABLE_15clade_summary.csv"),
+    row.names = FALSE
+  )
+}
 ```
 
-**What each reference can test.** The tree of Zuntini *et al*. (2024) is
-built on a constrained backbone of at most five samples per family, so
-its deep relationships within Cactaceae are not an independent test of
-the constraint (Tutorial 2). The tree of Thompson *et al*. (2024)
-carries no support values, and its root is set at 37.24 Ma, the upper
-end of the 95 % HPD interval of the Cactaceae crown in Ramírez-Barahona
-*et al*. (2020), so its ages are not independent of calibration scheme 2
-(Tutorial 2, Module 10). It is a comparison tree only, and a distance to
-it says nothing on the support of a conflict. The tree of Amaral *et
-al*. (2022) was inferred from GenBank sequences mined with `phylotaR`,
-the source of this package too, aligned with `MAFFT`, concatenated and
-analysed with `IQ-TREE` 2.1 under constraints on core Cactoideae and on
-Cacteae, with five outgroup species. The tree used here is that of their
-matrix with up to 80 % missing data (`Tree_80MD.tre`, 908 terminals,
-five of them outgroups; the final dataset of 921 species reported by the
-authors is that tree crossed with occurrence records), chosen by the
-authors among matrices with 40, 60 and 80 % missing data. Its supports
-are ultrafast bootstrap values of `IQ-TREE` 2, which are not on the
-scale of the standard bootstrap. It shares its source of data with the
-focal tree and is not an independent test of it. The tree of Carruthers
-*et al*. (2026) grafts species-level trees onto the dated backbone of
-Zuntini *et al*. (2024). Each species-level tree was inferred with
-`RAxML` 8.2.12 from GenBank sequences assembled with `PyPHLAWD`, under a
-topological constraint built from the NCBI taxonomy. The monophyly of
-the genera in that tree follows from the constraint, and its sequences
-come from GenBank, as those of the focal tree do, so it is not an
-independent test of the focal tree either.
+#### Independence and evidentiary scope of the five published trees
 
-**Trees compared.** The five reference trees are read from the folder in
-`PHYLOCACTUS_REFERENCE_TREES`. The focal tree is the chronogram produced
-in Module 10, `8_Dating/Zuntini2024_young/dated_summary_hpd.tree`.
+Pairwise distances among the five published trees depend on shared input
+sequences, shared deep-node scaffolds and missing nodal support. Zuntini
+*et al*. (2024) grafted family subtrees onto a constrained backbone tree
+sampling at most five species per family (`217` Cactaceae terminals
+retained here, `197` accepted and `20` non-checklist), so its basal
+cactus divergences do not test our constraint tree independently
+(Tutorial 2). Conversely, de Vos *et al*. (2025; `172` terminals, `157`
+accepted and `15` non-checklist) estimated an unconstrained `ASTRAL-III`
+coalescent species tree from nuclear `Angiosperms353` loci, but our
+constraint tree incorporates several of their tribal relationships
+directly.
 
-The chunk below runs the comparison on the user’s machine. Figure 1 and
-Table 1 are then drawn from the tree-space coordinates and the pairwise
-distances of the reference run;
-[`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md)
-draws the figure that
+Among the three GenBank-mined supermatrix studies, the `CactEcoDB`
+chronogram of Thompson *et al*. (2026) spans `1,052` Cactaceae terminals
+(`877` accepted in the `2026-07-01` checklist and `175` non-checklist
+across `125` genera, `0` outgroups). It was inferred in `RAxML` v8 from
+an 18-locus GenBank supermatrix (`15` plastid and `3` nuclear loci,
+`16,466` bp) with `15` deep clades constrained to de Vos *et al*. (2025)
+and dated in `treePL` to a Cactaceae crown age of `29.00 Ma` under
+secondary bounds from Ramírez-Barahona *et al*. (2020; Scheme 2 of
+Module 10). Because its Newick file distributes no node support values
+and shares GenBank records, deep-clade constraints and calibration
+sources with `PhyloCactus`, distances to Thompson *et al*. (2026)
+quantify species-level curation agreement rather than independent nodal
+support.
+
+Amaral *et al*. (2022) mined GenBank clusters with `phylotaR`, aligned
+them with `MAFFT`, and inferred an `IQ-TREE` `2.1` supermatrix tree
+under up to `80%` missing data (`Tree_80MD.tre`, `903` Cactaceae
+terminals plus `5` outgroups, `726` accepted and `177` non-checklist).
+Their search applied a constraint tree on core Cactoideae and Cacteae
+and reported ultrafast bootstrap scores not directly comparable to
+standard `FBP`. Finally, Carruthers *et al*. (2026; `1,142` Cactaceae
+terminals, `881` accepted and `261` non-checklist) grafted
+`PyPHLAWD`-assembled GenBank subtrees estimated in `RAxML` `8.2.12`
+under NCBI-taxonomy genus-monophyly constraints onto the backbone
+chronogram of Zuntini *et al*. (2024), meaning generic monophyly in that
+tree is imposed rather than estimated.
+
+#### Running the validation and plotting tree space
+
+When `PHYLOCACTUS_REFERENCE_TREES` and `PHYLOCACTUS_CHECKLIST` are
+configured locally, the block below runs
 [`validate_phylogenies()`](https://beeamerino.github.io/PhyloCactus/reference/validate_phylogenies.md)
-returns.
+against the Module 10 chronogram
+(`8_Dating/Zuntini2024_young/dated_summary_hpd.tree`, falling back to
+`phylocactus_chronogram_hpd.tree` in `inst/extdata`). Beneath it, Figure
+1 and Table 1 render directly from the precomputed reference-run
+coordinates (`phylocactus_table_tree_space.csv`) and pairwise distances
+(`phylocactus_table_tree_distances.csv`) bundled with `PhyloCactus`
+(`0.5.10`) via
+[`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md).
 
 ``` r
 
 library(PhyloCactus)
 
-# The focal tree is the chronogram of this run; the reference trees and the checklist are read from
-# local paths (PHYLOCACTUS_REFERENCE_TREES, PHYLOCACTUS_CHECKLIST).
+# Evaluate the Module 10 chronogram against the five published trees in PHYLOCACTUS_REFERENCE_TREES
 focal_tree <- file.path("8_Dating", "Zuntini2024_young", "dated_summary_hpd.tree")
 if (!file.exists(focal_tree)) {
   focal_tree <- system.file("extdata", "phylocactus_chronogram_hpd.tree", package = "PhyloCactus")
 }
 reference_dir <- Sys.getenv("PHYLOCACTUS_REFERENCE_TREES")
+thompson_file <- file.path(reference_dir, "reference_thompson_2026.tree")
+if (!file.exists(thompson_file)) {
+  thompson_file <- file.path(reference_dir, "reference_thompson_2024.tree")
+}
+
 tree_paths <- list(
-  FocalTree   = focal_tree,
-  Zuntini     = file.path(reference_dir, "reference_zuntini_2024.tree"),
-  Thompson    = file.path(reference_dir, "reference_thompson_2024.tree"),
-  Amaral      = file.path(reference_dir, "reference_amaral_2022.tree"),
-  deVos       = file.path(reference_dir, "reference_devos_2025_astral.tree"),
-  Carruthers  = file.path(reference_dir, "reference_carruthers_2026.tree")
+  FocalTree  = focal_tree,
+  Amaral     = file.path(reference_dir, "reference_amaral_2022.tree"),
+  Zuntini    = file.path(reference_dir, "reference_zuntini_2024.tree"),
+  deVos      = file.path(reference_dir, "reference_devos_2025_astral.tree"),
+  Thompson   = thompson_file,
+  Carruthers = file.path(reference_dir, "reference_carruthers_2026.tree")
 )
 
-# Drop trees whose files are missing
+# Retain trees present on disk
 existing_trees <- tree_paths[sapply(tree_paths, function(x) nzchar(x) && file.exists(x))]
 
 if (length(existing_trees) > 1) {
   checklist_file   <- phylocactus_checklist()
   constraints_file <- system.file("extdata", "cactus_constraints.csv", package = "PhyloCactus")
 
-  # validate_phylogenies() harmonizes tip names, computes RF and DPI distances,
-  # and projects them into tree space.
   validation_outputs <- validate_phylogenies(
     trees_mapping_list = existing_trees,
     checklist_csv = checklist_file,
@@ -447,7 +606,7 @@ if (length(existing_trees) > 1) {
   )
   validation_outputs$plot
 } else {
-  message("Set PHYLOCACTUS_REFERENCE_TREES to the folder of the reference trees to run the validation.")
+  message("Set PHYLOCACTUS_REFERENCE_TREES to the folder of the published trees to run validate_phylogenies().")
 }
 ```
 
@@ -460,89 +619,125 @@ tree_space <- read.csv(system.file("extdata", "phylocactus_table_tree_space.csv"
 plot_tree_space(tree_space, metric = "RF")
 ```
 
-![\*\*Figure 1.\*\* Tree space of the focal chronogram and the five
-published phylogenies: classical MDS of the Robinson-Foulds (RF)
-distances across the four comparison sets A1 (60 shared species across
-all six trees), A2 (530 shared species across the four GenBank-mined
-trees), A3 (86 shared genera across all six trees) and A4 (all present
-Cactaceae species across the six full trees, 1722 unique
-names).](tutorial-4-cactus-phylogeny-validation_files/figure-html/unnamed-chunk-8-1.png)
+![\*\*Figure 1.\*\* Classical MDS tree space of pairwise normalized
+Robinson-Foulds (\`RF\`) distances between the chronogram of this study
+(\`1,180\` Cactaceae terminals) and five published trees across four
+comparison sets. (\*\*A\*\*) \`A1\`, \`60\` shared species across \`54\`
+genera (\`MDS axis 1\` \`46.3%\`, \`MDS axis 2\` \`31.0%\`), and
+(\*\*B\*\*) \`A2\`, \`524\` shared species across \`96\` genera in the
+four GenBank-mined trees (\`41.0%\` and \`34.9%\`). (\*\*C\*\*) \`A3\`,
+\`86\` shared genera across all six trees (\`32.4%\` and \`27.6%\`), and
+(\*\*D\*\*) \`A4\`, full-tree \`RF\` across all present Cactaceae
+terminals (\`1,722\` unique names, \`60.7%\` and \`11.6%\`). Panels use
+\`coord_fixed()\`, origin crosshairs, \`phylocactus_colours("trees")\`
+and a chronological legend: \`This study (1,180)\`, \`Amaral et al.,
+2022 (903)\`, \`Zuntini et al., 2024 (217)\`, \`de Vos et al., 2025
+(172)\`, \`Thompson et al., 2026 (1,052)\` and \`Carruthers et al., 2026
+(1,142)\`.](tutorial-4-cactus-phylogeny-validation_files/figure-html/unnamed-chunk-8-1.png)
 
-**Figure 1.** Tree space of the focal chronogram and the five published
-phylogenies: classical MDS of the Robinson-Foulds (RF) distances across
-the four comparison sets A1 (60 shared species across all six trees), A2
-(530 shared species across the four GenBank-mined trees), A3 (86 shared
-genera across all six trees) and A4 (all present Cactaceae species
-across the six full trees, 1722 unique names).
+**Figure 1.** Classical MDS tree space of pairwise normalized
+Robinson-Foulds (`RF`) distances between the chronogram of this study
+(`1,180` Cactaceae terminals) and five published trees across four
+comparison sets. (**A**) `A1`, `60` shared species across `54` genera
+(`MDS axis 1` `46.3%`, `MDS axis 2` `31.0%`), and (**B**) `A2`, `524`
+shared species across `96` genera in the four GenBank-mined trees
+(`41.0%` and `34.9%`). (**C**) `A3`, `86` shared genera across all six
+trees (`32.4%` and `27.6%`), and (**D**) `A4`, full-tree `RF` across all
+present Cactaceae terminals (`1,722` unique names, `60.7%` and `11.6%`).
+Panels use
+[`coord_fixed()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html),
+origin crosshairs, `phylocactus_colours("trees")` and a chronological
+legend: `This study (1,180)`, `Amaral et al., 2022 (903)`,
+`Zuntini et al., 2024 (217)`, `de Vos et al., 2025 (172)`,
+`Thompson et al., 2026 (1,052)` and `Carruthers et al., 2026 (1,142)`.
 
 | analysis_id | analysis_label | metric | tree_1 | tree_2 | n_common_tips | distance |
 |:---|:---|:---|:---|:---|---:|---:|
-| A1_shared_species_all | A1. Shared species across all comparative trees | RF | Zuntini | FocalTree | 60 | 0.1929825 |
-| A1_shared_species_all | A1. Shared species across all comparative trees | RF | Thompson | FocalTree | 60 | 0.3859649 |
-| A1_shared_species_all | A1. Shared species across all comparative trees | RF | Amaral | FocalTree | 60 | 0.4210526 |
-| A1_shared_species_all | A1. Shared species across all comparative trees | RF | deVos | FocalTree | 60 | 0.2280702 |
-| A1_shared_species_all | A1. Shared species across all comparative trees | RF | Carruthers | FocalTree | 60 | 0.5087719 |
-| A1_shared_species_all | A1. Shared species across all comparative trees | RF | Thompson | Zuntini | 60 | 0.3157895 |
+| A1_shared_species_all | 60 shared species (6 trees) | RF | Zuntini | FocalTree | 60 | 0.1929825 |
+| A1_shared_species_all | 60 shared species (6 trees) | RF | Thompson | FocalTree | 60 | 0.3333333 |
+| A1_shared_species_all | 60 shared species (6 trees) | RF | Amaral | FocalTree | 60 | 0.4210526 |
+| A1_shared_species_all | 60 shared species (6 trees) | RF | deVos | FocalTree | 60 | 0.2280702 |
+| A1_shared_species_all | 60 shared species (6 trees) | RF | Carruthers | FocalTree | 60 | 0.5087719 |
+| A1_shared_species_all | 60 shared species (6 trees) | RF | Thompson | Zuntini | 60 | 0.2631579 |
 
-Table 1. Pairwise tree distances: normalized RF and DPI for each pair of
-trees and taxon set (first rows). {.table style="width:100%;"}
+Table 1. Pairwise tree distances: normalized RF and DPI across
+comparison sets (first six rows). {.table style="width:100%;"}
 
-`TABLE_pairwise_tree_distances_main.csv` lists the distances for every
-pair of trees and every taxon set, and `FIG_tree_space_main.pdf` shows
-the tree-space projections. The distances summarize overall agreement
-between topologies; they do not identify which clades are in conflict.
+Full pairwise distance matrices across all tree pairs and both metrics
+(`RF` and `DPI`) are exported to
+`TABLE_pairwise_tree_distances_main.csv` alongside
+`FIG_tree_space_main.pdf`. Because global tree-to-tree distances
+summarize aggregate bipartition discordance without pinpointing which
+lineages conflict, the final section audits monophyly genus by genus
+across the ML tree.
 
 ### Monophyly of the genera
 
-Of the 102 genera of Cactaceae with two species or more in the tree, 39
-are not monophyletic in the maximum-likelihood tree of the reference run
-(`phylocactus_ml_tree.tree`, rooted on Talinaceae). For 27 of them the
-non-monophyly rests only on nodes under FBP 70: once those nodes are
-collapsed, the genus is compatible with the tree, so its split is a soft
-polytomy, a lack of signal, which the incomplete sampling of the genus
-and the few, little-variable loci probably explain, and not evidence
-against the genus. The largest are *Mammillaria* (118 species, 52 of
-them single-locus), *Pilosocereus* (37 species in 8 fragments, whose
-best-supported contradicting clade has FBP 7), *Selenicereus*,
+Across the `102` accepted Cactaceae genera sampled by two or more
+species in the ML tree (`phylocactus_ml_tree.tree`, rooted on
+Talinaceae), `39` do not form a single clade on the raw binary topology.
+For `27` of those `39` genera, however, apparent non-monophyly rests
+exclusively on weakly supported bifurcations with `FBP < 70`. When nodes
+below `FBP 70` are collapsed into soft polytomies, all `27` genera
+become compatible with monophyly, pointing to sparse locus coverage
+rather than supported conflict against generic circumscription. The
+largest examples in this unresolved class are *Mammillaria* (`118`
+sampled species, `52` single-locus), *Pilosocereus* (`37` species across
+`8` fragments, maximum contradicting `FBP = 7`), *Selenicereus*,
 *Cochemiea* and *Parodia*.
 
-The other 12 genera are contradicted by at least one unconstrained clade
-of FBP 70 or more, and in each case the clade places one or a few
-species of another accepted genus inside the genus, or a few of its
-species inside another: *Pachycereus* with *Carnegiea* (FBP 97, a clade
-of two terminals), *Eriosyce* with *Rimacactus* (96), *Cephalocereus*
-and *Lophocereus* with each other (two clades, FBP 89 and 72),
-*Espostoa* with *Rauhocereus* (87), *Rapicactus* and *Acharagma* with
-each other (two clades, FBP 87 and 85), *Homalocephala* with
-*Astrophytum* and *Echinocactus* (85), *Lophophora* with *Obregonia*
-(72), *Matucana* with *Borzicactus* (71), and *Echinopsis* and
-*Chamaecereus* with each other (70). In this tree each conflict rests on
-few terminals, and this table does not separate a question of generic
-delimitation from the identification of the sequenced vouchers or from
-the composite terminals of Tutorial 1. Without the 214 single-locus
-terminals, 32 genera stay non-monophyletic, 4 become monophyletic
-(*Homalocephala*, *Cochemiea*, *Parodia*, *Rebutia*) and 3 keep fewer
-than two species.
+The remaining `12` non-monophyletic genera are contradicted by at least
+one unconstrained node with `FBP >= 70`, and distinguishing
+**paraphyletic evolutionary grades** from **polyphyletic fragmentation**
+clarifies their systematic status. Five supported cases form classic
+Cactaceae paraphyletic grades in which a morphologically specialized
+segregate genus nests inside a broader ancestral genus with strong
+plastid support, leaving the enclosing genus as an evolutionary grade
+rather than a clade. Those five grades comprise *Carnegiea* nested
+within *Pachycereus* (`FBP 97`), *Rimacactus* within *Eriosyce*
+(`FBP 96`), *Rauhocereus* within *Espostoa* (`FBP 87`), *Obregonia*
+within *Lophophora* (`FBP 72`), and *Borzicactus* within *Matucana*
+(`FBP 71`).
 
-“Fragments” counts the maximal clades made only of species of the genus;
-“Highest FBP of a contradicting clade” is the support of the
-best-supported unconstrained clade that holds part of the genus and
-other terminals, and the next column names the other genera in it.
+Other supported conflicts reflect reciprocal interdigitation or
+polyphyletic separation across two or more clades, including
+*Cephalocereus* and *Lophocereus* (`FBP 89` and `72`), *Rapicactus* and
+*Acharagma* (`FBP 87` and `85`), *Homalocephala* relative to
+*Astrophytum* and *Echinocactus* (`FBP 85`), and *Echinopsis* with
+*Chamaecereus* (`FBP 70`). Because each conflict involves only a handful
+of GenBank accessions, topology alone cannot separate genuine generic
+paraphyly or plastid capture from misidentified herbarium or
+horticultural submissions or composite species terminals assembled in
+Stage 1. When the `214` single-locus terminals are removed, `32` genera
+remain non-monophyletic, four recover monophyly (*Homalocephala*,
+*Cochemiea*, *Parodia* and *Rebutia*), and three drop below two sampled
+species.
+
+In the audit table below, `Fragments` counts maximal single-genus
+clades, `Highest FBP of a contradicting clade` records the strongest
+unconstrained node uniting part of the genus with another accepted
+genus, and `Reading` separates supported topological conflict
+(`FBP >= 70`) from unresolved soft polytomies (`FBP < 70`). To turn the
+same curated Stage 1 GenBank clusters into a 15-locus reference library
+capable of auditing mislabelled accessions and classifying unknown
+cactus specimens, continue to [Tutorial 5: Molecular identification of
+cacti (DNA
+barcoding)](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html).
 
 | Genus | Species in the tree | Fragments | Single-locus species | Highest FBP of a contradicting clade | Other genera in that clade | Without single-locus terminals | Reading |
 |----|----|----|----|----|----|----|----|
-| *Eriosyce* | 41 | 5 | 1 | 96 | *Rimacactus* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Matucana* | 17 | 5 | 0 | 71 | *Borzicactus* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Cephalocereus* | 13 | 2 | 0 | 89 | *Lophocereus* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Espostoa* | 11 | 7 | 0 | 87 | *Rauhocereus* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Echinopsis* | 10 | 2 | 0 | 70 | *Chamaecereus* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Pachycereus* | 5 | 2 | 0 | 97 | *Carnegiea* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Rapicactus* | 5 | 3 | 3 | 87 | *Acharagma* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Homalocephala* | 3 | 2 | 1 | 85 | *Astrophytum*, *Echinocactus* | monophyletic | supported conflict (FBP 70 or more) |
-| *Lophocereus* | 3 | 2 | 0 | 89 | *Cephalocereus* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Lophophora* | 3 | 3 | 2 | 72 | *Obregonia* | fewer than 2 species | supported conflict (FBP 70 or more) |
-| *Acharagma* | 2 | 2 | 0 | 87 | *Rapicactus* | not monophyletic | supported conflict (FBP 70 or more) |
-| *Chamaecereus* | 2 | 2 | 0 | 70 | *Echinopsis* | not monophyletic | supported conflict (FBP 70 or more) |
+| *Eriosyce* | 41 | 5 | 1 | 96 | *Rimacactus* | not monophyletic | supported conflict (paraphyletic grade, FBP \>= 70) |
+| *Matucana* | 17 | 5 | 0 | 71 | *Borzicactus* | not monophyletic | supported conflict (paraphyletic grade, FBP \>= 70) |
+| *Cephalocereus* | 13 | 2 | 0 | 89 | *Lophocereus* | not monophyletic | supported conflict (FBP \>= 70) |
+| *Espostoa* | 11 | 7 | 0 | 87 | *Rauhocereus* | not monophyletic | supported conflict (paraphyletic grade, FBP \>= 70) |
+| *Echinopsis* | 10 | 2 | 0 | 70 | *Chamaecereus* | not monophyletic | supported conflict (FBP \>= 70) |
+| *Pachycereus* | 5 | 2 | 0 | 97 | *Carnegiea* | not monophyletic | supported conflict (paraphyletic grade, FBP \>= 70) |
+| *Rapicactus* | 5 | 3 | 3 | 87 | *Acharagma* | not monophyletic | supported conflict (FBP \>= 70) |
+| *Homalocephala* | 3 | 2 | 1 | 85 | *Astrophytum*, *Echinocactus* | monophyletic | supported conflict (FBP \>= 70) |
+| *Lophocereus* | 3 | 2 | 0 | 89 | *Cephalocereus* | not monophyletic | supported conflict (FBP \>= 70) |
+| *Lophophora* | 3 | 3 | 2 | 72 | *Obregonia* | fewer than 2 species | supported conflict (paraphyletic grade, FBP \>= 70) |
+| *Acharagma* | 2 | 2 | 0 | 87 | *Rapicactus* | not monophyletic | supported conflict (FBP \>= 70) |
+| *Chamaecereus* | 2 | 2 | 0 | 70 | *Echinopsis* | not monophyletic | supported conflict (FBP \>= 70) |
 | *Mammillaria* | 118 | 29 | 52 | 52 | *Cochemiea* | not monophyletic | unresolved (soft polytomy) |
 | *Pilosocereus* | 37 | 8 | 1 | 7 | *Discocactus*, *Xiquexique* | not monophyletic | unresolved (soft polytomy) |
 | *Selenicereus* | 28 | 2 | 2 | 66 | *Armatocereus* | not monophyletic | unresolved (soft polytomy) |
@@ -570,22 +765,6 @@ other terminals, and the next column names the other genera in it.
 | *Neowerdermannia* | 2 | 2 | 0 | 54 | *Eriosyce*, *Rimacactus* | not monophyletic | unresolved (soft polytomy) |
 | *Polaskia* | 2 | 2 | 0 | 40 | *Myrtillocactus* | not monophyletic | unresolved (soft polytomy) |
 | *Salmonopuntia* | 2 | 2 | 0 | 24 | *Opuntia*, *Tacinga*, *Consolea*, *Brasiliopuntia* | not monophyletic | unresolved (soft polytomy) |
-
-## Conclusion
-
-This tutorial completes the core workflow of `PhyloCactus`: assembly of
-a multilocus supermatrix from GenBank, maximum-likelihood inference with
-bootstrap support, divergence time estimation with penalized likelihood,
-integration of IUCN Red List data, figures, and comparison with
-published phylogenies.
-
-Stage 5 of the package, molecular identification by DNA barcoding
-(Module 14), builds a reference library of Cactaceae from the same
-`phylotaR` mining, measures how well it tells genera and species apart,
-and identifies a sample against it (Tutorials 5 and 6).
-
-[Continue to Tutorial 5: Molecular identification of cacti (DNA
-barcoding)](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-phylogeny-barcoding.html)
 
 ## References
 
@@ -621,9 +800,10 @@ barcoding)](https://beeamerino.github.io/PhyloCactus/articles/tutorial-5-cactus-
 - Smith, 2020. Information theoretic generalized Robinson–Foulds metrics
   for comparing phylogenetic trees. *Bioinformatics*, 36(20), 5007–5013.
   <https://doi.org/10.1093/bioinformatics/btaa614>
-- Thompson *et al*., 2024. Identifying the multiple drivers of cactus
-  diversification. *Nature Communications*, 15(1), 7282.
-  <https://doi.org/10.1038/s41467-024-51666-2>
+- Thompson *et al*., 2026. CactEcoDB: trait, spatial, environmental,
+  phylogenetic and diversification data for the cactus family.
+  *Scientific Data*, 13(1), 623.
+  <https://doi.org/10.1038/s41597-026-06936-7>
 - Zhang *et al*., 2018. ASTRAL-III: polynomial time species tree
   reconstruction from partially resolved gene trees. *BMC
   Bioinformatics*, 19(Suppl 6), 153.

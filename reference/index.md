@@ -94,6 +94,10 @@ scaffolds.
   : Map Bootstrap Support Values onto Reference Phylogeny
 - [`classify_constrained_nodes()`](https://beeamerino.github.io/PhyloCactus/reference/classify_constrained_nodes.md)
   : Classify Every Internal Node as Constrained or Estimated
+- [`summarise_free_node_support()`](https://beeamerino.github.io/PhyloCactus/reference/summarise_free_node_support.md)
+  : Summarise Free-Node Bootstrap Support by Clade Size
+- [`audit_nonmonophyletic_genera()`](https://beeamerino.github.io/PhyloCactus/reference/audit_nonmonophyletic_genera.md)
+  : Audit Non-Monophyletic Ingroup Genera on a Rooted Support Tree
 
 ## Divergence Time Estimation & treePL Automation
 
@@ -109,6 +113,8 @@ divergence time chronograms over temporal bootstrap cohorts.
 - [`automate_treePL()`](https://beeamerino.github.io/PhyloCactus/reference/automate_treePL.md)
   : Automate treePL Divergence Time Estimation Pipeline Across Bootstrap
   Cohorts
+- [`evaluate_calibration_schemes()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_calibration_schemes.md)
+  : Evaluate Secondary Calibration Schemes on the ACP Crown
 - [`send_run_notification()`](https://beeamerino.github.io/PhyloCactus/reference/send_run_notification.md)
   : Send a Run Notification by Email
 - [`report_smoothing_sensitivity()`](https://beeamerino.github.io/PhyloCactus/reference/report_smoothing_sensitivity.md)
@@ -162,8 +168,8 @@ standardized IUCN color scales to phylogenetic trees.
 
 ## Barcoding Library
 
-Build the reference library of Module 14 from the phylotaR mining of the
-phylogeny and, optionally, own sequences (Tutorial 5, steps 1 to 4).
+Build the reference library of Module 14 from the `phylotaR` mining of
+the phylogeny and, optionally, own sequences (Tutorial 5, steps 1 to 4).
 
 - [`assemble_barcoding_dataset()`](https://beeamerino.github.io/PhyloCactus/reference/assemble_barcoding_dataset.md)
   : Assemble the Reference Library of Module 14
@@ -181,7 +187,7 @@ phylogeny and, optionally, own sequences (Tutorial 5, steps 1 to 4).
 ## Barcoding Validation
 
 Validation folds, barcode gap, classification of the folds by nearest
-neighbour and IdTaxa (on one machine or a computing cluster), negative
+neighbour and `IdTaxa` (on one machine or a computing cluster), negative
 controls, thresholds and metrics (Tutorial 5, steps 5 to 10).
 
 - [`build_barcoding_folds()`](https://beeamerino.github.io/PhyloCactus/reference/build_barcoding_folds.md)
@@ -224,10 +230,14 @@ its answer (Tutorials 5 and 6).
   : Draw the answer of an identification
 - [`plot_barcoding_identification_summary()`](https://beeamerino.github.io/PhyloCactus/reference/plot_barcoding_identification_summary.md)
   : Draw the answers of several identifications side by side
+- [`evaluate_identification_rates()`](https://beeamerino.github.io/PhyloCactus/reference/evaluate_identification_rates.md)
+  : Evaluate Specimen-Holdout Identification Rates of the Barcoding
+  Library
 
-## Internal Tools and Visualization Helpers
+## Run Path, Rooting, and Visualization Helpers
 
-Internal functions for phylogenetic visualization and data preparation.
+Helper functions for run-directory resolution, tree rooting, taxon
+formatting, and plot annotation.
 
 - [`resolve_run_paths()`](https://beeamerino.github.io/PhyloCactus/reference/resolve_run_paths.md)
   [`print(`*`<cactus_run_paths>`*`)`](https://beeamerino.github.io/PhyloCactus/reference/resolve_run_paths.md)

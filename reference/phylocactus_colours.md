@@ -12,14 +12,17 @@ apart; `"neutral"` holds the greys of text, lines, rules, backgrounds
 and the marks of a single series (bars, histograms, segments, points);
 `"theme"` holds the colours of
 [`theme_phylocactus()`](https://beeamerino.github.io/PhyloCactus/reference/theme_phylocactus.md);
-`"iucn"` keeps the colours of the IUCN Red List categories.
+`"iucn"` keeps the colours of the IUCN Red List categories; `"trees"`
+gives the six-tree semantic palette of Module 13
+([`plot_tree_space()`](https://beeamerino.github.io/PhyloCactus/reference/plot_tree_space.md))
+in chronological order after `FocalTree`.
 
 ## Usage
 
 ``` r
 phylocactus_colours(
   role = c("categorical", "outcome", "state", "sequential", "support", "neutral",
-    "theme", "iucn")
+    "theme", "iucn", "trees")
 )
 ```
 
@@ -28,7 +31,8 @@ phylocactus_colours(
 - role:
 
   Character. One of `"categorical"`, `"outcome"`, `"state"`,
-  `"sequential"`, `"support"`, `"neutral"`, `"theme"` or `"iucn"`.
+  `"sequential"`, `"support"`, `"neutral"`, `"theme"`, `"iucn"` or
+  `"trees"`.
 
 ## Value
 
@@ -46,6 +50,9 @@ role has categories.
 phylocactus_colours("outcome")
 #> species correct   genus correct      abstention   wrong species     wrong genus 
 #>       "#1c5cab"       "#86b6ef"       "#a8a79f"       "#ee8a85"       "#b2182b" 
+phylocactus_colours("trees")
+#>  FocalTree     Amaral    Zuntini      deVos   Thompson Carruthers 
+#>  "#1B7837"  "#8A9A12"  "#C2185B"  "#48B058"  "#0E7C86"  "#6A1B9A" 
 phylocactus_colours("categorical")[1:3]
 #>      blue    orange      aqua 
 #> "#2a78d6" "#eb6834" "#1baf7a" 

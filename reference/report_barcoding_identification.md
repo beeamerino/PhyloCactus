@@ -55,12 +55,12 @@ Invisibly, the paths of the HTML reports.
 
 The report has nine sections: (1) query and route; (2) answer per locus;
 (3) reading across loci, descriptive only, since the loci are never
-combined into one call plan); (4) alternatives under the threshold,
-marked not assigned: IdTaxa gives one path per query, so the
-alternatives are that path when it falls under the threshold and, in
-state 2, the species of the named genus in the library; (5) how far to
-trust each locus: the wrong-species rates of the validation and the
-per-genus discrimination of
+combined into one call; (4) alternatives under the threshold, marked not
+assigned: IdTaxa gives one path per query, so the alternatives are that
+path when it falls under the threshold and, in state 2, the species of
+the named genus in the library; (5) how far to trust each locus: the
+wrong-species rates of the validation and the per-genus discrimination
+of
 [`summarise_barcoding_genus_discrimination()`](https://beeamerino.github.io/PhyloCactus/reference/summarise_barcoding_genus_discrimination.md);
 (6) sampling of the named genera in the library; (7) reads; (8) library,
 models and software; (9) limits. The figures follow Zeng et al. (2026).

@@ -5,11 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Tutorial 1: Data assembly and preparation • PhyloCactus</title>
-<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.9">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.9">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.9">
-<link rel="manifest" href="../site.webmanifest?v=0.5.9">
+<!-- favicons --><link rel="icon" href="../favicon.ico?v=0.5.10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=0.5.10">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=0.5.10">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=0.5.10">
+<link rel="manifest" href="../site.webmanifest?v=0.5.10">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PhyloCactus</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Beatriz M.
 Meriño</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/vignettes/tutorial-1-cactus-phylogeny-prep.Rmd" class="external-link"><code>vignettes/tutorial-1-cactus-phylogeny-prep.Rmd</code></a></small>
       <div class="d-none name"><code>tutorial-1-cactus-phylogeny-prep.Rmd</code></div>
@@ -80,34 +80,38 @@ Meriño</h4>
 <h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
 </h2>
 <p>Multilocus datasets assembled from GenBank inherit the heterogeneity
-of decades of deposition: inconsistent locus annotations, duplicated
-accessions, records without vouchers, orthographic variants and
+of decades of deposition, including inconsistent locus annotations,
+duplicated accessions, unvouchered records, orthographic variants and
 nomenclatural synonyms. Plant lineages that diversified recently and
 rapidly, such as <strong>Cactaceae</strong> (Guerrero <em>et al</em>.,
-2019), add problems of their own. Low plastid divergence leaves few
-informative sites per locus. Incomplete lineage sorting (ILS) and
-reticulate evolution make the histories of loci differ from each other
-and from the species tree, a discordance that a concatenated analysis
-does not model. Errors of orthology assessment have other sources:
-paralogous copies, and homeologous copies left by hybridization or
-polyploidy, as in the nuclear ribosomal ITS region.</p>
-<p>This tutorial covers the first stage of the <code>PhyloCactus</code>
-workflow (Modules 1 to 6): orthology-based sequence retrieval with
-<code>phylotaR</code>, taxonomic curation against the Caryophyllales.org
-checklist (Korotkova <em>et al</em>., 2021), alignment with
-<code>MAFFT</code>, masking with <code>DECIPHER</code>, a saturation
-screen, and concatenation of the curated loci into a partitioned
-supermatrix. The supermatrix and its partition scheme are the input of
-Tutorial 2.</p>
+2019), compound those repository errors with low plastid divergence that
+leaves few parsimony-informative sites per locus. Incomplete lineage
+sorting (ILS), hybridization and introgression make individual locus
+genealogies diverge from one another and from the species tree, a
+discordance that concatenation does not model. Paralogous gene copies
+and homeologous ribotypes retained after polyploidy add a separate layer
+of orthology error in multicopy regions such as nuclear ribosomal
+<code>ITS</code>.</p>
+<p>Stage 1 of <code>PhyloCactus</code> (<code>0.5.10</code>, Modules 1
+to 6) addresses those data-quality barriers sequentially. It combines
+similarity-based sequence clustering in <code>phylotaR</code>,
+strand-normalized alignment in <code>MAFFT</code>, column masking in
+<code>DECIPHER</code>, saturation and outlier screening, strict
+reconciliation against the Caryophyllales.org checklist (Korotkova
+<em>et al</em>., 2021), joint ingroup-outgroup realignment and
+supermatrix concatenation.</p>
 </div>
 <div class="section level2">
 <h2 id="complete-pipeline-execution-workflow">Complete pipeline execution workflow<a class="anchor" aria-label="anchor" href="#complete-pipeline-execution-workflow"></a>
 </h2>
-<p>The code below runs Modules 1 to 6 in order.</p>
 <div class="section level3">
 <h3 id="setup-creating-a-clean-workspace">Setup: creating a clean workspace<a class="anchor" aria-label="anchor" href="#setup-creating-a-clean-workspace"></a>
 </h3>
-<p>Create a dedicated folder for the outputs of the tutorial.</p>
+<p>Modules 1 through 6 write numbered subdirectories inside a single
+working directory so that intermediate alignments, curation tables and
+provenance logs remain isolated from other projects and can be copied or
+resumed directly from
+<code>tutorial-1-cactus-phylogeny-prep.R</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create a dedicated tutorial folder on your Desktop (or any preferred location)</span></span>
 <span><span class="va">tutorial_dir</span> <span class="op">&lt;-</span> <span class="st">"~/Desktop/PhyloCactus_Tutorial"</span></span>
@@ -116,7 +120,7 @@ Tutorial 2.</p>
 <span><span class="co"># Set the tutorial folder as your working directory</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">tutorial_dir</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># You can also copy the complete tutorial R script to this folder for easy execution</span></span>
+<span><span class="co"># Copy the standalone Stage 1 tutorial script into the workspace</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, <span class="st">"tutorial-1-cactus-phylogeny-prep.R"</span>, package <span class="op">=</span> <span class="st">"PhyloCactus"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">tutorial_dir</span>, <span class="st">"tutorial-1-cactus-phylogeny-prep.R"</span><span class="op">)</span></span>
@@ -126,119 +130,118 @@ Tutorial 2.</p>
 <h3 id="module-1-mine-orthologous-sequence-clusters-and-retrieve-metadata">Module 1: mine orthologous sequence clusters and retrieve
 metadata<a class="anchor" aria-label="anchor" href="#module-1-mine-orthologous-sequence-clusters-and-retrieve-metadata"></a>
 </h3>
-<p>The first module retrieves orthologous sequence clusters identified
-by <code>phylotaR</code>, which groups sequences by similarity and does
-not depend on the gene annotations of GenBank records (Bennett <em>et
-al</em>., 2018; Wang <em>et al</em>., 2026).</p>
-<p>For the default workflow, the ingroup is defined as the family
-<strong>Cactaceae</strong> (NCBI Taxonomy ID: <strong>3593</strong>).
-Outgroup sampling spans six genera across three families of the suborder
-Portulacineae of Caryophyllales (Nyffeler &amp; Eggli, 2010):
-<strong>Anacampserotaceae</strong>, with <em>Anacampseros</em> (NCBI
-Taxonomy ID: <strong>107583</strong>), <em>Talinopsis</em>
-(<strong>107598</strong>), and <em>Grahamia</em>
-(<strong>107617</strong>); <strong>Portulacaceae</strong>, with
-<em>Portulaca</em> (<strong>3582</strong>); and
-<strong>Talinaceae</strong>, with <em>Talinum</em>
-(<strong>107600</strong>) and <em>Talinella</em>
-(<strong>108056</strong>).</p>
-<p><strong>Talinaceae</strong> are sampled to root the tree outside the
-ACP clade (Anacampserotaceae, Cactaceae, Portulacaceae). In a matrix
-only with Cactaceae, Anacampserotaceae and Portulacaceae and rooted on
-Portulacaceae, the relationship of Cactaceae with Anacampserotaceae is
-imposed by the rooting and not tested by the data. With Talinaceae
-sampled, the root falls outside the three families, the crown of the ACP
-clade is an internal node, and maximum-likelihood inference can compare
-alternative topologies among the three families (Ramírez-Barahona <em>et
-al</em>., 2020; Zuntini <em>et al</em>., 2024). <em>Amphipetalum</em>
-(<strong>1835425</strong>) is not sampled because GenBank holds no
-nucleotide records for it.</p>
-<p>In the reference run, 18 of the 28 outgroup terminals carry a single
-locus. For example, of the 8 Talinaceae, 5 carry a single locus:
-<em>Talinum afrum</em> <code>trnL-trnF</code> only, <em>T. lineare</em>
-and <em>T. polygaloides</em> <code>matK</code> only, <em>T.
-paniculatum</em> and <em>Talinella microphylla</em> <code>ITS</code>
-only, so that <em>T. afrum</em> and <em>T. paniculatum</em> share no
-site. The outgroup carries data in five of the 13 partitions of the
-supermatrix (Anacampserotaceae in <code>ITS</code>, <code>matK</code>
-and <code>rbcL</code>; Portulacaceae in <code>ITS</code>,
-<code>matK</code>, <code>psbA-trnH</code>, <code>rbcL</code> and
-<code>trnL-trnF</code>; Talinaceae in <code>ITS</code>,
-<code>matK</code> and <code>trnL-trnF</code>) and none in the other
+<p>Module 1 retrieves orthologous sequence clusters from GenBank with
+<code>phylotaR</code>, which groups records by all-by-all
+<code>BLAST+</code> similarity rather than relying on submitter gene
+annotations (Bennett <em>et al</em>., 2018; Wang <em>et al</em>., 2026).
+The default ingroup comprises <strong>Cactaceae</strong> (NCBI Taxonomy
+ID <code>3593</code>), and outgroup sampling covers six genera across
+three sister families in suborder Portulacineae of Caryophyllales
+(Nyffeler &amp; Eggli, 2010). Those outgroup genera are
+<em>Anacampseros</em> (<code>107583</code>), <em>Talinopsis</em>
+(<code>107598</code>) and <em>Grahamia</em> (<code>107617</code>) in
+<strong>Anacampserotaceae</strong>, <em>Portulaca</em>
+(<code>3582</code>) in <strong>Portulacaceae</strong>, and
+<em>Talinum</em> (<code>107600</code>) plus <em>Talinella</em>
+(<code>108056</code>) in <strong>Talinaceae</strong>.</p>
+<p>Sampling <strong>Talinaceae</strong> places the root outside the
+Anacampserotaceae-Cactaceae-Portulacaceae (ACP) clade. In a supermatrix
+containing only Cactaceae, Anacampserotaceae and Portulacaceae rooted on
+Portulacaceae, sisterhood between Cactaceae and Anacampserotaceae would
+be forced by outgroup rooting rather than tested by the alignments.
+Including Talinaceae makes the ACP crown an internal node so
+maximum-likelihood (ML) inference can evaluate competing branching
+orders among the three families (Ramírez-Barahona <em>et al</em>., 2020;
+Zuntini <em>et al</em>., 2024), while <em>Amphipetalum</em>
+(<code>1835425</code>) is omitted because GenBank holds zero nucleotide
+records for that genus.</p>
+<p>Eighteen of the 28 outgroup terminals in the October 2026 reference
+run carry sequences for only a single locus. Within the eight Talinaceae
+terminals, <em>Talinum afrum</em> is sampled only for
+<em>trnL-trnF</em>, <em>T. lineare</em> and <em>T. polygaloides</em>
+only for <em>matK</em>, and <em>T. paniculatum</em> plus <em>Talinella
+microphylla</em> only for <code>ITS</code>, so <em>T. afrum</em> and
+<em>T. paniculatum</em> share zero aligned sites. Outgroup terminals
+populate five of the 13 supermatrix partitions (<code>ITS</code>,
+<em>matK</em> and <em>rbcL</em> in Anacampserotaceae, <code>ITS</code>,
+<em>matK</em>, <em>psbA-trnH</em>, <em>rbcL</em> and <em>trnL-trnF</em>
+in Portulacaceae, and <code>ITS</code>, <em>matK</em> and
+<em>trnL-trnF</em> in Talinaceae) and are absent from the remaining
 eight.</p>
-<p>Taxonomic and molecular curation relies on reference files
-distributed with the package in <code>inst/extdata</code> and read with
-<code><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file()</a></code>. Species names are curated against a
-taxonomic backbone derived from the Caryophyllales.org project, which
-lists the accepted species of Cactaceae and of Anacampserotaceae
-(Hernández-Ledesma <em>et al</em>., 2015) in one sheet each. Matching
-GenBank names against the accepted names of this checklist keeps only
-names it accepts: outdated names, spelling variants and synonyms are
-rejected, not resolved (Module 4).</p>
-<p>The user requests the checklist from the Caryophyllales.org team (<a href="https://caryophyllales.org" class="external-link uri">https://caryophyllales.org</a>), saves the Excel workbook
-locally and sets its path in <code>~/.Renviron</code> as
-<code>PHYLOCACTUS_CHECKLIST</code>. <code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code>
-returns that path to every module that reads the checklist and stops
-with this instruction when the variable is not set. The reference run
-read the checklist of 2026-07-01, md5
-<code>0ab7855cef6fe7db0e0105646d5fee08</code>. Caryophyllales.org
-updates the checklist, so a copy obtained later can change the species
-counts; <code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code> warns when the md5 of the
-file read differs from that of the reference run.</p>
-<p>Locus selection is controlled by <code>target_genes.txt</code>, which
-lists the markers targeted during retrieval. The default list contains
-loci commonly used in Cactaceae phylogenetics and can be edited or
-replaced. Gene names are standardized with <code>genes_map.csv</code>, a
-dictionary of synonymous gene names found in GenBank, so that the same
-locus is recognized under the different names used by independent
-studies. Both files are separate from the package code, so the marker
-set can be changed without changing the code.</p>
-<p>The exclusion lists record curation decisions.
+<p>Molecular locus definitions and manual accession blacklists ship
+inside <code>inst/extdata</code> and are resolved via
+<code><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file()</a></code>, whereas <code>inst/extdata</code> bundles
+zero taxonomic checklist files. Instead, species names are reconciled in
+Module 4 against the external Caryophyllales.org taxonomic checklist,
+whose Excel workbook lists accepted species of Cactaceae and
+Anacampserotaceae (Hernández-Ledesma <em>et al</em>., 2015) in separate
+sheets and drops synonyms, infraspecific trinomials and orthographic
+variants without automatic synonym expansion.</p>
+<p>To supply that checklist, request the workbook from the
+Caryophyllales.org editorial team (<a href="https://caryophyllales.org" class="external-link uri">https://caryophyllales.org</a>), save it locally and store
+its path in <code>~/.Renviron</code> under
+<code>PHYLOCACTUS_CHECKLIST</code>. Every downstream taxonomic module
+calls <code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code>, which reads that environment
+variable, stops with setup instructions if it is unset, and compares the
+file MD5 checksum against the <code>2026-07-01</code> reference workbook
+(<code>0ab7855cef6fe7db0e0105646d5fee08</code>) because later checklist
+releases can shift accepted species counts.</p>
+<p>Locus retrieval is governed by two external lookup tables in
+<code>inst/extdata</code> that users can customize for other plant
+groups without editing package code. Specifically,
+<code>target_genes.txt</code> lists 73 query entries (71 distinct gene
+and spacer strings) targeted during cluster extraction, and
+<code>genes_map.csv</code> maps 87 synonymous or misspelled GenBank
+sequence annotations (such as <code>"pbsA-trnH"</code>,
+<code>"trnH-psbA"</code> and <code>"maturase K"</code>) onto 32
+canonical locus identifiers.</p>
+<p>Curated accession blacklists in
 <code>manual_exclusions_ingroup.csv</code> and
-<code>manual_exclusions_outgroup.csv</code> remove 102 accessions, keyed
-by locus and accession: 60 in 5 ingroup loci and 42 in 13 outgroup loci.
-Of the 102, 25 are <code>ITS</code> sequences not homologous to the
-cactus locus, 21 are <code>ITS</code> pseudogenes annotated in GenBank,
-one is a chimeric <code>matK</code>, and 55 were removed by manual
-conflict resolution (13 ingroup and all 42 outgroup). The
-<code>apply_manual_exclusions</code> argument defaults to
-<code>TRUE</code> and is stated explicitly in the call below so that the
-curation is visible. Setting it to <code>FALSE</code> reproduces the
-uncurated cluster set and allows the effect of the curation to be
-measured. The applied list is written to
-<code>TABLE_MANUAL_EXCLUSIONS_*.csv</code> in the output directory, so
-every run documents its own curation state.</p>
-<p>The <code><a href="../reference/assemble_ingroup_phylotar.html">assemble_ingroup_phylotar()</a></code> function retrieves all
-orthologous sequence clusters associated with the focal taxonomic
-ingroup from the <code>phylotaR</code> database. Cluster metadata are
-parsed, taxonomic names are curated against the checklist, gene names
-are standardized using <code>genes_map.csv</code>, and only loci
-matching the predefined marker list in <code>target_genes.txt</code> are
-retained. The resulting orthologous sequence clusters are exported as
-individual FASTA files within the <code>1_phylotaR_out_ingroup</code>
-directory, together with an occupancy table summarizing taxonomic
-representation, cluster characteristics, and associated metadata.</p>
-<p>The mining keeps records of 100 to 5000 bases, but a record over 2000
-bases may not reach the alignment whole. Before one record per species
-is kept over 2000 bases, it is cut to the extent that the records of
-2000 bases or fewer of its marker cover. For example, a
-<code>matK</code> record that carries the flanking <code>trnK</code>
-intron keeps only the region the other <code>matK</code> records share.
-A long record that does not overlap that extent is left out, and a
-marker with no record of 2000 bases or fewer gets no FASTA file. Each
-long record, with what was done to it, is written to
-<code>TABLE_LONG_RECORDS_CUT_INGROUP.csv</code>
-(<code>TABLE_LONG_RECORDS_CUT_OUTGROUP.csv</code> for the outgroup). In
-the reference run, 595 ingroup records were cut, and 51 outgroup records
-were cut. One ingroup record and 15 outgroup records (12 of
-<code>matK-trnK</code> and 3 of <code>pepC_like</code>) belong to
-clusters with no record of 2000 bases or fewer, so those clusters get no
-FASTA file. The tables list them as <code>no_shorter_records</code>.</p>
-<p>The <code><a href="../reference/assemble_outgroup_phylotar.html">assemble_outgroup_phylotar()</a></code> function applies the
-same procedure to the outgroup taxa and retains only the loci of the
-standardized marker set recovered for the ingroup. The FASTA files and
-occupancy metadata are written to <code>1_phylotaR_out_outgroup</code>
-and are the input of the next module.</p>
+<code>manual_exclusions_outgroup.csv</code> remove 102 problematic
+GenBank records keyed by locus and accession (<code>60</code> across
+five ingroup loci and <code>42</code> across 13 outgroup loci). Those
+102 excluded records comprise 25 non-homologous ITS sequences, 21
+annotated ITS pseudogenes, one chimeric <em>matK</em> accession, and 55
+multi-cluster or mislabelled accessions resolved manually
+(<code>13</code> ingroup and <code>42</code> outgroup). Passing
+<code>apply_manual_exclusions = TRUE</code> (the default, stated
+explicitly below) records the active blacklist in
+<code>TABLE_MANUAL_EXCLUSIONS_*.csv</code>, whereas
+<code>apply_manual_exclusions = FALSE</code> retains the uncurated
+cluster pool so users can quantify how manual exclusions affect
+downstream alignments.</p>
+<p>During ingroup extraction, <code><a href="../reference/assemble_ingroup_phylotar.html">assemble_ingroup_phylotar()</a></code>
+parses <code>phylotaR</code> clusters for Cactaceae (<code>3593</code>),
+applies basic organism-string formatting without checklist filtering,
+standardizes locus labels through <code>genes_map.csv</code>, retains
+target loci from <code>target_genes.txt</code> meeting
+<code>min_species</code>, and removes blacklisted accessions. Accepted
+clusters are written as unaligned per-locus FASTA files inside
+<code>1_phylotaR_out_Ingroup</code> (capital <code>I</code>) alongside
+<code>TABLE_ACCESSION_OCCUPANCY_INGROUP_CLEAN.csv</code>; taxonomic
+reconciliation against the Caryophyllales.org checklist occurs later in
+Module 4 (<code><a href="../reference/integrate_and_clean_markers.html">integrate_and_clean_markers()</a></code>).</p>
+<p>Although <code>phylotaR</code> mines accessions between 100 and 5,000
+bp, records longer than 2,000 bp (such as <em>matK</em> submissions
+carrying flanking <em>trnK</em> introns) are trimmed before per-species
+deduplication to the shared span covered by shorter records
+(<code>&lt;= 2,000</code> bp) of the same locus. Long accessions with
+zero overlap against that canonical amplicon span are dropped, and any
+locus lacking records of <code>&lt;= 2,000</code> bp produces no FASTA
+output (<code>no_shorter_records</code> in
+<code>TABLE_LONG_RECORDS_CUT_INGROUP.csv</code> and
+<code>TABLE_LONG_RECORDS_CUT_OUTGROUP.csv</code>). In the reference run,
+Module 1 trimmed 595 ingroup and 51 outgroup records while dropping one
+ingroup record and 15 outgroup records (<code>12</code> in
+<em>matK-trnK</em> and <code>3</code> in <em>pepC-like</em>) that lacked
+shorter reference amplicons.</p>
+<p>For the sister families, <code><a href="../reference/assemble_outgroup_phylotar.html">assemble_outgroup_phylotar()</a></code>
+applies the identical clustering, alias-mapping and length-trimming
+rules across the six Portulacineae genera while restricting output to
+canonical loci recovered in the ingroup. Its unaligned FASTA files and
+<code>TABLE_ACCESSION_OCCUPANCY_OUTGROUP_CLEAN.csv</code> are written to
+<code>1_phylotaR_out_Outgroup</code> (capital <code>O</code>) for
+alignment in Module 2.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/beeamerino/PhyloCactus" class="external-link">PhyloCactus</a></span><span class="op">)</span></span>
 <span></span>
@@ -274,7 +277,6 @@ and are the input of the next module.</p>
 <span>  <span class="co"># Anacampserotaceae: Talinopsis (107598), Grahamia (107617), Anacampseros (107583).</span></span>
 <span>  <span class="co"># Portulacaceae: Portulaca (3582).</span></span>
 <span>  <span class="co"># Talinaceae: Talinum (107600), Talinella (108056).</span></span>
-<span>  <span class="co">#</span></span>
 <span>  outgroups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"107598"</span>, <span class="st">"107617"</span>, <span class="st">"107583"</span>, <span class="st">"3582"</span>, <span class="st">"107600"</span>, <span class="st">"108056"</span><span class="op">)</span>,</span>
 <span>  force_download <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mnsql <span class="op">=</span> <span class="fl">100L</span>,</span>
@@ -282,8 +284,7 @@ and are the input of the next module.</p>
 <span>  notify <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Load the accepted species checklist</span></span>
-<span><span class="co"># Path of the local checklist, from PHYLOCACTUS_CHECKLIST in ~/.Renviron</span></span>
+<span><span class="co"># Load the accepted species checklist from PHYLOCACTUS_CHECKLIST in ~/.Renviron</span></span>
 <span><span class="va">checklist_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phylocactus_checklist.html">phylocactus_checklist</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">checklist_path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">sheets</span> <span class="op">&lt;-</span> <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/excel_sheets.html" class="external-link">excel_sheets</a></span><span class="op">(</span><span class="va">checklist_path</span><span class="op">)</span></span>
@@ -292,113 +293,93 @@ and are the input of the next module.</p>
 <span>    <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html" class="external-link">read_excel</a></span><span class="op">(</span><span class="va">checklist_path</span>, sheet <span class="op">=</span> <span class="va">sh</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span>  <span class="va">cactaceae_checklist</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">list_df</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Loaded"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cactaceae_checklist</span><span class="op">)</span>, <span class="st">"taxa from the accepted checklist. \U0001f335"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Loaded"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cactaceae_checklist</span><span class="op">)</span>, <span class="st">"taxa from the accepted checklist."</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-2-align-sequences-and-mask-low-confidence-regions">Module 2: align sequences and mask low confidence regions<a class="anchor" aria-label="anchor" href="#module-2-align-sequences-and-mask-low-confidence-regions"></a>
+<h3 id="module-2-align-sequences-and-mask-low-confidence-regions">Module 2: align sequences and mask low-confidence regions<a class="anchor" aria-label="anchor" href="#module-2-align-sequences-and-mask-low-confidence-regions"></a>
 </h3>
-<p>A multiple sequence alignment is the hypothesis of positional
-homology on which all later analyses depend. Alignment errors propagate
-to branch length estimation and nodal support and can lead to incorrect
-topologies, so each alignment is checked before the loci are
-concatenated.</p>
-<p>The <code><a href="../reference/run_alignment_pipeline.html">run_alignment_pipeline()</a></code> function aligns the
-clusters produced in Module 1 with <code>MAFFT</code> (Katoh &amp;
-Standley, 2013) and masks poorly aligned regions, ambiguous positions,
-long insertions or deletions and other segments of doubtful positional
-homology with <code>DECIPHER</code> (Wright, 2024).</p>
-<p>When masking is enabled, the pipeline then filters sequences and
-sites by occupancy, removing sequences with excessive missing data and
-poorly occupied columns. The <code>min_masked_alignment_length</code>
-argument sets an absolute floor on the number of columns that must
-remain after masking: because <code>min_non_gap_fraction</code> is
-evaluated relative to the post-masking width, a locus reduced to a
-handful of columns would otherwise pass the filter and be exported as a
-near-empty alignment.</p>
-<p><code>min_masked_alignment_length = 100L</code> sets the floor
-described above. It detects alignments that masking has reduced to an
-uninformative remnant. Raising the floor can only reject markers, and a
-rejected marker is reported with a <code>decision_reason</code> naming
-the threshold.</p>
-<p><code>fix_strand = TRUE</code> puts every sequence of a marker on the
-same strand before <code>MAFFT</code> sees it. GenBank stores each
-record on whichever strand the submitter deposited, and
-<code>MAFFT</code> compares only the orientation it is given: a
-reverse-complemented accession is aligned anyway, and the resulting row
-carries no positional homology to the rest of the block. Nothing in
-Module 2 detects this (Module 4 compares the ingroup and outgroup
-pools). The row simply looks like a very divergent sequence, or fails
-the occupancy filter of Module 5 and disappears without explanation.</p>
-<p>In the reference dataset, the <code>matK</code> accessions of
-<em>Portulaca oleracea</em> and <em>P. pilosa</em> are deposited
-reversed, as are outgroup accessions of <code>atpI-atpH</code> and
-<code>ndhA</code>, and so are 502 ingroup sequences, most of them of
-<code>rpL16</code> (156), <code>rpl32-trnL</code> (150),
-<code>psbA-trnH</code> (126) and <code>psbE-petL</code> (45).
-Uncorrected, these sequences align to nothing, lose occupancy and are
-removed by the occupancy filter of Module 5, so no reversed sequence
-remains visible in the curated output. Correcting the strand retains
-them: of the ingroup sequences kept in the cleaned alignments, 120 of
-690 in <code>rpL16</code>, 119 of 532 in <code>psbA-trnH</code>, 140 of
-167 in <code>rpl32-trnL</code> and 40 of 137 in <code>psbE-petL</code>
-were reverse-complemented.</p>
-<p>Orientation is decided over the majority orientation of each marker
-because no external reference is guaranteed to exist for a mined marker.
-Every sequence is logged with its k-mer match in both directions in
-<code>tables/LOG_STRAND_&lt;marker&gt;.csv</code>. A sequence matching
-the marker in neither direction is left unchanged and reported
-separately: that is a homology problem, which reversing the sequence
-would conceal.</p>
-<p>The ingroup and the outgroup are aligned in separate runs, so each is
-oriented within its own pool and a disagreement between the two pools is
-not detected here. That comparison is made in Module 4, where the two
-sets are joined, and <code>homology_check</code> reports it as
-<code>reversed_relative_to_ingroup</code>.</p>
-<p><code>preserve_iupac = TRUE</code> retains the IUPAC ambiguity codes
-(<code>R</code>, <code>Y</code>, <code>S</code>, <code>W</code>,
-<code>K</code>, <code>M</code>, <code>B</code>, <code>D</code>,
-<code>H</code>, <code>V</code>) instead of collapsing them to
-<code>N</code>. <code>RAxML-NG</code> and <code>ModelTest-NG</code>
-treat an ambiguity code as a partial constraint on the state: an
-<code>R</code> site restricts the state to A or G, whereas an
-<code>N</code> does not restrict it. Collapsing the codes discards that
-information and erases heterozygous signal in multicopy nuclear markers
-such as <code>ITS</code>. Setting <code>preserve_iupac = FALSE</code>
-collapses them for analyses that require alignments without ambiguity
-codes.</p>
-<p>The amount of ambiguity is reported. The manifest gives
-<code>mean_fraction_ambiguous_*</code> for each processing stage and
-<code>n_sites_ambiguous_*</code> for the raw input and the final
-alignment, alongside the gap and missing-data columns. The
-<code>raw_input</code> values are computed before any cleaning, so they
-record what the source records contain under either setting, and a locus
-with concentrated ambiguity can be examined individually.</p>
-<p><code>min_non_gap_fraction</code>, <code>max_missing_fraction</code>
-and <code>min_masked_alignment_length</code> are evaluated on the
-post-masking column set, so none of them is applied at this stage when
-<code>mask_alignment_regions = FALSE</code>. With masking deferred,
-occupancy filtering takes place once, on the joint ingroup and outgroup
-alignment of Module 5. The masking policy and the value of every
-threshold are recorded in
-<code>2_MAFFT_*/logs/LOG_alignment_run_info.txt</code> and in each
-<code>TABLE_marker_alignment_summary_&lt;marker&gt;.csv</code>. The same
-values control caching: a marker is reused from a previous run only if
-all five parameters match, so changing
-<code>mask_alignment_regions</code> in a populated output directory
-forces reprocessing.</p>
-<p>Masking is applied to the ingroup, where each locus is represented by
-dozens to hundreds of sequences and <code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment</a></code>
-has enough signal to behave reliably. It is disabled for the outgroup
-(<code>mask_alignment_regions = FALSE</code>). With one to a few dozen
-divergent accessions per locus (1 to 66 in the reference run), masking
-the outgroup separately defines a column set that the ingroup does not
-share and can reduce an outgroup alignment to a few base pairs. Those
-fragments then fail the occupancy filter in the joint realignment of
-Module 5 and are lost from the supermatrix, together with the characters
-needed to root the tree. Masking is therefore deferred to Module 5,
-where ingroup and outgroup are masked together against a single column
-set.</p>
+<p>Multiple sequence alignment defines the positional homology
+assumptions on which model selection, tree search and divergence dating
+rely, because misaligned indels or inverted strands introduce spurious
+terminal substitutions. In Module 2,
+<code><a href="../reference/run_alignment_pipeline.html">run_alignment_pipeline()</a></code> aligns each locus from Module 1
+with <code>MAFFT</code> (Katoh &amp; Standley, 2013) and masks
+hypervariable or poorly aligned column blocks in the ingroup with
+<code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment()</a></code> (Wright, 2024).</p>
+<p>When column masking is active
+(<code>mask_alignment_regions = TRUE</code>),
+<code><a href="../reference/run_alignment_pipeline.html">run_alignment_pipeline()</a></code> filters rows and columns by gap
+occupancy (<code>min_non_gap_fraction</code>,
+<code>max_missing_fraction</code>) and enforces
+<code>min_masked_alignment_length = 100L</code> as an absolute
+post-masking width floor. Because gap fractions are computed relative to
+the surviving masked columns, a locus stripped down to a few conserved
+bases would otherwise pass fractional occupancy checks. Higher values of
+<code>min_masked_alignment_length</code> reject short, heavily masked
+loci and record the threshold trigger under <code>decision_reason</code>
+in the alignment manifest.</p>
+<p>Before <code>MAFFT</code> runs, <code>fix_strand = TRUE</code>
+orients every accession of a locus onto its majority 20-mer strand.
+Because GenBank archives sequences on whichever strand the submitter
+uploaded and <code>MAFFT</code> does not reverse-complement
+opposite-strand records by default, unflipped reverse accessions align
+as false outliers and drop out silently during Module 5 occupancy
+filtering. Forward and reverse k-mer match counts per accession are
+written to <code>tables/LOG_STRAND_&lt;marker&gt;.csv</code>, while
+records that share 20-mers with neither strand remain unflipped so
+non-homologous contaminants stay visible.</p>
+<p>In the reference dataset, <em>Portulaca oleracea</em> and <em>P.
+pilosa</em> <em>matK</em> records and outgroup accessions of
+<em>atpI-atpH</em> and <em>ndhA</em> were deposited in reverse
+orientation alongside 502 ingroup records concentrated in <em>rpL16</em>
+(<code>156</code>), <em>rpl32-trnL</em> (<code>150</code>),
+<em>psbA-trnH</em> (<code>126</code>) and <em>psbE-petL</em>
+(<code>45</code>). Without strand normalization, those accessions fail
+Module 5 occupancy filters and drop out unrecorded;
+<code>fix_strand = TRUE</code> rescues them, accounting for
+<code>120</code> of <code>690</code> retained ingroup sequences in
+<em>rpL16</em>, <code>119</code> of <code>532</code> in
+<em>psbA-trnH</em>, <code>140</code> of <code>167</code> in
+<em>rpl32-trnL</em> and <code>40</code> of <code>137</code> in
+<em>psbE-petL</em>. Because Module 2 orients ingroup and outgroup pools
+separately, whole-pool strand disagreement between them is checked later
+when Module 4 joins both pools
+(<code>reversed_relative_to_ingroup</code>).</p>
+<p>Passing <code>preserve_iupac = TRUE</code> retains partial nucleotide
+ambiguity codes (<code>R</code>, <code>Y</code>, <code>S</code>,
+<code>W</code>, <code>K</code>, <code>M</code>, <code>B</code>,
+<code>D</code>, <code>H</code>, <code>V</code>) instead of collapsing
+them to <code>N</code>. Likelihood kernels in <code>ModelTest-NG</code>
+and <code>RAxML-NG</code> evaluate <code>R</code> as an exact
+<code>A</code>-or-<code>G</code> state constraint, whereas collapsing
+ambiguity codes via <code>preserve_iupac = FALSE</code> discards
+heterozygous polymorphic signal in multicopy nuclear loci such as ITS.
+Raw and post-filtering ambiguity rates
+(<code>mean_fraction_ambiguous_*</code> and
+<code>n_sites_ambiguous_*</code>) are written to the alignment manifest
+so loci with elevated polymorphism can be inspected directly.</p>
+<p>Occupancy thresholds (<code>min_non_gap_fraction</code>,
+<code>max_missing_fraction</code>,
+<code>min_masked_alignment_length</code>) apply only to masked
+alignments and are skipped whenever
+<code>mask_alignment_regions = FALSE</code>. Every threshold and masking
+flag is logged in <code>2_MAFFT_*/logs/LOG_alignment_run_info.txt</code>
+and <code>TABLE_marker_alignment_summary_&lt;marker&gt;.csv</code>, and
+cached locus alignments are reused only when all five parameter values
+match the previous run.</p>
+<p><code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment()</a></code> runs on the ingroup
+(<code>mask_alignment_regions = TRUE</code>), where dozens to hundreds
+of sequences per locus stabilize column-profile scores, but is disabled
+for the outgroup (<code>mask_alignment_regions = FALSE</code>). Because
+outgroup alignments contain only <code>1</code> to <code>66</code>
+divergent accessions per locus, independent outgroup masking collapses
+<em>rbcL</em> from <code>1,629</code> to <code>67</code> bp and
+<em>psbA-trnH</em> from <code>377</code> to <code>1</code> bp, causing
+those rooting terminals to fail Module 5 occupancy filters. Outgroup
+column masking therefore waits until Module 5, where ingroup and
+outgroup sequences are aligned and masked together against one shared
+column profile.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Align ingroup sequences and mask alignments using the automated batch pipeline</span></span>
 <span><span class="va">ingroup_alignment_manifest</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_alignment_pipeline.html">run_alignment_pipeline</a></span><span class="op">(</span></span>
@@ -430,47 +411,48 @@ set.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="op">!</span><span class="va">outgroup_alignment_manifest</span><span class="op">$</span><span class="va">masking_applied</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-3-evaluate-phylogenetic-signal-and-screen-ingroup-markers">Module 3: evaluate phylogenetic signal and screen ingroup
-markers<a class="anchor" aria-label="anchor" href="#module-3-evaluate-phylogenetic-signal-and-screen-ingroup-markers"></a>
+<h3 id="module-3-evaluate-phylogenetic-signal-and-screen-ingroup-loci">Module 3: evaluate phylogenetic signal and screen ingroup loci<a class="anchor" aria-label="anchor" href="#module-3-evaluate-phylogenetic-signal-and-screen-ingroup-loci"></a>
 </h3>
-<p>Although orthologous loci can be accurately aligned, not all
-contribute equally to phylogenetic inference. Differences in
-evolutionary rate, substitution saturation, sequence completeness, and
-structural anomalies may reduce the phylogenetic information contained
-within individual loci or introduce systematic bias into concatenated
-analyses. Consequently, each marker should be evaluated before inclusion
-in the final multilocus dataset.</p>
-<p>The <code><a href="../reference/run_marker_screening.html">run_marker_screening()</a></code> function performs an
-automated quality assessment of the ingroup alignments generated in
-Module 2. During screening, substitution saturation is evaluated first
-using regression-based statistics to identify loci in which multiple
-substitutions may have eroded the underlying phylogenetic signal. The
-function screens each locus with a regression of uncorrected p-distance
-against a Gamma-corrected K80 distance (Kimura, 1980; Jin &amp; Nei,
-1990) with a gamma shape of 1 (<code>gamma_shape</code>), and rejects
-loci whose slope falls below the retention threshold; the thresholds of
-0.3 and 0.5 (0.3 to flag a locus, 0.5 to keep it) were set with that
-shape. The function then removes, in each locus, every sequence whose
-mean maximum-likelihood distance to the other sequences of the locus
-(<code><a href="https://klausvigo.github.io/phangorn/reference/dist.hamming.html" class="external-link">phangorn::dist.ml</a></code>) is above Q3 + 1.5 IQR of those means
-(<code>detect_outlier_sequences()</code>). In the reference run it
-removed 290 sequences from the 14 loci retained (<code>rbcL</code> 52,
-<code>psbA-trnH</code> 39, <code>trnS-trnG</code> 33, <code>ITS</code>
-29, <code>trnQ-rps16</code> 29, <code>rpL16</code> 27, and 81 in the
-other eight), under 250 species of 66 genera, most in
-<em>Echinocereus</em> (35), <em>Gymnocalycium</em> (21),
-<em>Mammillaria</em> (20), <em>Epithelantha</em> (15) and
-<em>Opuntia</em> (15). The removed sequences are listed in
+<p>Public Cactaceae clusters that align cleanly in Module 2 can still
+harbour fast-saturating intergenic spacers or misidentified outlier
+sequences that distort concatenated branch lengths. Module 3
+(<code><a href="../reference/run_marker_screening.html">run_marker_screening()</a></code>) screens each masked ingroup
+alignment against two quantitative failure modes before taxonomic
+integration: multiple-hit substitution saturation across the locus as a
+whole, and individual accessions whose pairwise evolutionary distance
+departs sharply from the rest of the alignment.</p>
+<p>To test for substitution saturation,
+<code><a href="../reference/run_marker_screening.html">run_marker_screening()</a></code> regresses uncorrected pairwise
+<em>p</em>-distance against gamma-corrected <code>K80</code> distance
+(Kimura, 1980; Jin &amp; Nei, 1990) computed with
+<code>gamma_shape = 1</code>. Loci whose regression slope drops below
+<code>saturation_keep_cutoff = 0.5</code> (with <code>0.3</code> as the
+severe-saturation diagnostic flag calibrated under
+<code>gamma_shape = 1</code>) or that fail minimum length
+(<code>min_aln_len_to_retain = 200</code>) and taxon-count
+(<code>min_nseq_to_retain = 100</code>) thresholds are excluded. Within
+each surviving locus, <code>detect_outlier_sequences()</code> removes
+accessions whose mean ML pairwise distance
+(<code><a href="https://klausvigo.github.io/phangorn/reference/dist.hamming.html" class="external-link">phangorn::dist.ml</a></code>) exceeds <code>Q3 + 1.5 * IQR</code>. In
+the reference run, outlier screening removed 290 sequences across 14
+retained loci, led by <em>rbcL</em> (<code>52</code>),
+<em>psbA-trnH</em> (<code>39</code>), <em>trnS-trnG</em>
+(<code>33</code>), <code>ITS</code> (<code>29</code>),
+<em>trnQ-rps16</em> (<code>29</code>) and <em>rpL16</em>
+(<code>27</code>), plus <code>81</code> across the other eight loci.
+Those 290 excluded records spanned 250 species in 66 genera, including
+<em>Echinocereus</em> (<code>35</code>), <em>Gymnocalycium</em>
+(<code>21</code>), <em>Mammillaria</em> (<code>20</code>),
+<em>Epithelantha</em> (<code>15</code>) and <em>Opuntia</em>
+(<code>15</code>).</p>
+<p>Every removed sequence, regression slope and length summary is
+recorded in
 <code>3_Saturation/SUPP_TABLE_marker_screening_summary.csv</code>
-(column <code>removed</code>).</p>
-<p>Loci and sequences that fail the thresholds are excluded from the
-following modules. The function writes the retained markers and a
-diagnostic table with the saturation statistics, sequence length
-distributions, outliers and filtering decision for each locus. The
-retained markers are combined with the corresponding outgroup sequences
-in Module 4.</p>
+(column <code>removed</code>), while the surviving ingroup locus
+alignments are written to <code>3_Saturation/filtered_markers/</code>
+for taxonomic reconciliation with the outgroup pool in Module 4.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Sub-select markers with stable saturation regression slopes (slope &gt; 0.5)</span></span>
+<code class="sourceCode R"><span><span class="co"># Sub-select loci with stable saturation regression slopes (slope &gt; 0.5)</span></span>
 <span><span class="va">screening_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_marker_screening.html">run_marker_screening</a></span><span class="op">(</span></span>
 <span>  fasta_folder <span class="op">=</span> <span class="st">"2_MAFFT_Cactaceae/alignments"</span>,</span>
 <span>  out_base <span class="op">=</span> <span class="st">"3_Saturation"</span>,</span>
@@ -478,7 +460,7 @@ in Module 4.</p>
 <span>  min_aln_len_to_retain <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  min_nseq_to_retain <span class="op">=</span> <span class="fl">100</span>,</span>
 <span>  <span class="co"># Reporting only, and only for the loci that have an outgroup counterpart. Which outgroup</span></span>
-<span>  <span class="co"># markers have none is Module 4's business, not this module's.</span></span>
+<span>  <span class="co"># loci have none is Module 4's business, not this module's.</span></span>
 <span>  <span class="co"># The summary table gains n_outgroup and n_total so a rejected locus can be</span></span>
 <span>  <span class="co"># seen to carry outgroup data. No retention decision here depends on the outgroup.</span></span>
 <span>  outgroup_folder <span class="op">=</span> <span class="st">"2_MAFFT_Outgroup/alignments"</span>,</span>
@@ -486,96 +468,65 @@ in Module 4.</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="module-4-integrate-and-decouple-ingroup-and-outgroup-markers">Module 4: integrate and decouple ingroup and outgroup markers<a class="anchor" aria-label="anchor" href="#module-4-integrate-and-decouple-ingroup-and-outgroup-markers"></a>
+<h3 id="module-4-integrate-and-decouple-ingroup-and-outgroup-loci">Module 4: integrate and decouple ingroup and outgroup loci<a class="anchor" aria-label="anchor" href="#module-4-integrate-and-decouple-ingroup-and-outgroup-loci"></a>
 </h3>
-<p>The previous modules retrieve, align and evaluate ingroup and
-outgroup sequences separately. Before concatenation, the two datasets
-are curated against the checklist, so synonyms, infraspecific names and
-spelling variants are rejected, not resolved.</p>
-<p>In the reference run, the module rejected 329 of the 1529 GenBank
-names of the ingroup, which carry 962 of its 5527 records: 291 binomials
-(879 records), 26 infraspecific names (23 of them of accepted species),
-9 hybrid names, 2 binomials with a hyphenated epithet and one invalid
-name. Among the 291 binomials, 36 belong to 16 genera the checklist does
-not accept, led by <em>Loxanthocereus</em> (13), and nine read as
-spelling or gender variants of accepted epithets (for example
-<em>Ariocarpus agavioides</em> for <em>A. agavoides</em>). The rejected
-names are listed in
+<p>Modules 1 through 3 process ingroup and outgroup sequences
+independently without taxonomic synonym filtering. Before joint
+realignment, <code><a href="../reference/integrate_and_clean_markers.html">integrate_and_clean_markers()</a></code> links both pools
+to cached GenBank accession metadata and reconciles every ingroup
+organism label strictly against accepted binomials in the
+Caryophyllales.org checklist (<code><a href="../reference/phylocactus_checklist.html">phylocactus_checklist()</a></code>),
+rejecting unaccepted synonyms, infraspecific trinomials, hybrids and
+orthographic variants rather than attempting fuzzy name resolution.</p>
+<p>In the October 2026 reference run, checklist reconciliation rejected
+329 of the 1,529 raw ingroup GenBank organism names (<code>962</code> of
+<code>5,527</code> ingroup sequence records). Those 329 rejected labels
+comprised 291 unaccepted binomials (<code>879</code> records), 26
+infraspecific trinomials (<code>23</code> under accepted species), nine
+hybrid formulas, two hyphenated epithets and one invalid designation.
+Among the 291 rejected binomials, 36 fall in 16 unaccepted segregate
+genera led by <em>Loxanthocereus</em> (<code>13</code>), while nine
+reflect gender or spelling variants of accepted epithets such as
+<em>Ariocarpus agavioides</em> for <em>A. agavoides</em>; all rejected
+records are audited in
 <code>4_Cleaned/tables/TABLE_raw_with_acceptance.csv</code>
-(<code>record_status</code> = <code>rejected_ingroup</code>).</p>
-<p>So that outgroup divergence does not inflate the informativeness
-metrics of the ingroup (parsimony informative sites, alignment length),
-<code><a href="../reference/integrate_and_clean_markers.html">integrate_and_clean_markers()</a></code> writes its outputs to
-separate subdirectories:</p>
-<ol style="list-style-type: decimal">
-<li>
-<code>4_Cleaned/cleaned_markers_ingroup</code>: Contains curated
-sequences exclusively for accepted <strong>Cactaceae</strong> species,
-preserved for single-locus analyses.</li>
-<li>
-<code>4_Cleaned/cleaned_markers_outgroup</code>: Contains
-corresponding outgroup sequences (<em>Portulaca</em>,
+(<code>record_status = "rejected_ingroup"</code>).</p>
+<p>Distant Portulacineae outgroups widen total alignment span and
+inflate parsimony-informative site counts relative to variation inside
+Cactaceae alone. To keep ingroup-only variation auditable,
+<code><a href="../reference/integrate_and_clean_markers.html">integrate_and_clean_markers()</a></code> exports three decoupled FASTA
+subdirectories inside <code>4_Cleaned/</code>:
+<code>cleaned_markers_ingroup</code> (accepted Cactaceae species only),
+<code>cleaned_markers_outgroup</code> (<em>Portulaca</em>,
 <em>Anacampseros</em>, <em>Talinopsis</em>, <em>Grahamia</em>,
-<em>Talinum</em>, <em>Talinella</em>).</li>
-<li>
-<code>4_Cleaned/cleaned_markers_joint</code>: Contains the
-integrated ingroup and outgroup sequences prepared for joint realignment
-in Module 5.</li>
-<li>
-<code>4_Cleaned/tables</code>: Contains the complete taxonomic
-synthesis and curation table suite:
-<ul>
-<li>
-<code>TABLE_taxonomic_backbone_molecular_matrix.csv</code>: Master
-taxonomic matrix anchored to all accepted species in the checklist. Has
-GenBank accession columns (<code>sid_&lt;marker&gt;</code>),
-Caryophyllales.org UUIDs, and standardized placeholder columns for
-phylogenetic inclusion (<code>retained_in_phylogeny</code>) and
-conservation status (<code>iucn_redlist_category</code>).</li>
-<li>
-<code>TABLE_dataset_species_summary.csv</code>: Global dataset-level
-synthesis reporting total species in the checklist, raw GenBank species
-recovered, accepted vs. rejected species counts, outgroups retained,
-total unique taxa in the joint dataset, and overall checklist recovery
-percentage, plus the number of standardized loci mined per taxonomic
-group (<strong>Cactaceae</strong>, <strong>Anacampserotaceae</strong>,
-<strong>Portulacaceae</strong>, <strong>Talinaceae</strong>) at Stage
-1.</li>
-<li>
-<code>TABLE_species_curation_status.csv</code>: Taxon-level master
-registry detailing acceptance status, source classification
-(<code>accepted_ingroup</code>, <code>rejected_ingroup</code>,
-<code>accepted_outgroup</code>), and retained multi-marker occupancy for
-every species retrieved.</li>
-<li>
-<code>TABLE_marker_metrics_ingroup.csv</code>,
+<em>Talinum</em> and <em>Talinella</em>), and
+<code>cleaned_markers_joint</code> (combined FASTA files passed to
+Module 5).</p>
+<p>Alongside the FASTA directories and
+<code>4_Cleaned/logs/LOG_clean_integration_summary.txt</code>,
+<code>4_Cleaned/tables/</code> records the full taxonomic and alignment
+audit trail. Taxon-level registries comprise
+<code>TABLE_taxonomic_backbone_molecular_matrix.csv</code> (a master
+checklist table storing Caryophyllales.org UUIDs,
+<code>sid_&lt;marker&gt;</code> accessions,
+<code>retained_in_phylogeny</code> and
+<code>iucn_redlist_category</code>),
+<code>TABLE_dataset_species_summary.csv</code> (checklist recovery rates
+and locus counts across <strong>Cactaceae</strong>,
+<strong>Anacampserotaceae</strong>, <strong>Portulacaceae</strong> and
+<strong>Talinaceae</strong>), and
+<code>TABLE_species_curation_status.csv</code>. Locus- and
+sequence-level registries comprise decoupled metrics
+(<code>TABLE_marker_metrics_ingroup.csv</code>,
 <code>TABLE_marker_metrics_outgroup.csv</code>,
-<code>TABLE_marker_metrics_joint.csv</code>: Decoupled molecular
-alignment metrics (length, gaps, GC content, variable sites, parsimony
-informative sites) calculated independently for the accepted ingroup,
-outgroups, and joint datasets.</li>
-<li>
-<code>TABLE_marker_summary.csv</code>: Per-marker comparative
-summary calculating the parsimony informative site inflation ratio
-(<code>pis_inflation_ratio = pis_joint / pis_ingroup</code>) and taxon
-retention percentages.</li>
-<li>
-<code>TABLE_species_marker_sid_matrix.csv</code>,
+<code>TABLE_marker_metrics_joint.csv</code>), parsimony-informative site
+inflation ratios (<code>TABLE_marker_summary.csv</code>,
+<code>pis_inflation_ratio = pis_joint / pis_ingroup</code>), sequence
+deduplication logs (<code>TABLE_species_marker_sid_matrix.csv</code>,
 <code>TABLE_sequence_registry_with_acceptance.csv</code>,
-<code>TABLE_duplicate_resolution_species_marker.csv</code>: Full
-sequence-level traceability and deduplication audit registries.</li>
-<li>
-<code>TABLE_checklist_provenance.json</code>: Per-run checklist
-provenance record (<code>checklist_file</code>,
-<code>checklist_export_date</code>, <code>checklist_md5</code>,
-<code>n_checklist_names</code>, <code>package_version</code>, and
-<code>run_timestamp</code>).</li>
-</ul>
-</li>
-<li>
-<code>4_Cleaned/logs</code>: Contains the integration and curation
-log (<code>LOG_clean_integration_summary.txt</code>).</li>
-</ol>
+<code>TABLE_duplicate_resolution_species_marker.csv</code>), and
+checklist checksum provenance
+(<code>TABLE_checklist_provenance.json</code>).</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Integrate datasets against the accepted names of the checklist and export decoupled directories</span></span>
 <span><span class="fu"><a href="../reference/integrate_and_clean_markers.html">integrate_and_clean_markers</a></span><span class="op">(</span></span>
@@ -594,68 +545,60 @@ log (<code>LOG_clean_integration_summary.txt</code>).</li>
 <span>  <span class="co"># its ingroup resolution. Left empty; see the note below.</span></span>
 <span>  readmit_markers <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  readmit_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="co"># Alignment-free homology check, ingroup against outgroup, per marker.</span></span>
+<span>  <span class="co"># Alignment-free homology check, ingroup against outgroup, per locus.</span></span>
 <span>  homology_check <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><code>trnT-psbD</code> shows why a locus is not readmitted on
-coverage alone. Its outgroup sample is large (53 sequences, of 52
-<em>Portulaca</em> species and one <em>Talinopsis</em>, against 57
-ingroup sequences), but the two sets are not the same region: 0.062 of
-the outgroup 20-mers occur in the unmasked ingroup sequences, all of
-them on the opposite strand and none on the same one, against 0.27 to
-0.58 for <code>trnL_trnF</code>, <code>matK</code> and
-<code>rbcL</code>. Since <code>trnT-psbD</code> fails Module 3,
-<code>homology_check</code> does not report it; the value is the same
-measure applied to the alignments of Module 2,
-<code>PhyloCactus:::.marker_homology_share("2_MAFFT_Cactaceae/alignments/ALN_clean_input_trnT-psbD.fasta", "2_MAFFT_Outgroup/alignments/ALN_masked_final_trnT-psbD.fasta")</code>,
-and it is 0.043 on the masked ingroup alignment. The median length is
-666 bp in the ingroup and 1347 bp in the outgroup.</p>
-<p><code>homology_check</code> detects this case, which neither counts
-nor a coverage table can show. For each marker present on both sides, it
-measures the fraction of outgroup k-mers that occur in the ingroup
-sequences of the same name, writes
-<code>4_Cleaned/tables/TABLE_marker_homology_check.csv</code>, and warns
-for the markers below both thresholds. The measure is alignment-free, so
-a low value cannot be corrected by a better alignment: it separates
-sequences that are difficult to align from sequences of different
-regions. It does not block, because a low value on a fast-evolving locus
-calls for inspection and is reported, not used to exclude.</p>
+<p>The rejected spacer <em>trnT-psbD</em> illustrates why outgroup
+sample size alone cannot justify readmitting a locus dropped in Module
+3. Although GenBank yields 53 outgroup sequences (<code>52</code>
+<em>Portulaca</em> species and one <em>Talinopsis</em>, median length
+<code>1,347</code> bp) alongside 57 ingroup sequences (median
+<code>666</code> bp), the two clusters cover non-homologous segments.
+Only <code>0.062</code> of outgroup 20-mers appear in unmasked ingroup
+<em>trnT-psbD</em> (<code>0.043</code> after masking, all on the
+opposite strand), compared with <code>0.27</code> to <code>0.58</code>
+on the forward strand across <em>trnL-trnF</em>, <em>matK</em> and
+<em>rbcL</em> when measured on the Module 2 alignments
+(<code>PhyloCactus:::.marker_homology_share()</code>).</p>
+<p>Enabling <code>homology_check = TRUE</code> automates that
+alignment-free 20-mer comparison across every retained locus shared by
+ingroup and outgroup, writing
+<code>4_Cleaned/tables/TABLE_marker_homology_check.csv</code> and
+issuing a warning whenever forward-strand k-mer overlap falls below
+threshold. Because k-mer sharing is evaluated prior to joint alignment,
+low overlap distinguishes non-homologous regions or opposite-strand
+pools from genuinely fast-evolving orthologous spacers that warrant
+manual inspection rather than blind exclusion.</p>
 </div>
 <div class="section level3">
-<h3 id="module-5-joint-realignment-of-curated-markers">Module 5: joint realignment of curated markers<a class="anchor" aria-label="anchor" href="#module-5-joint-realignment-of-curated-markers"></a>
+<h3 id="module-5-joint-realignment-of-curated-loci">Module 5: joint realignment of curated loci<a class="anchor" aria-label="anchor" href="#module-5-joint-realignment-of-curated-loci"></a>
 </h3>
-<p>Ingroup and outgroup markers were aligned separately in Module 2, and
-concatenating separate alignments can shift indel boundaries at the
-junction between divergent lineages and bias branch lengths.</p>
-<p>The <code><a href="../reference/run_joint_realignment.html">run_joint_realignment()</a></code> function executes multiple
-sequence alignment using <code>MAFFT</code> on the joint marker FASTA
-files, followed by alignment quality masking with <code>DECIPHER</code>.
-This sets the hypothesis of positional homology for the complete
-taxonomic sampling before supermatrix assembly, and it is the single
-point at which masking is applied to the outgroup.</p>
-<p>This module also applies a per-sequence occupancy filter
-(<code>min_non_gap_fraction</code>, <code>max_missing_fraction</code>).
-Sequences that arrive as short fragments fail the filter and disappear
-from the supermatrix; the affected terminals are recorded in
-<code>5_MAFFT_Cleaned/LOG_SEQ_FILTER_&lt;marker&gt;.csv</code> with
-<code>Retained = FALSE</code>.</p>
-<p>The threshold is a fraction of the alignment width, which is set by
-the longest sequences of the ingroup. An outgroup accession that covers
-a shorter amplicon of the same region therefore fails on length alone.
-In the reference dataset this affects the <em>Portulaca</em> sequences
-of <code>trnL_trnF</code>. Losing them removes most of the terminals on
-the branch that holds the outgroup, and with them the information that
-dates the deepest calibrated nodes.</p>
-<p>Three arguments address this. <code>rooting_pattern</code> exempts
-nothing but names, in a warning, any rooting terminal removed by the
-filter, so the loss is reported where it occurs.
-<code>protect_pattern</code> retains matching terminals regardless of
-occupancy. <code>protect_markers</code> restricts that exemption to the
-named marker: an exemption applied to the whole matrix retains every
-short fragment of every protected terminal in every locus, which raises
-the gap fraction of the supermatrix and destabilizes those terminals
-during inference. Restricting it to the loci that lose rooting terminals
-keeps them without that cost.</p>
+<p>Separate <code>MAFFT</code> alignments of ingroup and outgroup pools
+cannot be concatenated directly without misplacing indel boundaries
+between Cactaceae and Portulacineae and distorting root branch lengths.
+In Module 5, <code><a href="../reference/run_joint_realignment.html">run_joint_realignment()</a></code> realigns each combined
+locus in <code>4_Cleaned/cleaned_markers_joint</code> with
+<code>MAFFT</code> and applies <code><a href="https://rdrr.io/pkg/DECIPHER/man/MaskAlignment.html" class="external-link">DECIPHER::MaskAlignment()</a></code>
+once across the complete taxon sample, providing the sole masking pass
+applied to outgroup sequences.</p>
+<p>After joint masking, <code><a href="../reference/run_joint_realignment.html">run_joint_realignment()</a></code> filters
+individual sequences against <code>min_non_gap_fraction = 0.30</code>
+and <code>max_missing_fraction = 0.30</code>, logging dropped terminals
+with <code>Retained = FALSE</code> in
+<code>5_MAFFT_Cleaned/LOG_SEQ_FILTER_&lt;marker&gt;.csv</code>. Because
+alignment width is dictated by longer ingroup amplicons, valid outgroup
+accessions sequenced across a shorter nested primer pair can fail
+fractional occupancy on length alone, as happens for <em>Portulaca</em>
+<em>trnL-trnF</em> sequences needed to anchor deep calibrated nodes.</p>
+<p>Three paired arguments protect rooting coverage without polluting the
+supermatrix with fragmentary sequences across every locus. While
+<code>rooting_pattern</code> triggers an explicit warning whenever an
+outgroup terminal fails occupancy filtering,
+<code>protect_pattern</code> combined with
+<code>protect_markers = "trnL_trnF"</code> restricts the occupancy
+exemption strictly to outgroup sequences in <em>trnL-trnF</em>,
+preserving the <em>Portulaca</em> rooting terminals without retaining
+short outgroup fragments across the other twelve loci.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/run_joint_realignment.html">run_joint_realignment</a></span><span class="op">(</span></span>
 <span>  input_dir <span class="op">=</span> <span class="st">"4_Cleaned/cleaned_markers_joint"</span>,</span>
@@ -671,40 +614,41 @@ keeps them without that cost.</p>
 <div class="section level3">
 <h3 id="module-6-construct-the-multilocus-supermatrix">Module 6: construct the multilocus supermatrix<a class="anchor" aria-label="anchor" href="#module-6-construct-the-multilocus-supermatrix"></a>
 </h3>
-<p>The curated and realigned loci are concatenated into a multilocus
-supermatrix for partitioned maximum-likelihood inference.</p>
-<p>The tree inferred from it is a total-evidence estimate dominated by
-the plastid partitions: 11 of its 13 partitions are plastid, and the two
-nuclear ones are <code>ITS</code> and <code>pepC_like</code>. Passing
-<code>outgroup_pattern</code> runs
-<code><a href="../reference/report_marker_group_coverage.html">report_marker_group_coverage()</a></code> on the loci that enter the
-matrix. It counts the ingroup and outgroup terminals carrying sequence
-in each locus and warns when either side is empty.</p>
-<p>The <code><a href="../reference/run_concatenation_pipeline.html">run_concatenation_pipeline()</a></code> function combines the
-aligned markers, matches taxa across loci, inserts missing data
-characters (<code>-</code>) where accessions are absent, and calculates
-the exact nucleotide coordinates defining every gene partition. The
-module generates concatenated alignments in FASTA (<code>.fasta</code>),
-PHYLIP (<code>.phy</code>), and NEXUS (<code>.nex</code>) formats,
-exports partition schemes formatted for <code>RAxML-NG</code> and
-<code>IQ-TREE</code>, and writes
-<code>TABLE_partition_informativeness_comparison.csv</code> comparing
-ingroup versus joint parsimony informative sites across all partitions.
-It also updates the “Final loci retained” rows of
-<code>4_Cleaned/tables/TABLE_dataset_species_summary.csv</code> (written
-provisionally by Module 4) in place, replacing them with the true
-post-realignment counts now that Module 5’s joint realignment may have
-dropped individual taxa from a locus.</p>
-<p><code>exclude_markers</code> names the loci left out of this
-supermatrix. The excluded names are written to the run log and to
-<code>logs_and_qc/TABLE_markers_excluded.csv</code>, and a name matching
-no alignment raises a warning, so a misspelled name cannot leave a locus
-in the matrix unnoticed.</p>
-<p>Set <code>exclude_markers = NULL</code> to build the full matrix.
-<code>phyC</code> is left out of the matrix below by the author’s choice
-for this analysis. The exclusion is a property of this matrix;
-<code>phyC</code> remains the more discriminating of the two nuclear
-markers for molecular identification (Module 14).</p>
+<p>Module 6 concatenates the jointly realigned locus alignments into a
+partitioned multilocus supermatrix for model selection and ML inference.
+In the default 13-locus configuration, 11 partitions derive from the
+plastome (<em>atpB-rbcL</em>, <em>matK</em>, <em>ndhF-rpl32</em>,
+<em>psbA-trnH</em>, <em>psbE-petL</em>, <em>rbcL</em>, <em>rpL16</em>,
+<em>rpl32-trnL</em>, <em>trnL-trnF</em>, <em>trnQ-rps16</em> and
+<em>trnS-trnG</em>) and two from the nuclear genome (ITS and
+<em>pepC-like</em>), while <code>outgroup_pattern</code> invokes
+<code><a href="../reference/report_marker_group_coverage.html">report_marker_group_coverage()</a></code> to tabulate ingroup and
+family-by-family outgroup representation per partition.</p>
+<p>During concatenation, <code><a href="../reference/run_concatenation_pipeline.html">run_concatenation_pipeline()</a></code>
+matches terminal labels across alignments, fills unsampled
+taxon-by-locus cells with gap characters (<code>-</code>), and writes
+the supermatrix in FASTA (<code>.fasta</code>), PHYLIP
+(<code>.phy</code>) and NEXUS (<code>.nex</code>) formats alongside
+partition definitions for <code>ModelTest-NG</code>,
+<code>RAxML-NG</code> and <code>IQ-TREE</code>. It also exports
+<code>TABLE_partition_informativeness_comparison.csv</code> and updates
+the final retained-locus rows of
+<code>4_Cleaned/tables/TABLE_dataset_species_summary.csv</code> in place
+to reflect any terminals removed during Module 5 occupancy
+filtering.</p>
+<p>We can omit named loci from a supermatrix via
+<code>exclude_markers</code> without deleting their Module 5 alignments,
+while logging exclusions to
+<code>logs_and_qc/TABLE_markers_excluded.csv</code> and warning if a
+requested name matches no file. Below,
+<code>exclude_markers = "phyC"</code> leaves nuclear <em>phyC</em> out
+of the 13-locus phylogenetic supermatrix (set
+<code>exclude_markers = NULL</code> to retain all 14 screened loci),
+while <em>phyC</em> remains active in the 15-locus molecular
+identification library of Stage 5 (Tutorial 5). The resulting
+partitioned supermatrix in <code>6_Concatenated/</code> feeds directly
+into <a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html">Tutorial
+2: Phylogenetic inference and divergence time estimation</a>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/run_concatenation_pipeline.html">run_concatenation_pipeline</a></span><span class="op">(</span></span>
 <span>  input_dir <span class="op">=</span> <span class="st">"5_MAFFT_Cleaned/aligned_markers"</span>,</span>
@@ -717,19 +661,6 @@ markers for molecular identification (Module 14).</p>
 <span>  exclude_markers <span class="op">=</span> <span class="st">"phyC"</span>   <span class="co"># NULL to retain all loci</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-</div>
-<div class="section level2">
-<h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
-</h2>
-<p>Stage 1 ends with the curated markers, the partitioned supermatrix
-and its partition scheme, and the tables documenting each curation
-step.</p>
-<p>Tutorial 2 infers the maximum-likelihood phylogeny with
-<code>RAxML-NG</code>, estimates branch support, and dates the tree by
-penalized likelihood with <code>treePL</code>.</p>
-<p><a href="https://beeamerino.github.io/PhyloCactus/articles/tutorial-2-cactus-phylogeny-inference.html">Continue
-to Tutorial 2: Phylogenetic inference and divergence time
-estimation</a></p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
