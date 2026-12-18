@@ -43,7 +43,7 @@ query's own specimen."><meta property="og:image" content="https://beeamerino.git
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Evaluate Specimen-Holdout Identification Rates of the Barcoding Library</h1>
-      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/master/R/barcoding_rates.R" class="external-link"><code>R/barcoding_rates.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/beeamerino/PhyloCactus/blob/v0.5.10/R/barcoding_rates.R" class="external-link"><code>R/barcoding_rates.R</code></a></small>
       <div class="d-none name"><code>evaluate_identification_rates.Rd</code></div>
     </div>
 
@@ -293,7 +293,7 @@ taxonomic classification of microbiome sequences. <em>Microbiome</em>, 6, 140.
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">rates_df</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">tmp_rates</span>, <span class="st">"TABLE_rates.csv"</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">bench</span> <span class="op">&lt;-</span> <span class="fu">evaluate_identification_rates</span><span class="op">(</span>output_dir <span class="op">=</span> <span class="va">tmp_rates</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Reusing existing identification-rate tables in /tmp/Rtmpk60anz/phylocactus_id_rates_example.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Reusing existing identification-rate tables in /tmp/RtmpseVbJd/phylocactus_id_rates_example.</span>
 <span class="r-in"><span><span class="va">bench</span><span class="op">$</span><span class="va">rates</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="st">"stratum"</span>, <span class="st">"queries"</span>, <span class="st">"precision_species"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   method stratum queries precision_species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 IdTaxa present       1                 1</span>

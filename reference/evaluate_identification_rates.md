@@ -288,7 +288,7 @@ rates_df <- data.frame(
 )
 utils::write.csv(rates_df, file.path(tmp_rates, "TABLE_rates.csv"), row.names = FALSE)
 bench <- evaluate_identification_rates(output_dir = tmp_rates, overwrite = FALSE)
-#> Reusing existing identification-rate tables in /tmp/Rtmpk60anz/phylocactus_id_rates_example.
+#> Reusing existing identification-rate tables in /tmp/RtmpseVbJd/phylocactus_id_rates_example.
 bench$rates[, c("method", "stratum", "queries", "precision_species")]
 #>   method stratum queries precision_species
 #> 1 IdTaxa present       1                 1
