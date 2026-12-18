@@ -9,7 +9,7 @@
 
 #' Path to the checklist of Cactaceae (Korotkova et al. 2021)
 #'
-#' Returns the path of the local copy of the checklist of Caryophyllales.org (Korotkova *et al*. 2021)
+#' Returns the path of the local copy of the taxonomic checklist of Caryophyllales.org
 #' that the modules read to reconcile species names. The checklist is not distributed with the package:
 #' its use for this work is permitted, its redistribution is not. A user requests it from the team of
 #' Caryophyllales.org (<https://caryophyllales.org>), who send it as an Excel workbook with one sheet
@@ -126,12 +126,17 @@ phylocactus_checklist <- function(path = NULL) {
 
 #' Write per-run checklist provenance JSON alongside pipeline outputs
 #' @noRd
-.write_checklist_provenance_json <- function(json_path, checklist_path, n_checklist_names, run_timestamp = Sys.time()) {
+.write_checklist_provenance_json <- function(json_path, checklist_path, n_checklist_names, run_timestamp = Sys.time(), extra_fields = list()) {
   rec <- .checklist_provenance_record(
     checklist_path = checklist_path,
     n_checklist_names = n_checklist_names,
     run_timestamp = run_timestamp
   )
+  if (length(extra_fields) > 0L) {
+    for (nm in names(extra_fields)) {
+      rec[[nm]] <- extra_fields[[nm]]
+    }
+  }
   keys <- names(rec)
   body <- vapply(seq_along(keys), function(i) {
     comma <- if (i < length(keys)) "," else ""
@@ -141,6 +146,40 @@ phylocactus_checklist <- function(path = NULL) {
   dir.create(dirname(json_path), recursive = TRUE, showWarnings = FALSE)
   writeLines(enc2utf8(lines), con = json_path, useBytes = TRUE)
   invisible(rec)
+}
+
+#' Read flat checklist provenance JSON written by .write_checklist_provenance_json() without external dependencies
+#' @noRd
+.read_checklist_provenance_json <- function(json_path) {
+  if (!file.exists(json_path)) return(NULL)
+  lines <- tryCatch(readLines(json_path, warn = FALSE, encoding = "UTF-8"), error = function(e) NULL)
+  if (is.null(lines)) return(NULL)
+  out <- list()
+  for (ln in lines) {
+    m <- regexec('^\\s*"([^"]+)":\\s*(.+?)\\s*,?\\s*$', ln)
+    h <- regmatches(ln, m)[[1]]
+    if (length(h) == 3L) {
+      key <- h[2]
+      val <- h[3]
+      if (identical(val, "null")) {
+        out[[key]] <- NA_character_
+      } else if (identical(val, "true")) {
+        out[[key]] <- TRUE
+      } else if (identical(val, "false")) {
+        out[[key]] <- FALSE
+      } else if (grepl('^".*"$', val)) {
+        s <- substring(val, 2L, nchar(val) - 1L)
+        s <- gsub('\\"', '"', s, fixed = TRUE)
+        s <- gsub("\\\\", "\\", s, fixed = TRUE)
+        out[[key]] <- s
+      } else if (grepl("^-?[0-9]+$", val)) {
+        out[[key]] <- as.integer(val)
+      } else {
+        out[[key]] <- suppressWarnings(as.numeric(val))
+      }
+    }
+  }
+  if (length(out) == 0L) NULL else out
 }
 
 #' Detect open or provisional taxonomic nomenclature (sp., spp., aff., cf., hybr., hybrid formulas, isolate codes)

@@ -40,7 +40,8 @@ field and flagged in the accession report.
 \details{
 Alongside \verb{<marker>_clean_names.fasta}, every run writes two audit files in \code{output_clean_dir}:
 \verb{<marker>_clean_names_provenance.json} (checklist file name, export date, \code{checklist_md5}, number
-of checklist names read, \code{PhyloCactus} version and ISO-8601 run timestamp) and
+of checklist names read, \code{PhyloCactus} version, ISO-8601 run timestamp, \code{input_fasta_md5} and
+\code{on_missing}, checked on repeat calls when \code{force_process = FALSE}) and
 \verb{<marker>_clean_names_dropped_or_flagged.csv} (\code{accession}, \code{original_name}, \code{reason}, \code{locus},
 \code{action} and \code{selection_criterion}), classifying each unmatched or deduplicated record as
 \code{"provisional_name"} (open nomenclature such as \code{sp.}, \code{spp.}, \code{aff.}, \code{cf.}, \code{hybr.}, hybrid

@@ -1,103 +1,103 @@
 analysis_id,analysis_label,metric,tree_1,tree_2,n_common_tips,distance
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Zuntini,FocalTree,60,0.19298245614035087
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Thompson,FocalTree,60,0.38596491228070173
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Amaral,FocalTree,60,0.42105263157894735
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,deVos,FocalTree,60,0.22807017543859648
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Carruthers,FocalTree,60,0.5087719298245614
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Thompson,Zuntini,60,0.3157894736842105
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Amaral,Zuntini,60,0.42105263157894735
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,deVos,Zuntini,60,0.14035087719298245
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Carruthers,Zuntini,60,0.47368421052631576
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Amaral,Thompson,60,0.5087719298245614
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,deVos,Thompson,60,0.38596491228070173
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Carruthers,Thompson,60,0.49122807017543857
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,deVos,Amaral,60,0.40350877192982454
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Carruthers,Amaral,60,0.5964912280701754
-A1_shared_species_all,A1. Shared species across all comparative trees,RF,Carruthers,deVos,60,0.45614035087719296
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Zuntini,FocalTree,60,0.14272617951694755
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Thompson,FocalTree,60,0.26555618011930904
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Amaral,FocalTree,60,0.25109972312474277
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,deVos,FocalTree,60,0.13469642078418162
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Carruthers,FocalTree,60,0.35000136659005243
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Thompson,Zuntini,60,0.25724182990822236
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Amaral,Zuntini,60,0.26310768549724695
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,deVos,Zuntini,60,0.11586557212728515
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Carruthers,Zuntini,60,0.3551241266099852
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Amaral,Thompson,60,0.28692973762171325
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,deVos,Thompson,60,0.28468609159592934
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Carruthers,Thompson,60,0.33917303480849315
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,deVos,Amaral,60,0.24289001810225053
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Carruthers,Amaral,60,0.3548948061566545
-A1_shared_species_all,A1. Shared species across all comparative trees,DPI,Carruthers,deVos,60,0.3284942183597685
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,RF,Thompson,FocalTree,530,0.573055028462998
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,RF,Amaral,FocalTree,530,0.6413662239089184
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,RF,Carruthers,FocalTree,530,0.6148007590132827
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,RF,Amaral,Thompson,530,0.6850094876660342
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,RF,Carruthers,Thompson,530,0.6470588235294118
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,RF,Carruthers,Amaral,530,0.6641366223908919
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,DPI,Thompson,FocalTree,530,0.2791240140790003
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,DPI,Amaral,FocalTree,530,0.3075120860660984
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,DPI,Carruthers,FocalTree,530,0.3113029949445268
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,DPI,Amaral,Thompson,530,0.37691826976426746
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,DPI,Carruthers,Thompson,530,0.34772710730722556
-A2_shared_species_mined,A2. Shared species across GenBank-mined trees,DPI,Carruthers,Amaral,530,0.3722617319758617
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Zuntini,FocalTree,86,0.4939759036144578
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Thompson,FocalTree,86,0.4939759036144578
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Amaral,FocalTree,86,0.5301204819277109
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,deVos,FocalTree,86,0.40963855421686746
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Carruthers,FocalTree,86,0.6024096385542169
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Thompson,Zuntini,86,0.6265060240963856
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Amaral,Zuntini,86,0.6144578313253012
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,deVos,Zuntini,86,0.43373493975903615
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Carruthers,Zuntini,86,0.6385542168674698
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Amaral,Thompson,86,0.6144578313253012
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,deVos,Thompson,86,0.5903614457831325
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Carruthers,Thompson,86,0.6626506024096386
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,deVos,Amaral,86,0.5060240963855421
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Carruthers,Amaral,86,0.6385542168674698
-A3_shared_genera,A3. Shared genera across all comparative trees,RF,Carruthers,deVos,86,0.5542168674698795
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Zuntini,FocalTree,86,0.2410597112784385
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Thompson,FocalTree,86,0.2984985014705799
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Amaral,FocalTree,86,0.31289777279136466
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,deVos,FocalTree,86,0.20825801793922602
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Carruthers,FocalTree,86,0.35858923800994474
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Thompson,Zuntini,86,0.3480110893393614
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Amaral,Zuntini,86,0.34862061977954917
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,deVos,Zuntini,86,0.1918027704654031
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Carruthers,Zuntini,86,0.41960722261700467
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Amaral,Thompson,86,0.3453477562317747
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,deVos,Thompson,86,0.32321756527767587
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Carruthers,Thompson,86,0.3858124954613399
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,deVos,Amaral,86,0.25534616043410263
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Carruthers,Amaral,86,0.39765541192786674
-A3_shared_genera,A3. Shared genera across all comparative trees,DPI,Carruthers,deVos,86,0.39777625004695577
-A4_all_present_species,A4. All present species across full trees,RF,Zuntini,FocalTree,160,0.8350071736011477
-A4_all_present_species,A4. All present species across full trees,RF,Thompson,FocalTree,814,0.49642857142857144
-A4_all_present_species,A4. All present species across full trees,RF,Amaral,FocalTree,711,0.54375
-A4_all_present_species,A4. All present species across full trees,RF,deVos,FocalTree,103,0.8806523350630097
-A4_all_present_species,A4. All present species across full trees,RF,Carruthers,FocalTree,835,0.5222078482104355
-A4_all_present_species,A4. All present species across full trees,RF,Thompson,Zuntini,129,0.8574784651527017
-A4_all_present_species,A4. All present species across full trees,RF,Amaral,Zuntini,121,0.8460161145926589
-A4_all_present_species,A4. All present species across full trees,RF,deVos,Zuntini,116,0.46113989637305697
-A4_all_present_species,A4. All present species across full trees,RF,Carruthers,Zuntini,130,0.8650442477876106
-A4_all_present_species,A4. All present species across full trees,RF,Amaral,Thompson,712,0.5262353540499236
-A4_all_present_species,A4. All present species across full trees,RF,deVos,Thompson,106,0.8798701298701299
-A4_all_present_species,A4. All present species across full trees,RF,Carruthers,Thompson,797,0.5240690281562217
-A4_all_present_species,A4. All present species across full trees,RF,deVos,Amaral,89,0.875
-A4_all_present_species,A4. All present species across full trees,RF,Carruthers,Amaral,729,0.5303623898139079
-A4_all_present_species,A4. All present species across full trees,RF,Carruthers,deVos,103,0.8832951945080092
-A4_all_present_species,A4. All present species across full trees,DPI,Zuntini,FocalTree,160,0.9307806547334677
-A4_all_present_species,A4. All present species across full trees,DPI,Thompson,FocalTree,814,0.5981815235333868
-A4_all_present_species,A4. All present species across full trees,DPI,Amaral,FocalTree,711,0.6136491581992264
-A4_all_present_species,A4. All present species across full trees,DPI,deVos,FocalTree,103,0.9558753599326759
-A4_all_present_species,A4. All present species across full trees,DPI,Carruthers,FocalTree,835,0.5785965980430687
-A4_all_present_species,A4. All present species across full trees,DPI,Thompson,Zuntini,129,0.9466909857630093
-A4_all_present_species,A4. All present species across full trees,DPI,Amaral,Zuntini,121,0.9324770622667494
-A4_all_present_species,A4. All present species across full trees,DPI,deVos,Zuntini,116,0.6019452460903418
-A4_all_present_species,A4. All present species across full trees,DPI,Carruthers,Zuntini,130,0.9512107434042644
-A4_all_present_species,A4. All present species across full trees,DPI,Amaral,Thompson,712,0.6183130090345506
-A4_all_present_species,A4. All present species across full trees,DPI,deVos,Thompson,106,0.9586977663223706
-A4_all_present_species,A4. All present species across full trees,DPI,Carruthers,Thompson,797,0.6199478263708187
-A4_all_present_species,A4. All present species across full trees,DPI,deVos,Amaral,89,0.9557052753930838
-A4_all_present_species,A4. All present species across full trees,DPI,Carruthers,Amaral,729,0.6409900202598996
-A4_all_present_species,A4. All present species across full trees,DPI,Carruthers,deVos,103,0.9644296233426417
+A1_shared_species_all,60 shared species (6 trees),RF,Zuntini,FocalTree,60,0.19298245614035087
+A1_shared_species_all,60 shared species (6 trees),RF,Thompson,FocalTree,60,0.3333333333333333
+A1_shared_species_all,60 shared species (6 trees),RF,Amaral,FocalTree,60,0.42105263157894735
+A1_shared_species_all,60 shared species (6 trees),RF,deVos,FocalTree,60,0.22807017543859648
+A1_shared_species_all,60 shared species (6 trees),RF,Carruthers,FocalTree,60,0.5087719298245614
+A1_shared_species_all,60 shared species (6 trees),RF,Thompson,Zuntini,60,0.2631578947368421
+A1_shared_species_all,60 shared species (6 trees),RF,Amaral,Zuntini,60,0.42105263157894735
+A1_shared_species_all,60 shared species (6 trees),RF,deVos,Zuntini,60,0.14035087719298245
+A1_shared_species_all,60 shared species (6 trees),RF,Carruthers,Zuntini,60,0.47368421052631576
+A1_shared_species_all,60 shared species (6 trees),RF,Amaral,Thompson,60,0.47368421052631576
+A1_shared_species_all,60 shared species (6 trees),RF,deVos,Thompson,60,0.2982456140350877
+A1_shared_species_all,60 shared species (6 trees),RF,Carruthers,Thompson,60,0.5087719298245614
+A1_shared_species_all,60 shared species (6 trees),RF,deVos,Amaral,60,0.40350877192982454
+A1_shared_species_all,60 shared species (6 trees),RF,Carruthers,Amaral,60,0.5964912280701754
+A1_shared_species_all,60 shared species (6 trees),RF,Carruthers,deVos,60,0.45614035087719296
+A1_shared_species_all,60 shared species (6 trees),DPI,Zuntini,FocalTree,60,0.14272617951694755
+A1_shared_species_all,60 shared species (6 trees),DPI,Thompson,FocalTree,60,0.22913820863342116
+A1_shared_species_all,60 shared species (6 trees),DPI,Amaral,FocalTree,60,0.25109972312474277
+A1_shared_species_all,60 shared species (6 trees),DPI,deVos,FocalTree,60,0.13469642078418162
+A1_shared_species_all,60 shared species (6 trees),DPI,Carruthers,FocalTree,60,0.35000136659005243
+A1_shared_species_all,60 shared species (6 trees),DPI,Thompson,Zuntini,60,0.22512714255246985
+A1_shared_species_all,60 shared species (6 trees),DPI,Amaral,Zuntini,60,0.26310768549724695
+A1_shared_species_all,60 shared species (6 trees),DPI,deVos,Zuntini,60,0.11586557212728515
+A1_shared_species_all,60 shared species (6 trees),DPI,Carruthers,Zuntini,60,0.3551241266099852
+A1_shared_species_all,60 shared species (6 trees),DPI,Amaral,Thompson,60,0.2283552555689217
+A1_shared_species_all,60 shared species (6 trees),DPI,deVos,Thompson,60,0.22152612196695015
+A1_shared_species_all,60 shared species (6 trees),DPI,Carruthers,Thompson,60,0.3129807051602224
+A1_shared_species_all,60 shared species (6 trees),DPI,deVos,Amaral,60,0.24289001810225053
+A1_shared_species_all,60 shared species (6 trees),DPI,Carruthers,Amaral,60,0.3548948061566545
+A1_shared_species_all,60 shared species (6 trees),DPI,Carruthers,deVos,60,0.3284942183597685
+A2_shared_species_mined,524 shared species (4 mined trees),RF,Thompson,FocalTree,524,0.5297504798464492
+A2_shared_species_mined,524 shared species (4 mined trees),RF,Amaral,FocalTree,524,0.6391554702495201
+A2_shared_species_mined,524 shared species (4 mined trees),RF,Carruthers,FocalTree,524,0.6122840690978887
+A2_shared_species_mined,524 shared species (4 mined trees),RF,Amaral,Thompson,524,0.6602687140115163
+A2_shared_species_mined,524 shared species (4 mined trees),RF,Carruthers,Thompson,524,0.6103646833013435
+A2_shared_species_mined,524 shared species (4 mined trees),RF,Carruthers,Amaral,524,0.6621880998080614
+A2_shared_species_mined,524 shared species (4 mined trees),DPI,Thompson,FocalTree,524,0.24970730473779826
+A2_shared_species_mined,524 shared species (4 mined trees),DPI,Amaral,FocalTree,524,0.3076296065341922
+A2_shared_species_mined,524 shared species (4 mined trees),DPI,Carruthers,FocalTree,524,0.31039092017370645
+A2_shared_species_mined,524 shared species (4 mined trees),DPI,Amaral,Thompson,524,0.34240018795491706
+A2_shared_species_mined,524 shared species (4 mined trees),DPI,Carruthers,Thompson,524,0.34400119764987397
+A2_shared_species_mined,524 shared species (4 mined trees),DPI,Carruthers,Amaral,524,0.37290403330110294
+A3_shared_genera,86 shared genera (6 trees),RF,Zuntini,FocalTree,86,0.4939759036144578
+A3_shared_genera,86 shared genera (6 trees),RF,Thompson,FocalTree,86,0.39759036144578314
+A3_shared_genera,86 shared genera (6 trees),RF,Amaral,FocalTree,86,0.5301204819277109
+A3_shared_genera,86 shared genera (6 trees),RF,deVos,FocalTree,86,0.40963855421686746
+A3_shared_genera,86 shared genera (6 trees),RF,Carruthers,FocalTree,86,0.6024096385542169
+A3_shared_genera,86 shared genera (6 trees),RF,Thompson,Zuntini,86,0.6024096385542169
+A3_shared_genera,86 shared genera (6 trees),RF,Amaral,Zuntini,86,0.6144578313253012
+A3_shared_genera,86 shared genera (6 trees),RF,deVos,Zuntini,86,0.43373493975903615
+A3_shared_genera,86 shared genera (6 trees),RF,Carruthers,Zuntini,86,0.6385542168674698
+A3_shared_genera,86 shared genera (6 trees),RF,Amaral,Thompson,86,0.5301204819277109
+A3_shared_genera,86 shared genera (6 trees),RF,deVos,Thompson,86,0.5060240963855421
+A3_shared_genera,86 shared genera (6 trees),RF,Carruthers,Thompson,86,0.6506024096385542
+A3_shared_genera,86 shared genera (6 trees),RF,deVos,Amaral,86,0.5060240963855421
+A3_shared_genera,86 shared genera (6 trees),RF,Carruthers,Amaral,86,0.6385542168674698
+A3_shared_genera,86 shared genera (6 trees),RF,Carruthers,deVos,86,0.5542168674698795
+A3_shared_genera,86 shared genera (6 trees),DPI,Zuntini,FocalTree,86,0.2410597112784385
+A3_shared_genera,86 shared genera (6 trees),DPI,Thompson,FocalTree,86,0.22819252687706604
+A3_shared_genera,86 shared genera (6 trees),DPI,Amaral,FocalTree,86,0.31289777279136466
+A3_shared_genera,86 shared genera (6 trees),DPI,deVos,FocalTree,86,0.20825801793922602
+A3_shared_genera,86 shared genera (6 trees),DPI,Carruthers,FocalTree,86,0.35858923800994474
+A3_shared_genera,86 shared genera (6 trees),DPI,Thompson,Zuntini,86,0.29331407146733524
+A3_shared_genera,86 shared genera (6 trees),DPI,Amaral,Zuntini,86,0.34862061977954917
+A3_shared_genera,86 shared genera (6 trees),DPI,deVos,Zuntini,86,0.1918027704654031
+A3_shared_genera,86 shared genera (6 trees),DPI,Carruthers,Zuntini,86,0.41960722261700467
+A3_shared_genera,86 shared genera (6 trees),DPI,Amaral,Thompson,86,0.2637683841976568
+A3_shared_genera,86 shared genera (6 trees),DPI,deVos,Thompson,86,0.2624831762541142
+A3_shared_genera,86 shared genera (6 trees),DPI,Carruthers,Thompson,86,0.3716672761060362
+A3_shared_genera,86 shared genera (6 trees),DPI,deVos,Amaral,86,0.25534616043410263
+A3_shared_genera,86 shared genera (6 trees),DPI,Carruthers,Amaral,86,0.39765541192786674
+A3_shared_genera,86 shared genera (6 trees),DPI,Carruthers,deVos,86,0.39777625004695577
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Zuntini,FocalTree,160,0.8350071736011477
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Thompson,FocalTree,806,0.49125168236877526
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Amaral,FocalTree,711,0.54375
+A4_all_present_species,"1,722 present species (6 full trees)",RF,deVos,FocalTree,103,0.8806523350630097
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Carruthers,FocalTree,835,0.5222078482104355
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Thompson,Zuntini,128,0.8530805687203792
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Amaral,Zuntini,121,0.8460161145926589
+A4_all_present_species,"1,722 present species (6 full trees)",RF,deVos,Zuntini,116,0.46113989637305697
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Carruthers,Zuntini,130,0.8650442477876106
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Amaral,Thompson,702,0.5225409836065573
+A4_all_present_species,"1,722 present species (6 full trees)",RF,deVos,Thompson,105,0.8738738738738738
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Carruthers,Thompson,789,0.5139205842081241
+A4_all_present_species,"1,722 present species (6 full trees)",RF,deVos,Amaral,89,0.875
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Carruthers,Amaral,729,0.5303623898139079
+A4_all_present_species,"1,722 present species (6 full trees)",RF,Carruthers,deVos,103,0.8832951945080092
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Zuntini,FocalTree,160,0.9307806547334677
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Thompson,FocalTree,806,0.5730506279780053
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Amaral,FocalTree,711,0.6136491581992264
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,deVos,FocalTree,103,0.9558753599326759
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Carruthers,FocalTree,835,0.5785965980430687
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Thompson,Zuntini,128,0.9426208850894942
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Amaral,Zuntini,121,0.9324770622667494
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,deVos,Zuntini,116,0.6019452460903418
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Carruthers,Zuntini,130,0.9512107434042644
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Amaral,Thompson,702,0.6060535929626003
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,deVos,Thompson,105,0.9542709887442277
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Carruthers,Thompson,789,0.6076612563614779
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,deVos,Amaral,89,0.9557052753930838
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Carruthers,Amaral,729,0.6409900202598996
+A4_all_present_species,"1,722 present species (6 full trees)",DPI,Carruthers,deVos,103,0.9644296233426417

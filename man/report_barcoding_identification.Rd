@@ -38,8 +38,7 @@ them together. For the run, a set of CSV files: \verb{REPORT_<run_name>_answer.c
 }
 \details{
 The report has nine sections: (1) query and route; (2) answer per locus; (3) reading across loci,
-descriptive only, since the loci are never combined into one call
-plan); (4) alternatives under the threshold, marked not assigned: IdTaxa gives one path per query,
+descriptive only, since the loci are never combined into one call; (4) alternatives under the threshold, marked not assigned: IdTaxa gives one path per query,
 so the alternatives are that path when it falls under the threshold and, in state 2, the species
 of the named genus in the library; (5) how far to trust each locus: the wrong-species rates of the validation and
 the per-genus discrimination of \code{\link[=summarise_barcoding_genus_discrimination]{summarise_barcoding_genus_discrimination()}}; (6) sampling of the

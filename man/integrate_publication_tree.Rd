@@ -9,27 +9,47 @@ integrate_publication_tree(
   summary_chronogram_path,
   constraints_path = NULL,
   out_dir,
-  collapse_cutoff = 0.7
+  collapse_cutoff = 0.7,
+  constraint_tree_path = NULL,
+  node_min_tips = 10L,
+  group_min_tips = 10L
 )
 }
 \arguments{
 \item{ml_support_tree_path}{Character. Best ML support tree path.}
 
-\item{summary_chronogram_path}{Character. Chronogram path with HPD annotations.}
+\item{summary_chronogram_path}{Character. Chronogram path (Newick or \code{TreeAnnotator} NEXUS with HPD annotations).}
 
-\item{constraints_path}{Not used in this version; accepted so that earlier calls still run.}
+\item{constraints_path}{Optional character path (or data frame) for \code{cactus_constraints.csv}
+(or a constraint tree file if a \code{.tree}/\code{.tre} path is supplied). When \code{NULL}, uses the
+distributed \code{cactus_constraints.csv} if its terminals match the input phylogeny.}
 
 \item{out_dir}{Character. Publication figures directory.}
 
-\item{collapse_cutoff}{Numeric. Felsenstein Bootstrap Proportion (FBP) threshold below which weakly supported nodes are collapsed into soft polytomies (0.0 to 1.0; default 0.70; collapsing 840 of 1171 free nodes in the reference dataset).}
+\item{collapse_cutoff}{Numeric. Felsenstein Bootstrap Proportion (FBP) threshold below which weakly
+supported nodes are collapsed into soft polytomies (\code{0.0} to \code{1.0}; default \code{0.70}, collapsing
+\code{840} of \verb{1,171} free nodes in the reference dataset).}
+
+\item{constraint_tree_path}{Optional character path to the topological constraint tree
+(\code{cactus_constraints.tree}) used to distinguish constrained nodes (\verb{Fixed by constraint tree})
+from estimated bootstrap support classes.}
+
+\item{node_min_tips}{Integer. Minimum descendant terminal count for plotting internal node support
+circles on large trees (\verb{>= 30} tips). Defaults to \code{10L}.}
+
+\item{group_min_tips}{Integer. Minimum terminal count for level-4 right-hand clade bars on large
+trees (\verb{>= 50} tips). Defaults to \code{10L}.}
 }
 \value{
 A data frame listing exported figure files and threshold parameters.
 }
 \description{
-Maps statistical support values (e.g., Felsenstein Bootstrap Proportions, FBP) onto nodes of the
-final chronogram and maximum-likelihood phylogeny. Nodes with support below \code{collapse_cutoff} are
-collapsed into soft polytomies in the figures.
+Maps statistical support values (Felsenstein Bootstrap Proportions, FBP) and topological
+constraint status onto internal nodes of the maximum-likelihood phylogeny and the dated summary
+chronogram. Weakly supported nodes below \code{collapse_cutoff} are collapsed into soft polytomies in
+the maximum-likelihood tree, right-hand clade bars display non-overlapping group names with
+italicized genus names and \code{(n)} terminal counts when taxonomic annotations are available, and
+the chronogram includes an uncoloured geological epoch strip above an \code{Age (Ma)} axis every \verb{5 Ma}.
 }
 \examples{
 # Needs the folders of a run

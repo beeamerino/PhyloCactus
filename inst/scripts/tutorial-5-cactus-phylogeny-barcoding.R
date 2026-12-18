@@ -1,5 +1,5 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 5 - Stage 5, Module 14: molecular identification (11_barcoding/)
+# PhyloCactus 0.5.10: Tutorial 5 - Stage 5, Module 14: molecular identification (11_barcoding/)
 # -------------------------------------------------------------
 # Steps 1 to 11 of Module 14: assembly (with own data, if any), curation, screening, reference
 # library, validation folds, barcode gap, classification of those folds, negative controls, the
@@ -334,12 +334,21 @@ save_fig <- function(p, name, width, height) {
 }
 # The sequences of the library: one per accession, identical sequences of a species collapsed
 lib_records <- utils::read.csv("11_barcoding/4_library/TABLE_barcoding_collapsed_identical.csv")
-lib_loci <- sort(sub("^LIB_(.*)\\.fasta$", "\\1", list.files("11_barcoding/4_library", pattern = "^LIB_.*\\.fasta$")),
-                 method = "radix")
+raw_lib_loci <- sort(sub("^LIB_(.*)\\.fasta$", "\\1", list.files("11_barcoding/4_library", pattern = "^LIB_.*\\.fasta$")),
+                     method = "radix")
+nuclear_set <- c("ITS", "pepC_like", "phyC")
+lib_loci <- c(sort(setdiff(raw_lib_loci, nuclear_set), method = "radix"),
+              sort(intersect(raw_lib_loci, nuclear_set), method = "radix"))
+locus_display <- function(x) gsub("_", "-", as.character(x))
+locus_expr <- function(x) {
+  disp <- locus_display(x)
+  parse(text = ifelse(disp == "ITS", "\"ITS\"",
+               ifelse(disp == "any locus", "\"any locus\"", paste0("italic(\"", disp, "\")"))))
+}
 lib_records <- lib_records[!as.logical(lib_records$collapsed) & lib_records$locus %in% lib_loci, ]
 lib_records$genus <- sub("_.*$", "", lib_records$species)
 
-# Accepted species of the checklist (Korotkova et al. 2021) and the genera with a native species in
+# Accepted species of the Caryophyllales.org checklist and the genera with a native species in
 # Chile (sheet Facts_Cactaceae)
 checklist_file <- phylocactus_checklist()
 accepted <- as.data.frame(readxl::read_excel(checklist_file, sheet = "Cactaceae"))
@@ -389,21 +398,24 @@ for (l in lib_loci) {
   save_fig(patchwork::wrap_plots(p_occ, p_aln, ncol = 1, heights = c(1, 5)) + phylocactus_panel_tags(), paste0("Figure_TB1_alignment_", l), 10, 8)
 }
 
-# TB2. Presence of each locus in each species, species ordered by genus, drawn as the marker presence
-# heatmap of Tutorial 3 (decision TB2-a, 15-10); the number of sequences is in the library table
+# TB2. Presence of each locus in each species, species ordered by genus, loci in canonical 12 plastid + 3 nuclear order
 species_locus <- as.data.frame(table(species = lib_records$species, locus = lib_records$locus))
 species_locus$present <- species_locus$Freq > 0
+species_locus$locus <- factor(as.character(species_locus$locus), levels = lib_loci)
 species_locus$species <- factor(species_locus$species, levels = rev(sort(unique(lib_records$species), method = "radix")))
+n_plastid_tb2 <- sum(!(lib_loci %in% nuclear_set))
 p_tb2 <- ggplot(species_locus, aes(locus, species, fill = present)) +
   scale_fill_manual(values = c(phylocactus_colours("neutral")[["fill"]], phylocactus_colours("sequential")[["700"]]),
                     name = "Present", labels = c("No", "Yes")) +
   geom_tile() +
+  geom_vline(xintercept = n_plastid_tb2 + 0.5, linetype = "dotted", colour = neutral[["text"]], linewidth = 0.4) +
+  scale_x_discrete(labels = locus_expr) +
   theme_phylocactus(base_size = 10) +
   labs(x = NULL, y = paste0(length(unique(lib_records$species)), " species, ordered by genus")) +
   theme(
     axis.text.y = element_blank(),
     axis.ticks.y = element_blank(),
-    axis.text.x = element_text(angle = 45, hjust = 1, face = "italic"),
+    axis.text.x = element_text(angle = 45, hjust = 1),
     panel.grid.major = element_blank(),
     panel.grid.minor = element_blank()
   )
@@ -414,13 +426,14 @@ funnel <- utils::read.csv("11_barcoding/4_library/TABLE_barcoding_funnel.csv")
 funnel <- funnel[funnel$locus %in% lib_loci, ]
 funnel$after_exclusion <- funnel$accessions_curated - funnel$accessions_excluded_nonhomologous
 funnel_long <- data.frame(
-  locus = rep(funnel$locus, 4),
+  locus = factor(rep(funnel$locus, 4), levels = lib_loci, labels = locus_display(lib_loci)),
   stage = factor(rep(c("assembled", "curated", "homologous", "library"), each = nrow(funnel)),
                  levels = c("assembled", "curated", "homologous", "library")),
   accessions = c(funnel$accessions_assembled, funnel$accessions_curated, funnel$after_exclusion,
                  funnel$accessions_after_collapse))
+tb3_labeller <- as_labeller(function(x) ifelse(x == "ITS", "\"ITS\"", paste0("bolditalic(\"", x, "\")")), default = label_parsed)
 p_tb3 <- ggplot(funnel_long, aes(stage, accessions, group = locus)) + geom_line(colour = neutral[["line"]]) + geom_point(colour = neutral[["mark"]]) +
-  facet_wrap(~ locus, scales = "free_y") + labs(x = NULL, y = "Accessions") +
+  facet_wrap(~ locus, scales = "free_y", labeller = tb3_labeller) + labs(x = NULL, y = "Accessions") +
   theme_phylocactus() + theme(axis.text.x = element_text(angle = 45, hjust = 1))
 save_fig(p_tb3, "Figure_TB3_funnel", 10, 8)
 
@@ -437,19 +450,23 @@ lengths <- do.call(rbind, lapply(lib_loci, function(l) {
   rbind(data.frame(locus = l, stage = "before the cut", length = before),
         data.frame(locus = l, stage = "after the cut", length = after))
 }))
+lengths$locus <- factor(lengths$locus, levels = lib_loci)
 lengths$stage <- factor(lengths$stage, levels = c("before the cut", "after the cut"))
 p_len <- ggplot(lengths, aes(locus, length, fill = stage)) + geom_boxplot(outlier.size = 0.4) +
   scale_fill_manual(values = c("before the cut" = neutral[["fill"]],
                                "after the cut" = neutral[["mark"]])) +
+  scale_x_discrete(labels = locus_expr) +
   scale_y_log10() + labs(x = NULL, y = "Sequence length (bases)", fill = NULL) +
   theme_phylocactus() + theme(axis.text.x = element_text(angle = 45, hjust = 1))
 replicates <- as.data.frame(table(locus = lib_records$locus, species = lib_records$species))
 replicates <- replicates[replicates$Freq > 0, ]
+replicates$locus <- factor(as.character(replicates$locus), levels = lib_loci)
 replicates$class <- factor(cut(replicates$Freq, breaks = c(0, 1, 2, 5, Inf), labels = c("1", "2", "3 to 5", "6 or more")),
                            levels = c("6 or more", "3 to 5", "2", "1"))
 p_rep <- ggplot(replicates, aes(locus, fill = class)) + geom_bar() +
   scale_fill_manual(values = stats::setNames(unname(phylocactus_colours("outcome")[c("species correct", "genus correct", "wrong species", "wrong genus")]),
                                              c("6 or more", "3 to 5", "2", "1"))) +
+  scale_x_discrete(labels = locus_expr) +
   labs(x = NULL, y = "Species", fill = "Sequences per species") +
   theme_phylocactus() + theme(axis.text.x = element_text(angle = 45, hjust = 1))
 save_fig(patchwork::wrap_plots(p_len, p_rep, ncol = 1) + phylocactus_panel_tags(), "Figure_TB4_lengths_and_replicates", 9, 8)
@@ -512,6 +529,7 @@ cover_locus$fraction <- cover_locus$species / length(accepted)
 cover_locus$locus <- factor(cover_locus$locus, levels = cover_locus$locus[order(cover_locus$species)])
 p_tb7a <- ggplot(cover_locus, aes(fraction, locus)) + geom_col(fill = neutral[["mark"]]) +
   geom_text(aes(label = species), hjust = -0.2, size = 2.5) + scale_x_continuous(limits = c(0, 1)) +
+  scale_y_discrete(labels = locus_expr) +
   labs(x = paste0("Fraction of the ", length(accepted), " accepted species"), y = NULL) + theme_phylocactus()
 cover_genus <- data.frame(genus = names(accepted_genus), accepted = as.integer(accepted_genus))
 cover_genus$in_library <- as.integer(ifelse(is.na(lib_genus[cover_genus$genus]), 0L, lib_genus[cover_genus$genus]))

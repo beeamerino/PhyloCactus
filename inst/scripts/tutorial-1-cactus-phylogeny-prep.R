@@ -1,5 +1,5 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 1 - Stage 1, Modules 1 to 6: Data assembly and preparation
+# PhyloCactus 0.5.10: Tutorial 1 - Stage 1, Modules 1 to 6: Data assembly and preparation
 # -------------------------------------------------------------
 # This script covers Modules 1 to 6: sequence mining, alignment, screening and
 # concatenation.
@@ -62,7 +62,7 @@ outgroup_assembly <- assemble_outgroup_phylotar(
   # Talinopsis (107598) is Anacampserotaceae, not Talinaceae, despite the name and the adjacent id.
   #
   # Talinaceae roots the tree outside the ACP clade. With only Cactaceae, Anacampserotaceae and
-  # Portulacaceae in the matrix and the tree rooted on Portulacaceae, the grouping of Cactaceae with
+  # Portulacaceae in the supermatrix and the tree rooted on Portulacaceae, the grouping of Cactaceae with
   # Anacampserotaceae follows from the sampling and the rooting, and the data cannot prefer another
   # resolution. The relationship is not settled in the literature: Ramirez-Barahona et al. (2020)
   # recover Cactaceae with Anacampserotaceae; Zuntini et al. (2024) recover Anacampserotaceae with
@@ -156,7 +156,7 @@ print(outgroup_alignment_manifest[, c("marker", "masking_applied", "status")])
 stopifnot(all(!outgroup_alignment_manifest$masking_applied))
 
 # -------------------------------------------------------------
-# Module 3: evaluate phylogenetic signal and screen ingroup markers
+# Module 3: evaluate phylogenetic signal and screen ingroup loci
 # -------------------------------------------------------------
 screening_summary <- run_marker_screening(
   fasta_folder = "2_MAFFT_Cactaceae/alignments",
@@ -174,7 +174,7 @@ screening_summary <- run_marker_screening(
 )
 
 # -------------------------------------------------------------
-# Module 4: integrate and decouple ingroup and outgroup markers
+# Module 4: integrate and decouple ingroup and outgroup loci
 # -------------------------------------------------------------
 integrate_and_clean_markers(
   ingroup_dir = "3_Saturation/filtered_markers",
@@ -206,7 +206,7 @@ integrate_and_clean_markers(
 )
 
 # -------------------------------------------------------------
-# Module 5: joint realignment of curated markers
+# Module 5: joint realignment of curated loci
 # -------------------------------------------------------------
 # This is the single point at which the outgroup is masked, and the step that can drop
 # individual terminals from a locus without dropping the locus itself. Removed terminals
@@ -234,10 +234,10 @@ run_joint_realignment(
 # exclusions are echoed to the run log and written to logs_and_qc/TABLE_markers_excluded.csv,
 # and a name matching no alignment warns instead of passing silently.
 #
-# phyC is left out of the matrix by the author's choice for this analysis. The exclusion is a
-# property of this matrix; phyC remains the more discriminating of the two nuclear markers for
+# phyC is left out of the supermatrix by the author's choice for this analysis. The exclusion is a
+# property of this supermatrix; phyC remains the more discriminating of the two nuclear loci for
 # molecular identification (Module 14).
-# Set exclude_markers = NULL to build the full matrix.
+# Set exclude_markers = NULL to build the full supermatrix.
 #
 # outgroup_pattern is a named vector, not a single expression, so the coverage report resolves the
 # outgroup by family and writes n_<family>, n_<family>_covered and median_cov_<family>. A combined

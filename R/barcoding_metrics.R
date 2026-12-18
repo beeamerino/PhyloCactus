@@ -201,7 +201,7 @@ summarise_barcoding_metrics <- function(classifier_dir = file.path("11_barcoding
                correct_share = s$correct_rate, stringsAsFactors = FALSE)
   }))
   scheme_lab <- c(species = "Scheme E (species)", genus = "Scheme G (genus)")
-  for (l in sort(unique(curves$locus), method = "radix")) {
+  for (l in .bc_order_loci(unique(curves$locus))) {
     cv <- curves[curves$locus == l, , drop = FALSE]
     cv <- cv[order(cv$classifier, cv$scheme, cv$unassigned_share, cv$threshold), , drop = FALSE]
     pt <- points[points$locus == l, , drop = FALSE]
@@ -215,9 +215,15 @@ summarise_barcoding_metrics <- function(classifier_dir = file.path("11_barcoding
       ggplot2::scale_x_continuous(limits = c(0, 1)) + ggplot2::scale_y_continuous(limits = c(0, 1)) +
       ggplot2::scale_colour_manual(values = stats::setNames(unname(phylocactus_colours("categorical")[1:2]),
                                                              c("Nearest neighbour (t*)", "IdTaxa (60)"))) +
-      ggplot2::labs(title = l, x = "Unassigned share", y = "Correct at the rank of the scheme",
+      ggplot2::labs(title = .bc_display_locus(l), x = "Unassigned share", y = "Correct at the rank of the scheme",
                     colour = NULL, caption = "Circles: operating points. Correct: species in E, genus in G.") +
-      theme_phylocactus(base_size = 9) + ggplot2::theme(legend.position = "bottom")
+      theme_phylocactus(base_size = 9) +
+      ggplot2::theme(
+        legend.position = "bottom",
+        plot.title = ggplot2::element_text(
+          face = if (identical(as.character(l), "ITS")) "bold" else "bold.italic"
+        )
+      )
     .bc_gap_save(g, file.path(output_dir, paste0("FIG_barcoding_metrics_curve_", l)), width = 180, height = 100)
   }
   invisible(NULL)

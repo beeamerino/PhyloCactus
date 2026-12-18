@@ -23,20 +23,21 @@
 #' of bootstrap support of a node as Tutorial 3 draws them, with constrained nodes apart;
 #' `"neutral"` holds the greys of text, lines, rules, backgrounds and the marks of a single series
 #' (bars, histograms, segments, points); `"theme"` holds the colours of [theme_phylocactus()];
-#' `"iucn"` keeps the colours of
-#' the IUCN Red List categories.
+#' `"iucn"` keeps the colours of the IUCN Red List categories; `"trees"` gives the six-tree semantic
+#' palette of Module 13 ([plot_tree_space()]) in chronological order after `FocalTree`.
 #'
 #' @param role Character. One of `"categorical"`, `"outcome"`, `"state"`, `"sequential"`,
-#'   `"support"`, `"neutral"`, `"theme"` or `"iucn"`.
+#'   `"support"`, `"neutral"`, `"theme"`, `"iucn"` or `"trees"`.
 #' @return A character vector of hexadecimal colours, named by category where the role has
 #'   categories.
 #' @seealso [theme_phylocactus()], [scale_fill_iucn()].
 #' @examples
 #' phylocactus_colours("outcome")
+#' phylocactus_colours("trees")
 #' phylocactus_colours("categorical")[1:3]
 #' @export
 phylocactus_colours <- function(role = c("categorical", "outcome", "state", "sequential", "support", "neutral", "theme",
-                                          "iucn")) {
+                                          "iucn", "trees")) {
   role <- match.arg(role)
   switch(role,
     categorical = c(blue = "#2a78d6", orange = "#eb6834", aqua = "#1baf7a", yellow = "#eda100",
@@ -51,7 +52,9 @@ phylocactus_colours <- function(role = c("categorical", "outcome", "state", "seq
     theme = c(panel = "#F5F5F5", grid = "#FFFFFF", ticks = "#B3B3B3", axis_title = "#333333", axis_text = "#4D4D4D",
               title = "#262626", subtitle = "#666666", strip = "#E5E5E5"),
     iucn = c("EX" = "#000000", "EW" = "#5C155A", "CR" = "#D81E05", "EN" = "#FC7F3F", "VU" = "#F9E814",
-             "NT" = "#CCE226", "LC" = "#60C659", "DD" = "#D1D1C6", "NE" = "#FFFFFF"))
+             "NT" = "#CCE226", "LC" = "#60C659", "DD" = "#D1D1C6", "NE" = "#FFFFFF"),
+    trees = c(FocalTree = "#1B7837", Amaral = "#8A9A12", Zuntini = "#C2185B", deVos = "#48B058",
+              Thompson = "#0E7C86", Carruthers = "#6A1B9A"))
 }
 
 #' Theme of the Figures of PhyloCactus

@@ -1,5 +1,5 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 6 - Stage 5, Module 14: Identifying a sample (11_barcoding/10_identify/)
+# PhyloCactus 0.5.10: Tutorial 6 - Stage 5, Module 14: Identifying a sample (11_barcoding/10_identify/)
 # -------------------------------------------------------------
 # Worked examples of the identification of Module 14, one for each kind of input the package
 # accepts, all of them public records that are not in the library: a Sanger record, a specimen of
@@ -82,7 +82,7 @@ identify_barcoding_query("examples/MT387452.1.gb", run_name = "MT387452.1")
 
 # -------------------------------------------------------------
 # Example 7. Several samples at once, from a sample sheet (one row per sample; the input types are
-# those of the matrix of accepted inputs, inst/extdata/barcoding_accepted_inputs.csv).
+# those of the table of accepted inputs, inst/extdata/barcoding_accepted_inputs.csv).
 # -------------------------------------------------------------
 sheet <- data.frame(
   sample_id = c("LT745702.1", "PZ714536.1", "MN517611.1"),
@@ -148,3 +148,15 @@ answers <- list(
   "SRR26398994 (reads)" = file.path(id_dir, "SRR26398994", "REPORT_SRR26398994_answer.csv")
 )
 plot_barcoding_identification_summary(answers)
+
+# -------------------------------------------------------------
+# Identification rates of the library against its own records, own specimen set aside
+# (writes TABLE_rates.csv, TABLE_rates_rows.csv and RESULT_rates.txt in
+# 11_barcoding/12_identification_rates/, or reuses them when overwrite = FALSE)
+# -------------------------------------------------------------
+rates_benchmark <- evaluate_identification_rates(
+  library_dir = file.path("11_barcoding", "4_library"),
+  threshold_dir = file.path("11_barcoding", "9_threshold"),
+  output_dir = file.path("11_barcoding", "12_identification_rates")
+)
+print(rates_benchmark$rates)

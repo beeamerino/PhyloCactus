@@ -3,13 +3,13 @@
   "short_name": "PhyloCactus",
   "icons": [
     {
-      "src": "web-app-manifest-192x192.png?v=0.5.9",
+      "src": "web-app-manifest-192x192.png?v=0.5.10",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "web-app-manifest-512x512.png?v=0.5.9",
+      "src": "web-app-manifest-512x512.png?v=0.5.10",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

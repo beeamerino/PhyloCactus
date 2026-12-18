@@ -96,14 +96,20 @@ preprocess_partitions <- function(phy_matrix, part_file, raxml_path, output_dir 
   # prefix happened to produce it. Whether terminals were collapsed is reported by the return
   # attributes and by the presence of the reduced matrix, not asserted by the name.
   clean_part   <- file.path(output_dir, paste0(prefix, "_partitions_validated.txt"))
+  cache_meta   <- paste0(clean_part, ".cache_meta")
   prefix_check <- file.path(output_dir, prefix)
+  cached_reduced_phy <- paste0(prefix_check, ".raxml.reduced.phy")
+  phy_md5      <- if (file.exists(phy_matrix)) unname(tools::md5sum(phy_matrix)) else NA_character_
+  part_md5     <- if (file.exists(part_file)) unname(tools::md5sum(part_file)) else NA_character_
 
   if (!force_check && file.exists(clean_part)) {
-    message("CACHE: Partition map already validated, loading: ", clean_part)
-    cached_reduced_phy <- paste0(prefix_check, ".raxml.reduced.phy")
-    attr(clean_part, "was_reduced")  <- file.exists(cached_reduced_phy)
-    attr(clean_part, "analysed_phy") <- if (file.exists(cached_reduced_phy)) cached_reduced_phy else phy_matrix
-    return(clean_part)
+    if (.partition_cache_matches(cache_meta, phy_md5, part_md5, model_handling, cached_reduced_phy)) {
+      message("CACHE: Partition map already validated with identical inputs and parameters, loading: ", clean_part)
+      attr(clean_part, "was_reduced")  <- file.exists(cached_reduced_phy)
+      attr(clean_part, "analysed_phy") <- if (file.exists(cached_reduced_phy)) cached_reduced_phy else phy_matrix
+      return(clean_part)
+    }
+    message("CACHE INVALIDATED (alignment matrix, partition map, or model_handling changed), revalidating: ", clean_part)
   }
 
   # A reduced matrix left by an earlier check would be reported as the reduction of this one, and
@@ -156,10 +162,40 @@ preprocess_partitions <- function(phy_matrix, part_file, raxml_path, output_dir 
   }
 
   writeLines(out_lines, clean_part)
+  .write_partition_cache_meta(cache_meta, phy_md5, part_md5, model_handling, was_reduced)
 
   attr(clean_part, "was_reduced")   <- was_reduced
   attr(clean_part, "analysed_phy")  <- if (was_reduced) reduced_phy_file else phy_matrix
   return(clean_part)
+}
+
+#' Write sidecar cache metadata for preprocess_partitions()
+#' @noRd
+.write_partition_cache_meta <- function(meta_path, phy_md5, part_md5, model_handling, was_reduced) {
+  df <- data.frame(
+    phy_matrix_md5 = as.character(phy_md5),
+    part_file_md5 = as.character(part_md5),
+    model_handling = as.character(model_handling),
+    was_reduced = if (isTRUE(was_reduced)) "TRUE" else "FALSE",
+    stringsAsFactors = FALSE
+  )
+  write.dcf(df, file = meta_path)
+  invisible(meta_path)
+}
+
+#' Verify sidecar cache metadata for preprocess_partitions()
+#' @noRd
+.partition_cache_matches <- function(meta_path, phy_md5, part_md5, model_handling, reduced_phy_path) {
+  if (!file.exists(meta_path) || is.na(phy_md5) || is.na(part_md5)) return(FALSE)
+  mat <- tryCatch(read.dcf(meta_path), error = function(e) NULL)
+  if (is.null(mat) || nrow(mat) != 1L) return(FALSE)
+  req <- c("phy_matrix_md5", "part_file_md5", "model_handling", "was_reduced")
+  if (!all(req %in% colnames(mat))) return(FALSE)
+  if (!identical(unname(mat[1L, "phy_matrix_md5"]), phy_md5)) return(FALSE)
+  if (!identical(unname(mat[1L, "part_file_md5"]), part_md5)) return(FALSE)
+  if (!identical(unname(mat[1L, "model_handling"]), model_handling)) return(FALSE)
+  if (identical(unname(mat[1L, "was_reduced"]), "TRUE") && !file.exists(reduced_phy_path)) return(FALSE)
+  TRUE
 }
 
 #' Evaluate Nucleotide Substitution Models via ModelTest-NG

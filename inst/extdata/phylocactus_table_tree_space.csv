@@ -1,45 +1,45 @@
-analysis_id,tree,Dimension_1,Dimension_2,metric,analysis_label
-A1_shared_species_all,FocalTree,-0.08537735737514413,0.08488679534875959,RF,A1. Shared species across all comparative trees
-A1_shared_species_all,Zuntini,-0.04615643303677792,0.1042204261834086,RF,A1. Shared species across all comparative trees
-A1_shared_species_all,Thompson,0.05455194499183543,0.1564386476126564,RF,A1. Shared species across all comparative trees
-A1_shared_species_all,Amaral,-0.22857155957850142,-0.24121647631673393,RF,A1. Shared species across all comparative trees
-A1_shared_species_all,deVos,-0.04346230065221403,0.038725249312539595,RF,A1. Shared species across all comparative trees
-A1_shared_species_all,Carruthers,0.34901570565080187,-0.1430546421406303,RF,A1. Shared species across all comparative trees
-A2_shared_species_mined,FocalTree,0.1220574483859127,-0.0837059674120552,RF,A2. Shared species across GenBank-mined trees
-A2_shared_species_mined,Thompson,0.2667061922214925,-0.1729850809315927,RF,A2. Shared species across GenBank-mined trees
-A2_shared_species_mined,Amaral,-0.3953529235080054,-0.13599397683612682,RF,A2. Shared species across GenBank-mined trees
-A2_shared_species_mined,Carruthers,0.006589282900600421,0.39268502517977466,RF,A2. Shared species across GenBank-mined trees
-A3_shared_genera,FocalTree,-0.11813495304609194,-0.032302482363723864,RF,A3. Shared genera across all comparative trees
-A3_shared_genera,Zuntini,-0.007096500698219797,-0.28803749785859606,RF,A3. Shared genera across all comparative trees
-A3_shared_genera,Thompson,-0.26404767790078704,0.2635202214805624,RF,A3. Shared genera across all comparative trees
-A3_shared_genera,Amaral,-0.03473058632324545,0.027734032066740043,RF,A3. Shared genera across all comparative trees
-A3_shared_genera,deVos,0.0419545944805225,-0.15752007347493693,RF,A3. Shared genera across all comparative trees
-A3_shared_genera,Carruthers,0.38205512348782183,0.18660580014995415,RF,A3. Shared genera across all comparative trees
-A4_all_present_species,FocalTree,0.2492266504371641,0.22921893988757996,RF,A4. All present species across full trees
-A4_all_present_species,Zuntini,-0.49482149449034596,0.03647660518964616,RF,A4. All present species across full trees
-A4_all_present_species,Thompson,0.26579462249463426,0.11302669457064105,RF,A4. All present species across full trees
-A4_all_present_species,Amaral,0.24416444117941388,-0.2825668318997345,RF,A4. All present species across full trees
-A4_all_present_species,deVos,-0.5317261262606539,-0.03201289066583493,RF,A4. All present species across full trees
-A4_all_present_species,Carruthers,0.26736190663978726,-0.06414251708229776,RF,A4. All present species across full trees
-A1_shared_species_all,FocalTree,-0.0858220052007235,0.04736956256426853,DPI,A1. Shared species across all comparative trees
-A1_shared_species_all,Zuntini,-0.09214745981046109,0.04546384589885159,DPI,A1. Shared species across all comparative trees
-A1_shared_species_all,Thompson,0.022442077205420033,-0.1683761150429222,DPI,A1. Shared species across all comparative trees
-A1_shared_species_all,Amaral,-0.029253781338505324,-0.06853418522457895,DPI,A1. Shared species across all comparative trees
-A1_shared_species_all,deVos,-0.06826768221253639,0.08225514330822363,DPI,A1. Shared species across all comparative trees
-A1_shared_species_all,Carruthers,0.25304885135680644,0.06182174849615737,DPI,A1. Shared species across all comparative trees
-A2_shared_species_mined,FocalTree,0.004583556584193216,0.04623022639736946,DPI,A2. Shared species across GenBank-mined trees
-A2_shared_species_mined,Thompson,0.125238455953058,0.1464983672699523,DPI,A2. Shared species across GenBank-mined trees
-A2_shared_species_mined,Amaral,-0.22200290890359203,0.0025247439305974445,DPI,A2. Shared species across GenBank-mined trees
-A2_shared_species_mined,Carruthers,0.09218089636634078,-0.19525333759791913,DPI,A2. Shared species across GenBank-mined trees
-A3_shared_genera,FocalTree,-0.04080232861681953,0.06017303443369441,DPI,A3. Shared genera across all comparative trees
-A3_shared_genera,Zuntini,-0.13087816303061778,0.1191280235641375,DPI,A3. Shared genera across all comparative trees
-A3_shared_genera,Thompson,0.03883871119287009,-0.12108139034837802,DPI,A3. Shared genera across all comparative trees
-A3_shared_genera,Amaral,-0.028124032903317456,-0.15901280259722242,DPI,A3. Shared genera across all comparative trees
-A3_shared_genera,deVos,-0.11233917512434652,0.024038341010105206,DPI,A3. Shared genera across all comparative trees
-A3_shared_genera,Carruthers,0.27330498848223156,0.07675479393766307,DPI,A3. Shared genera across all comparative trees
-A4_all_present_species,FocalTree,0.2747930168416591,0.11514510003147067,DPI,A4. All present species across full trees
-A4_all_present_species,Zuntini,-0.5326739122998739,-0.028206168283283154,DPI,A4. All present species across full trees
-A4_all_present_species,Thompson,0.277155762085712,-0.06598315797959219,DPI,A4. All present species across full trees
-A4_all_present_species,Amaral,0.25575357312602054,-0.3361690433959787,DPI,A4. All present species across full trees
-A4_all_present_species,deVos,-0.5591309065473887,0.03789529855273251,DPI,A4. All present species across full trees
-A4_all_present_species,Carruthers,0.28410246679387013,0.27731797107465084,DPI,A4. All present species across full trees
+analysis_id,tree,Dimension_1,Dimension_2,metric,analysis_label,n_species,var_axis1_pct,var_axis2_pct
+A1_shared_species_all,FocalTree,-0.07560879240086371,-0.08096609131775354,RF,60 shared species (6 trees),1180,46.32394134093477,31.040112300172577
+A1_shared_species_all,Zuntini,-0.04410155610477605,-0.10055184929085045,RF,60 shared species (6 trees),217,46.32394134093477,31.040112300172577
+A1_shared_species_all,Thompson,-0.03147850984518642,-0.13570412866445514,RF,60 shared species (6 trees),1052,46.32394134093477,31.040112300172577
+A1_shared_species_all,Amaral,-0.1935122393810951,0.2776095907641727,RF,60 shared species (6 trees),903,46.32394134093477,31.040112300172577
+A1_shared_species_all,deVos,-0.029877582435783527,-0.059474560602630754,RF,60 shared species (6 trees),172,46.32394134093477,31.040112300172577
+A1_shared_species_all,Carruthers,0.3745786801677045,0.09908703911151759,RF,60 shared species (6 trees),1142,46.32394134093477,31.040112300172577
+A2_shared_species_mined,FocalTree,0.1377727509687867,-0.1723069186605597,RF,524 shared species (4 mined trees),1180,40.95512987084832,34.8972175225863
+A2_shared_species_mined,Thompson,0.1978476043974091,-0.1522808491275675,RF,524 shared species (4 mined trees),1052,40.95512987084832,34.8972175225863
+A2_shared_species_mined,Amaral,-0.41497089274460364,-0.05686863622900479,RF,524 shared species (4 mined trees),903,40.95512987084832,34.8972175225863
+A2_shared_species_mined,Carruthers,0.07935053737840808,0.3814564040171321,RF,524 shared species (4 mined trees),1142,40.95512987084832,34.8972175225863
+A3_shared_genera,FocalTree,0.124913445880214,-0.03177130119649776,RF,86 shared genera (6 trees),1180,32.367934913410345,27.636010848052003
+A3_shared_genera,Zuntini,-0.0199421324197245,-0.3360054711289714,RF,86 shared genera (6 trees),217,32.367934913410345,27.636010848052003
+A3_shared_genera,Thompson,0.21106691324870935,0.131912955379751,RF,86 shared genera (6 trees),1052,32.367934913410345,27.636010848052003
+A3_shared_genera,Amaral,0.10503104853081796,0.21436157080242252,RF,86 shared genera (6 trees),903,32.367934913410345,27.636010848052003
+A3_shared_genera,deVos,-0.008631698477961981,-0.10950992005289852,RF,86 shared genera (6 trees),172,32.367934913410345,27.636010848052003
+A3_shared_genera,Carruthers,-0.4124375767620546,0.13101216619619427,RF,86 shared genera (6 trees),1142,32.367934913410345,27.636010848052003
+A4_all_present_species,FocalTree,0.24978964966445233,0.2303883897800673,RF,"1,722 present species (6 full trees)",1180,60.65503961488027,11.61444559032579
+A4_all_present_species,Zuntini,-0.4946311318166185,0.03359347000645104,RF,"1,722 present species (6 full trees)",217,60.65503961488027,11.61444559032579
+A4_all_present_species,Thompson,0.2622020836073184,0.09458547868859812,RF,"1,722 present species (6 full trees)",1052,60.65503961488027,11.61444559032579
+A4_all_present_species,Amaral,0.24453955675686545,-0.2931960721547285,RF,"1,722 present species (6 full trees)",903,60.65503961488027,11.61444559032579
+A4_all_present_species,deVos,-0.5310234560601219,-0.029442348567966525,RF,"1,722 present species (6 full trees)",172,60.65503961488027,11.61444559032579
+A4_all_present_species,Carruthers,0.26912329784810296,-0.03592891775242164,RF,"1,722 present species (6 full trees)",1142,60.65503961488027,11.61444559032579
+A1_shared_species_all,FocalTree,-0.0831835079632942,0.05699948060152841,DPI,60 shared species (6 trees),1180,49.99683734155645,26.47514062144688
+A1_shared_species_all,Zuntini,-0.09012732992966846,0.07148271431791309,DPI,60 shared species (6 trees),217,49.99683734155645,26.47514062144688
+A1_shared_species_all,Thompson,0.0068514747442854265,-0.06752418076098023,DPI,60 shared species (6 trees),1052,49.99683734155645,26.47514062144688
+A1_shared_species_all,Amaral,-0.0267571106258487,-0.1642199684475831,DPI,60 shared species (6 trees),903,49.99683734155645,26.47514062144688
+A1_shared_species_all,deVos,-0.06338171449558073,0.06014214936306365,DPI,60 shared species (6 trees),172,49.99683734155645,26.47514062144688
+A1_shared_species_all,Carruthers,0.2565981882701069,0.04311980492605829,DPI,60 shared species (6 trees),1142,49.99683734155645,26.47514062144688
+A2_shared_species_mined,FocalTree,-0.004468699391626121,0.06878269932555664,DPI,524 shared species (4 mined trees),1180,44.30051430262551,37.287705467949266
+A2_shared_species_mined,Thompson,-0.006049629032970188,0.16351092833807174,DPI,524 shared species (4 mined trees),1052,44.30051430262551,37.287705467949266
+A2_shared_species_mined,Amaral,-0.18106847215002106,-0.12290431918214544,DPI,524 shared species (4 mined trees),903,44.30051430262551,37.287705467949266
+A2_shared_species_mined,Carruthers,0.1915868005746174,-0.10938930848148293,DPI,524 shared species (4 mined trees),1142,44.30051430262551,37.287705467949266
+A3_shared_genera,FocalTree,-0.03284732310428731,0.06492161537884247,DPI,86 shared genera (6 trees),1180,44.38048410097515,27.07519013809358
+A3_shared_genera,Zuntini,-0.11651294336698484,0.127936777853899,DPI,86 shared genera (6 trees),217,44.38048410097515,27.07519013809358
+A3_shared_genera,Thompson,-0.017990875439640605,-0.06181739477268235,DPI,86 shared genera (6 trees),1052,44.38048410097515,27.07519013809358
+A3_shared_genera,Amaral,-0.021220664861213163,-0.1970544184852894,DPI,86 shared genera (6 trees),903,44.38048410097515,27.07519013809358
+A3_shared_genera,deVos,-0.09895470219045224,0.018721715285866365,DPI,86 shared genera (6 trees),172,44.38048410097515,27.07519013809358
+A3_shared_genera,Carruthers,0.2875265089625783,0.0472917047393639,DPI,86 shared genera (6 trees),1142,44.38048410097515,27.07519013809358
+A4_all_present_species,FocalTree,0.2766378518991984,-0.10212070150411323,DPI,"1,722 present species (6 full trees)",1180,55.22655481045978,12.884932840099493
+A4_all_present_species,Zuntini,-0.533462480553376,0.03455789481866472,DPI,"1,722 present species (6 full trees)",217,55.22655481045978,12.884932840099493
+A4_all_present_species,Thompson,0.27848961093636154,0.02570803396231819,DPI,"1,722 present species (6 full trees)",1052,55.22655481045978,12.884932840099493
+A4_all_present_species,Amaral,0.25485323954479255,0.3525277583232136,DPI,"1,722 present species (6 full trees)",903,55.22655481045978,12.884932840099493
+A4_all_present_species,deVos,-0.5597222136322226,-0.04468642640599072,DPI,"1,722 present species (6 full trees)",172,55.22655481045978,12.884932840099493
+A4_all_present_species,Carruthers,0.28320399180524586,-0.26598655919409253,DPI,"1,722 present species (6 full trees)",1142,55.22655481045978,12.884932840099493

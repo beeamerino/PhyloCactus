@@ -430,12 +430,17 @@ sweep_barcoding_threshold <- function(classifier_dir = file.path("11_barcoding",
     ggplot2::scale_colour_manual(values = c(Unassigned = col[["intra"]], `Wrong species named` = col[["inter"]],
                                             `Outgroup rejected` = col[["highlight"]])) +
     ggplot2::scale_y_continuous(limits = c(0, 1), expand = ggplot2::expansion(mult = c(0.02, 0.02))) +
-    ggplot2::labs(title = locus, subtitle = subtitle_text,
+    ggplot2::labs(title = .bc_display_locus(locus), subtitle = subtitle_text,
                   x = if (idt) "IdTaxa confidence threshold" else "Distance to the nearest neighbour (% divergence)",
                   y = "Proportion of queries",
                   colour = NULL, caption = "Dashed: operating threshold.") +
     .bc_gap_theme() +
-    ggplot2::theme(plot.caption = ggplot2::element_text(size = 7, colour = col[["text"]], hjust = 0))
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(
+        face = if (identical(as.character(locus), "ITS")) "bold" else "bold.italic"
+      ),
+      plot.caption = ggplot2::element_text(size = 7, colour = col[["text"]], hjust = 0)
+    )
 }
 
 #' Closing banner of step 9

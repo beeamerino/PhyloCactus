@@ -63,9 +63,64 @@
 #' @noRd
 .bc_state_colours <- function() phylocactus_colours("state")
 
-#' Nuclear loci of the library; every other locus is plastid
+#' Nuclear loci of the library in alphabetical order; every other locus is plastid
 #' @noRd
-.bc_nuclear_loci <- function() c("ITS", "phyC", "pepC_like")
+.bc_nuclear_loci <- function() c("ITS", "pepC_like", "phyC")
+
+#' Canonical 12 plastid loci of the reference library in alphabetical order
+#' @noRd
+.bc_canonical_plastid_loci <- function() {
+  c("atpB-rbcL", "matK", "ndhF-rpl32", "psbA-trnH", "psbE-petL", "psbJ-petA",
+    "rbcL", "rpL16", "rpl32-trnL", "trnL-trnF", "trnQ-rps16", "trnS-trnG")
+}
+
+#' Canonical 15-locus order: 12 plastid alphabetical followed by 3 nuclear alphabetical
+#' @noRd
+.bc_canonical_loci <- function() c(.bc_canonical_plastid_loci(), .bc_nuclear_loci())
+
+#' Order a vector of locus keys into canonical plastid-then-nuclear alphabetical order
+#' @noRd
+.bc_order_loci <- function(loci) {
+  u <- unique(as.character(loci))
+  u <- u[!is.na(u) & nzchar(u)]
+  canon <- .bc_canonical_loci()
+  in_canon <- intersect(canon, u)
+  extra <- setdiff(u, canon)
+  if (!length(extra)) return(in_canon)
+  extra_nuc <- sort(intersect(extra, .bc_nuclear_loci()), method = "radix")
+  extra_pl <- sort(setdiff(extra, extra_nuc), method = "radix")
+  c(sort(c(intersect(.bc_canonical_plastid_loci(), in_canon), extra_pl), method = "radix"),
+    sort(c(intersect(.bc_nuclear_loci(), in_canon), extra_nuc), method = "radix"))
+}
+
+#' Display label of a locus key (hyphenating pepC_like to pepC-like while keeping data key intact)
+#' @noRd
+.bc_display_locus <- function(loci) gsub("_", "-", as.character(loci), fixed = TRUE)
+
+#' Plotmath expression vector for locus axis labels (italic gene names, roman ITS and summary labels)
+#' @noRd
+.bc_format_locus_expr <- function(loci) {
+  disp <- .bc_display_locus(loci)
+  roman_set <- c("ITS", "any locus", "Any locus")
+  quote_text <- function(s) paste0('"', gsub('"', '\\"', s, fixed = TRUE), '"')
+  expr_chr <- ifelse(disp %in% roman_set, quote_text(disp), paste0("italic(", quote_text(disp), ")"))
+  parse(text = expr_chr)
+}
+
+#' Plotmath expression vector for species labels in sampling grids
+#' @noRd
+.bc_format_species_expr <- function(species_vec) {
+  quote_text <- function(s) paste0('"', gsub('"', '\\"', s, fixed = TRUE), '"')
+  expr_chr <- vapply(as.character(species_vec), function(sp) {
+    m <- regmatches(sp, regexec("^([^:]+)(: .* other species)$", sp))[[1]]
+    if (length(m) == 3L) {
+      paste0("italic(", quote_text(gsub("_", " ", m[2], fixed = TRUE)), ")*", quote_text(m[3]))
+    } else {
+      paste0("italic(", quote_text(gsub("_", " ", sp, fixed = TRUE)), ")")
+    }
+  }, character(1))
+  parse(text = expr_chr)
+}
 
 #' Versions of the software of a run
 #' @noRd
@@ -226,70 +281,332 @@ summarise_barcoding_genus_discrimination <- function(classifier_dir = file.path(
                                          legend.position = "bottom")
 }
 
-#' Answer per locus: species as a solid bar, genus as a striped bar, colour by state (Fig. 3c style)
+#' Collapse an answer table to one most-informative row per locus in canonical order
+#' @noRd
+.bc_collapse_answer_per_locus <- function(t) {
+  if (!"reason" %in% names(t)) t$reason <- NA_character_
+  if (!"compartment" %in% names(t)) {
+    t$compartment <- ifelse(t$locus %in% .bc_nuclear_loci(), "nuclear", "plastid")
+  }
+  t$state_int <- suppressWarnings(as.integer(t$state))
+  t$state_int[is.na(t$state_int)] <- 3L
+  is_found <- !t$reason %in% c("no_overlap", "assembly_failed", "single_species_library")
+  sc <- ifelse(is.na(t$species_confidence), -1, t$species_confidence)
+  gc <- ifelse(is.na(t$genus_confidence), -1, t$genus_confidence)
+  ord <- order(t$locus, !is_found, t$state_int, -sc, -gc, method = "radix")
+  out <- t[ord, , drop = FALSE]
+  out <- out[!duplicated(out$locus), , drop = FALSE]
+  loci_ord <- .bc_order_loci(out$locus)
+  out <- out[match(loci_ord, out$locus), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+#' Abbreviate Genus_species to G. species for compact plot annotations
+#' @noRd
+.bc_abbrev_binomial <- function(sp) {
+  parts <- strsplit(gsub("_", " ", as.character(sp), fixed = TRUE), "\\s+")[[1]]
+  if (length(parts) >= 2L) {
+    paste0(substr(parts[1], 1L, 1L), ". ", paste(parts[-1L], collapse = " "))
+  } else {
+    gsub("_", " ", as.character(sp), fixed = TRUE)
+  }
+}
+
+#' Answer per locus: horizontal 15-locus confidence profile
 #'
-#' The two ranks are told apart by the fill (solid, striped), not by a shade, so that no rank can be
-#' read as a state. Drawn with rectangles and segments: no pattern package is needed.
+#' Displays the canonical plastid-then-nuclear locus order from top to bottom with a dotted
+#' horizontal compartment divider, per-locus species threshold ticks (omitted on genus-only rbcL
+#' with an italic genus rank only annotation), open circles for genus confidence, filled circles
+#' for species confidence, and explicit grey italic status annotations.
 #' @noRd
 .bc_report_answer_plot <- function(t, threshold) {
-  t <- t[order(t$compartment != "plastid", t$locus, method = "radix"), , drop = FALSE]
-  # One position per locus across both panels, so that no break of one panel carries a label of the other
-  t$i <- seq_len(nrow(t))
-  t$state <- factor(as.character(t$state), levels = c("1", "2", "3"))
-  w <- 0.36
-  bars <- rbind(data.frame(compartment = t$compartment, state = t$state, rank = "genus", xmin = t$i - w - 0.02, xmax = t$i - 0.02,
-                           ymax = ifelse(is.na(t$genus_confidence), 0, t$genus_confidence)),
-                data.frame(compartment = t$compartment, state = t$state, rank = "species", xmin = t$i + 0.02, xmax = t$i + w + 0.02,
-                           ymax = ifelse(is.na(t$species_confidence), 0, t$species_confidence)))
-  gen <- bars[bars$rank == "genus" & bars$ymax > 0, , drop = FALSE]
-  stripes <- do.call(rbind, c(list(data.frame(compartment = character(0), state = factor(character(0), levels = c("1", "2", "3")),
-                                              x = numeric(0), xend = numeric(0), y = numeric(0))),
-                              lapply(seq_len(nrow(gen)), function(k) {
-    if (gen$ymax[k] < 4) return(NULL)
-    y <- seq(4, gen$ymax[k], by = 4)
-    data.frame(compartment = gen$compartment[k], state = gen$state[k], x = gen$xmin[k], xend = gen$xmax[k], y = y)
-  })))
-  lab <- unique(t[, c("compartment", "i", "locus")])
-  # Zero-height rectangles of the three states, so that the legend always shows all three
-  keys <- data.frame(compartment = t$compartment[1], state = factor(c("1", "2", "3"), levels = c("1", "2", "3")),
-                     xmin = t$i[1], xmax = t$i[1], ymax = 0)
-  ggplot2::ggplot() +
-    ggplot2::geom_rect(data = keys, ggplot2::aes(xmin = .data$xmin, xmax = .data$xmax, ymin = 0, ymax = .data$ymax,
-                                                 fill = .data$state)) +
-    ggplot2::geom_rect(data = bars[bars$rank == "species", ], ggplot2::aes(xmin = .data$xmin, xmax = .data$xmax, ymin = 0,
-                                                                           ymax = .data$ymax, fill = .data$state),
-                       colour = phylocactus_colours("neutral")[["text"]]) +
-    ggplot2::geom_rect(data = gen, ggplot2::aes(xmin = .data$xmin, xmax = .data$xmax, ymin = 0, ymax = .data$ymax,
-                                                colour = .data$state), fill = "white", linewidth = 0.6) +
-    ggplot2::geom_segment(data = stripes, ggplot2::aes(x = .data$x, xend = .data$xend, y = .data$y, yend = .data$y,
-                                                       colour = .data$state), linewidth = 0.6) +
-    ggplot2::geom_hline(yintercept = threshold, linetype = "dashed") +
-    ggplot2::scale_fill_manual(values = .bc_state_colours(), name = "State", drop = FALSE) +
-    ggplot2::scale_colour_manual(values = .bc_state_colours(), guide = "none", drop = FALSE) +
-    ggplot2::scale_x_continuous(breaks = lab$i, labels = lab$locus, expand = ggplot2::expansion(add = 0.6)) +
-    ggplot2::coord_cartesian(ylim = c(0, 100)) +
-    ggplot2::facet_grid(. ~ compartment, scales = "free_x", space = "free_x") +
-    ggplot2::labs(x = NULL, y = "IdTaxa confidence", caption = "Striped bar: genus. Solid bar: species. Dashed line: threshold.") +
-    theme_phylocactus() + ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+  d <- .bc_collapse_answer_per_locus(t)
+  loci_top_to_bot <- .bc_order_loci(d$locus)
+  loci_y_levels <- rev(loci_top_to_bot)
+  d$locus_f <- factor(d$locus, levels = loci_y_levels)
+  d$y <- as.integer(d$locus_f)
+  d$state_c <- factor(as.character(d$state_int), levels = c("1", "2", "3"))
+
+  col_text <- phylocactus_colours("neutral")[["text"]]
+  col_line <- phylocactus_colours("neutral")[["line"]]
+  col_reason <- phylocactus_colours("theme")[["subtitle"]]
+  state_pal <- .bc_state_colours()
+
+  n_nuclear <- sum(loci_y_levels %in% .bc_nuclear_loci())
+  n_plastid <- length(loci_y_levels) - n_nuclear
+
+  is_genus_only <- (d$locus == "rbcL") | (d$reason %in% "genus_only_locus")
+  has_sp_thresh <- "species_threshold" %in% names(d) && any(!is.na(d$species_threshold))
+  d_thresh <- if (has_sp_thresh) {
+    d[!is_genus_only & !is.na(d$species_threshold), , drop = FALSE]
+  } else {
+    d[0, , drop = FALSE]
+  }
+
+  is_not_found <- d$reason %in% c("no_overlap", "assembly_failed", "single_species_library", "short_overlap")
+  d_pts_sp <- d[!is_not_found & !is.na(d$species_confidence), , drop = FALSE]
+  d_pts_ge <- d[!is_not_found & !is.na(d$genus_confidence), , drop = FALSE]
+  d_seg <- d[!is_not_found & !is.na(d$species_confidence) & !is.na(d$genus_confidence), , drop = FALSE]
+
+  quote_text <- function(s) paste0('"', gsub('"', '\\"', s, fixed = TRUE), '"')
+  ann_rows <- lapply(seq_len(nrow(d)), function(i) {
+    r <- d[i, ]
+    st <- as.integer(r$state_int)
+    rsn <- if (is.na(r$reason)) "" else as.character(r$reason)
+    go <- isTRUE(is_genus_only[i])
+    c_max <- suppressWarnings(max(c(r$species_confidence, r$genus_confidence), na.rm = TRUE))
+    c_min <- suppressWarnings(min(c(r$species_confidence, r$genus_confidence), na.rm = TRUE))
+    has_c <- is.finite(c_max)
+    if (st == 1L && !is.na(r$predicted_species) && nzchar(r$predicted_species)) {
+      ab <- .bc_abbrev_binomial(r$predicted_species)
+      num_txt <- if (!is.na(r$species_confidence)) sprintf("%.1f (", r$species_confidence) else "("
+      return(data.frame(
+        x = (if (has_c) c_max else 0) + 2.2,
+        y = r$y,
+        hj = 0,
+        expr = paste0(quote_text(num_txt), "*italic(", quote_text(ab), ")*", quote_text(")")),
+        kind = "assigned",
+        stringsAsFactors = FALSE
+      ))
+    }
+    if (st == 2L) {
+      g_nm <- if (!is.na(r$predicted_genus) && nzchar(r$predicted_genus)) r$predicted_genus else ""
+      expr <- if (nzchar(g_nm) && go) {
+        paste0("italic(", quote_text(g_nm), ")*", quote_text(" ("), "*italic(", quote_text("genus rank only"), ")*", quote_text(")"))
+      } else if (nzchar(g_nm)) {
+        paste0("italic(", quote_text(g_nm), ")*", quote_text(" (genus)"))
+      } else if (go) {
+        paste0("italic(", quote_text("genus rank only"), ")")
+      } else {
+        quote_text("genus")
+      }
+      x_st2 <- (if (has_c) c_max else 0) + 2.2
+      if (!go && has_sp_thresh && !is.na(r$species_threshold) && x_st2 <= r$species_threshold && (x_st2 + 25) > r$species_threshold) {
+        x_st2 <- r$species_threshold + 1.8
+      }
+      return(data.frame(
+        x = x_st2,
+        y = r$y,
+        hj = 0,
+        expr = expr,
+        kind = if (nzchar(g_nm)) "assigned" else "status",
+        stringsAsFactors = FALSE
+      ))
+    }
+    status_txt <- if (rsn == "no_overlap") {
+      "no overlap"
+    } else if (rsn == "short_overlap") {
+      "short overlap"
+    } else if (go && has_c) {
+      "low confidence; genus rank only"
+    } else if (rsn == "low_confidence" || has_c) {
+      "low confidence"
+    } else if (nzchar(rsn)) {
+      gsub("_", " ", rsn, fixed = TRUE)
+    } else {
+      "no answer"
+    }
+    hj_pos <- 0
+    if (rsn %in% c("no_overlap", "short_overlap", "assembly_failed", "single_species_library") || !has_c) {
+      x_pos <- 1.5
+    } else if (!go && has_sp_thresh && !is.na(r$species_threshold) &&
+               c_max < r$species_threshold && (c_max + 24) >= r$species_threshold) {
+      if (is.finite(c_min) && c_min >= 25) {
+        x_pos <- c_min - 2.0
+        hj_pos <- 1
+      } else {
+        x_pos <- r$species_threshold + 1.8
+      }
+    } else {
+      x_pos <- c_max + 2.2
+    }
+    data.frame(
+      x = x_pos,
+      y = r$y,
+      hj = hj_pos,
+      expr = paste0("italic(", quote_text(status_txt), ")"),
+      kind = "status",
+      stringsAsFactors = FALSE
+    )
+  })
+  ann_df <- do.call(rbind, ann_rows)
+  ann_assigned <- ann_df[ann_df$kind == "assigned", , drop = FALSE]
+  ann_status <- ann_df[ann_df$kind == "status", , drop = FALSE]
+
+  leg_keys <- data.frame(
+    x = rep(NA_real_, 3L),
+    y = rep(NA_real_, 3L),
+    state_c = factor(c("1", "2", "3"), levels = c("1", "2", "3"))
+  )
+
+  p <- ggplot2::ggplot(d)
+  if (n_nuclear > 0L && n_plastid > 0L) {
+    p <- p + ggplot2::geom_hline(yintercept = n_nuclear + 0.5, colour = col_line,
+                                 linewidth = 0.45, linetype = "dotted")
+  }
+  p <- p +
+    ggplot2::geom_vline(xintercept = threshold, colour = col_line, linewidth = 0.45, linetype = "dashed")
+
+  if (nrow(d_thresh) > 0L) {
+    p <- p + ggplot2::geom_segment(
+      data = d_thresh,
+      ggplot2::aes(x = .data$species_threshold, xend = .data$species_threshold,
+                   y = .data$y - 0.34, yend = .data$y + 0.34),
+      colour = col_text,
+      linewidth = 0.65
+    )
+  }
+  if (nrow(d_seg) > 0L) {
+    p <- p + ggplot2::geom_segment(
+      data = d_seg,
+      ggplot2::aes(x = .data$species_confidence, xend = .data$genus_confidence,
+                   y = .data$y, yend = .data$y, colour = .data$state_c),
+      linewidth = 0.5,
+      show.legend = FALSE
+    )
+  }
+  if (nrow(d_pts_ge) > 0L) {
+    p <- p + ggplot2::geom_point(
+      data = d_pts_ge,
+      ggplot2::aes(x = .data$genus_confidence, y = .data$y, colour = .data$state_c),
+      shape = 21,
+      fill = "white",
+      size = 2.3,
+      stroke = 0.85,
+      show.legend = FALSE
+    )
+  }
+  if (nrow(d_pts_sp) > 0L) {
+    p <- p + ggplot2::geom_point(
+      data = d_pts_sp,
+      ggplot2::aes(x = .data$species_confidence, y = .data$y, colour = .data$state_c),
+      shape = 16,
+      size = 2.5,
+      show.legend = TRUE
+    )
+  }
+  p <- p + ggplot2::geom_point(
+    data = leg_keys,
+    ggplot2::aes(x = .data$x, y = .data$y, colour = .data$state_c),
+    shape = 16,
+    size = 2.5,
+    na.rm = TRUE,
+    show.legend = TRUE
+  )
+
+  if (nrow(ann_assigned) > 0L) {
+    p <- p + ggplot2::geom_text(
+      data = ann_assigned,
+      ggplot2::aes(x = .data$x, y = .data$y, label = .data$expr, hjust = .data$hj),
+      size = 3.0,
+      colour = col_text,
+      parse = TRUE
+    )
+  }
+  if (nrow(ann_status) > 0L) {
+    p <- p + ggplot2::geom_text(
+      data = ann_status,
+      ggplot2::aes(x = .data$x, y = .data$y, label = .data$expr, hjust = .data$hj),
+      size = 2.9,
+      colour = col_reason,
+      parse = TRUE
+    )
+  }
+  x_max_data <- suppressWarnings(max(c(100, d$genus_confidence, d$species_confidence, d_thresh$species_threshold),
+                                     na.rm = TRUE))
+  if (!is.finite(x_max_data)) x_max_data <- 100
+  x_upper <- max(138, x_max_data + 38)
+
+  if (n_nuclear > 0L && n_plastid > 0L) {
+    comp_df <- data.frame(
+      x = c(x_upper - 2, x_upper - 2),
+      y = c(length(loci_y_levels) + 0.15, n_nuclear + 0.15),
+      lab = c("Plastid", "Nuclear"),
+      stringsAsFactors = FALSE
+    )
+    p <- p + ggplot2::geom_text(
+      data = comp_df,
+      ggplot2::aes(x = .data$x, y = .data$y, label = .data$lab),
+      hjust = 1,
+      vjust = 0.5,
+      size = 2.9,
+      fontface = "bold",
+      colour = col_reason
+    )
+  }
+
+  cap_txt <- if (has_sp_thresh) {
+    "Filled circle: species confidence. Open circle: genus confidence. Vertical tick: species threshold. Dashed line: genus threshold."
+  } else {
+    "Filled circle: species confidence. Open circle: genus confidence. Dashed line: threshold."
+  }
+
+  p +
+    ggplot2::scale_colour_manual(
+      values = state_pal,
+      breaks = c("1", "2", "3"),
+      limits = c("1", "2", "3"),
+      labels = c("1" = "Species", "2" = "Genus", "3" = "No answer"),
+      drop = FALSE,
+      name = NULL
+    ) +
+    ggplot2::scale_x_continuous(
+      limits = c(-2, x_upper),
+      breaks = seq(0, 100, 20),
+      expand = ggplot2::expansion(mult = c(0, 0.01))
+    ) +
+    ggplot2::scale_y_continuous(
+      breaks = seq_along(loci_y_levels),
+      labels = .bc_format_locus_expr(loci_y_levels),
+      expand = ggplot2::expansion(add = 0.6)
+    ) +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::labs(x = "IdTaxa confidence", y = NULL, caption = cap_txt) +
+    theme_phylocactus(base_size = 10) +
+    ggplot2::theme(
+      legend.position = "bottom",
+      plot.caption = ggplot2::element_text(size = 8, colour = col_reason, hjust = 0)
+    )
 }
 
 #' Sampling of the named genera in the library: species by locus (Fig. 4c style)
 #' @noRd
 .bc_report_sampling_plot <- function(s, named_species) {
+  loci_ord <- .bc_order_loci(s$locus)
+  s$locus <- factor(as.character(s$locus), levels = loci_ord)
   s$label <- ifelse(s$sequences > 0, s$sequences, "")
   s$named <- s$species %in% named_species
-  ggplot2::ggplot(s, ggplot2::aes(x = .data$locus, y = .data$species)) +
+  sp_levels <- rev(sort(unique(as.character(s$species)), method = "radix"))
+  s$species <- factor(as.character(s$species), levels = sp_levels)
+
+  n_nuc <- sum(loci_ord %in% .bc_nuclear_loci())
+  n_pl <- length(loci_ord) - n_nuc
+
+  p <- ggplot2::ggplot(s, ggplot2::aes(x = .data$locus, y = .data$species)) +
     ggplot2::geom_tile(ggplot2::aes(fill = .data$sequences > 0), colour = "white") +
     ggplot2::geom_text(ggplot2::aes(label = .data$label, fontface = ifelse(.data$named, "bold", "plain"),
-                                    colour = .data$sequences > 0), size = 2.6, show.legend = FALSE) +
+                                    colour = .data$sequences > 0), size = 2.6, show.legend = FALSE)
+  if (n_pl > 0L && n_nuc > 0L) {
+    p <- p + ggplot2::geom_vline(xintercept = n_pl + 0.5,
+                                 colour = phylocactus_colours("neutral")[["text"]],
+                                 linewidth = 0.45, linetype = "dotted")
+  }
+  p +
     ggplot2::scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "black"), guide = "none") +
     ggplot2::scale_fill_manual(values = c(`TRUE` = phylocactus_colours("sequential")[["700"]],
-                                          `FALSE` = phylocactus_colours("neutral")[["fill"]]), labels = c(`TRUE` = "sequences",
-                               `FALSE` = "none"), name = NULL) +
+                                          `FALSE` = phylocactus_colours("neutral")[["fill"]]),
+                               labels = c(`TRUE` = "sequences", `FALSE` = "none"), name = NULL) +
+    ggplot2::scale_x_discrete(labels = .bc_format_locus_expr(loci_ord), drop = FALSE) +
+    ggplot2::scale_y_discrete(labels = .bc_format_species_expr(sp_levels)) +
     ggplot2::facet_grid(genus ~ ., scales = "free_y", space = "free_y") +
     ggplot2::labs(x = NULL, y = NULL) +
-    theme_phylocactus() + ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1),
-                                         strip.text.y = ggplot2::element_text(angle = 0, face = "italic"))
+    theme_phylocactus(base_size = 10) +
+    ggplot2::theme(
+      axis.text.x = ggplot2::element_text(angle = 45, hjust = 1),
+      strip.text.y = ggplot2::element_text(angle = 0, face = "italic"),
+      legend.position = "bottom"
+    )
 }
 
 #' The sentence for the loci of a report named at genus rank only; empty when none is
@@ -398,8 +715,7 @@ summarise_barcoding_genus_discrimination <- function(classifier_dir = file.path(
 #' `REPORT_<run_name>_checksums.csv` with the md5 of the table, the run record and every file written.
 #'
 #' The report has nine sections: (1) query and route; (2) answer per locus; (3) reading across loci,
-#' descriptive only, since the loci are never combined into one call
-#' plan); (4) alternatives under the threshold, marked not assigned: IdTaxa gives one path per query,
+#' descriptive only, since the loci are never combined into one call; (4) alternatives under the threshold, marked not assigned: IdTaxa gives one path per query,
 #' so the alternatives are that path when it falls under the threshold and, in state 2, the species
 #' of the named genus in the library; (5) how far to trust each locus: the wrong-species rates of the validation and
 #' the per-genus discrimination of [summarise_barcoding_genus_discrimination()]; (6) sampling of the
@@ -547,12 +863,12 @@ report_barcoding_identification <- function(run_name,
   lib_sum <- if (nrow(libc)) {
     s <- do.call(rbind, lapply(split(libc, libc$locus), function(x) data.frame(locus = x$locus[1], species = length(unique(x$species)),
                    sequences = nrow(x), from_phylotaR = sum(x$source == "phylotaR"), from_genbank_plastomes = sum(x$source == "genbank_plastome"))))
-    s[order(s$locus, method = "radix"), , drop = FALSE]
+    s[match(.bc_order_loci(s$locus), s$locus), , drop = FALSE]
   } else NULL
   paths <- character(0)
   for (q in unique(tab$unit)) {
     t <- tab[tab$unit == q, , drop = FALSE]
-    t <- t[order(t$compartment != "plastid", t$locus, method = "radix"), , drop = FALSE]
+    t <- t[order(match(t$locus, .bc_order_loci(t$locus)), method = "radix"), , drop = FALSE]
     named_genera <- sort(unique(t$genus_idtaxa[!is.na(t$genus_idtaxa)]), method = "radix")
     named_species <- unique(c(t$species_idtaxa[!is.na(t$species_idtaxa)], alternatives$species[alternatives$query %in% t$query]))
     specimen <- if (any(rec$kind == "sample")) {
@@ -594,7 +910,7 @@ report_barcoding_identification <- function(run_name,
                  "queries of the validation whose species was absent from the library); under it the locus is named at genus ",
                  "rank, with reason below_species_threshold, and the species IdTaxa reached is listed in section 4.</p>",
                  .bc_report_genus_only_words(tf),
-                 if (nrow(tf)) .bc_html_plot(.bc_report_answer_plot(tf, threshold)) else "<p>No locus of the library was found.</p>",
+                 if (nrow(tf)) .bc_html_plot(.bc_report_answer_plot(t, threshold), width = 8.5, height = 5.2) else "<p>No locus of the library was found.</p>",
                  .bc_html_table(af),
                  "<p>Loci not found in the ", if (per_run) "sample" else "query", ": ",
                  if (length(nf)) .bc_html_escape(paste(nf, collapse = ", ")) else "none", ".</p>")

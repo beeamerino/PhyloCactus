@@ -6,12 +6,12 @@
 \usage{
 phylocactus_colours(
   role = c("categorical", "outcome", "state", "sequential", "support", "neutral",
-    "theme", "iucn")
+    "theme", "iucn", "trees")
 )
 }
 \arguments{
 \item{role}{Character. One of \code{"categorical"}, \code{"outcome"}, \code{"state"}, \code{"sequential"},
-\code{"support"}, \code{"neutral"}, \code{"theme"} or \code{"iucn"}.}
+\code{"support"}, \code{"neutral"}, \code{"theme"}, \code{"iucn"} or \code{"trees"}.}
 }
 \value{
 A character vector of hexadecimal colours, named by category where the role has
@@ -26,11 +26,12 @@ one; \code{"sequential"} encodes a magnitude in greys, from light to dark; \code
 of bootstrap support of a node as Tutorial 3 draws them, with constrained nodes apart;
 \code{"neutral"} holds the greys of text, lines, rules, backgrounds and the marks of a single series
 (bars, histograms, segments, points); \code{"theme"} holds the colours of \code{\link[=theme_phylocactus]{theme_phylocactus()}};
-\code{"iucn"} keeps the colours of
-the IUCN Red List categories.
+\code{"iucn"} keeps the colours of the IUCN Red List categories; \code{"trees"} gives the six-tree semantic
+palette of Module 13 (\code{\link[=plot_tree_space]{plot_tree_space()}}) in chronological order after \code{FocalTree}.
 }
 \examples{
 phylocactus_colours("outcome")
+phylocactus_colours("trees")
 phylocactus_colours("categorical")[1:3]
 }
 \seealso{

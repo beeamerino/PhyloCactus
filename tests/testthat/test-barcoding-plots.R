@@ -29,14 +29,21 @@ test_that("plot_barcoding_identification() draws the answer per locus, and the s
   expect_true(inherits(q, "patchwork"))
 })
 
-test_that("plot_barcoding_identification() draws the threshold given as a dashed line", {
+test_that("plot_barcoding_identification() draws the genus threshold dashed line and per-locus species thresholds omitting rbcL", {
   p <- plot_barcoding_identification(.plt_answer(), threshold = 60)
   g <- if (inherits(p, "patchwork")) p[[1]] else p
-  hl <- Filter(function(l) inherits(l$geom, "GeomHline"), g$layers)
-  expect_gte(length(hl), 1L)
-  # The intercept is in the layer data or in its fixed parameters (base %||% needs R 4.4)
-  yi <- function(l) if (!is.null(l$data$yintercept)) l$data$yintercept else l$aes_params$yintercept
-  expect_true(any(vapply(hl, function(l) isTRUE(all.equal(yi(l), 60)), logical(1))))
+  vl <- Filter(function(l) inherits(l$geom, "GeomVline"), g$layers)
+  expect_gte(length(vl), 1L)
+  xi <- function(l) if (!is.null(l$data$xintercept)) l$data$xintercept else l$aes_params$xintercept
+  expect_true(any(vapply(vl, function(l) isTRUE(all.equal(xi(l), 60)), logical(1))))
+
+  segs <- Filter(function(l) {
+    inherits(l$geom, "GeomSegment") && !is.null(l$mapping$x) &&
+      grepl("species_threshold", paste(deparse(l$mapping$x), collapse = ""), fixed = TRUE)
+  }, g$layers)
+  expect_length(segs, 1L)
+  expect_false("rbcL" %in% segs[[1]]$data$locus)
+  expect_setequal(segs[[1]]$data$locus, c("matK", "trnL-trnF", "ITS"))
 })
 
 test_that("plot_barcoding_identification() stops with the name of a missing column", {
@@ -57,7 +64,7 @@ test_that("plot_barcoding_identification() reads the CSV files the report writes
   expect_true(inherits(p, "patchwork"))
 })
 
-test_that("the summary has one row per example and one column per locus found in any of them", {
+test_that("the summary displays the complete locus grid and distinguishes Locus not in query from No answer", {
   b <- .plt_answer("q2")
   b$state <- c(3L, 3L, 3L, 2L); b$predicted_species <- NA; b$predicted_genus <- c(NA, NA, NA, "Cereus")
   b$reason <- c("no_overlap", "low_confidence", "low_confidence", NA)
@@ -66,9 +73,33 @@ test_that("the summary has one row per example and one column per locus found in
   d <- p$data
   expect_true(all(c("example", "locus", "state", "genus_only", "answer") %in% names(d)))
   expect_setequal(unique(as.character(d$example)), c("first", "second"))
-  # ITS was not found (no_overlap) in either example: no column for it
-  expect_setequal(unique(as.character(d$locus)), c("matK", "rbcL", "trnL-trnF"))
-  expect_equal(nrow(d), 6L)
+  expect_identical(levels(d$locus), c("matK", "rbcL", "trnL-trnF", "ITS"))
+  expect_equal(nrow(d), 8L)
+  # ITS is no_overlap -> not_in_query, whereas trnL-trnF in first is low_confidence -> state 3 (No answer)
+  expect_identical(as.character(d$state[d$example == "first" & d$locus == "ITS"]), "not_in_query")
+  expect_identical(as.character(d$state[d$example == "first" & d$locus == "trnL-trnF"]), "3")
+})
+
+test_that("the summary over the 8 distributed Tutorial 6 examples yields 60 present tiles and 60 Locus not in query tiles", {
+  ex_ids <- c("LT745702.1", "PZ714536.1", "OK340410.1", "OP189074.1",
+              "MN517611.1", "MT387452.1", "GCA_024363205.1", "SRR26398994")
+  paths <- stats::setNames(
+    vapply(ex_ids, function(id) system.file("extdata", paste0("barcoding_example_", id, "_answer.csv"), package = "PhyloCactus"), ""),
+    ex_ids
+  )
+  skip_if(any(!nzchar(paths)), "distributed barcoding example tables not installed")
+  p <- plot_barcoding_identification_summary(as.list(paths))
+  d <- p$data
+  expect_equal(nrow(d), 120L)
+  expect_identical(levels(d$locus), c(
+    "atpB-rbcL", "matK", "ndhF-rpl32", "psbA-trnH", "psbE-petL", "psbJ-petA",
+    "rbcL", "rpL16", "rpl32-trnL", "trnL-trnF", "trnQ-rps16", "trnS-trnG",
+    "ITS", "pepC_like", "phyC"
+  ))
+  expect_equal(sum(d$state == "1"), 3L)
+  expect_equal(sum(d$state == "2"), 7L)
+  expect_equal(sum(d$state == "3"), 50L)
+  expect_equal(sum(d$state == "not_in_query"), 60L)
 })
 
 test_that("the summary marks a row named at genus rank only and writes the answer of each example", {

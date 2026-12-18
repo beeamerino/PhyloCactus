@@ -234,12 +234,15 @@
     ggplot2::scale_y_continuous(labels = function(x) paste0(round(100 * x), "%"), expand = c(0, 0),
                                 limits = c(0, y_max * 1.05)) +
     ggplot2::labs(
-      title = paste0(locus, " (", r$model, ")"),
+      title = paste0(.bc_display_locus(locus), " (", r$model, ")"),
       subtitle = paste0("P95 intra ", .bc_gap_pct(r$p95_intra), " | P5 inter ", .bc_gap_pct(r$p5_inter),
                         " | ", if (isTRUE(r$has_gap)) "gap" else "no gap"),
       x = "Distance (% divergence)", y = "Share of distribution", fill = NULL
     ) +
-    .bc_gap_theme()
+    .bc_gap_theme() +
+    ggplot2::theme(plot.title = ggplot2::element_text(
+      face = if (identical(as.character(locus), "ITS")) "bold" else "bold.italic"
+    ))
 }
 
 #' Per-species panel: most distant conspecific pair against the nearest neighbour of another species
@@ -301,8 +304,10 @@
 .bc_gap_overview_plot <- function(summary_tab) {
   col <- .bc_gap_colors()
   d <- summary_tab
-  locus_order <- d$locus[d$model == d$model[1]][order(d$p95_intra[d$model == d$model[1]])]
-  d$locus <- factor(d$locus, levels = locus_order)
+  locus_order <- rev(.bc_order_loci(unique(as.character(d$locus))))
+  d$locus <- factor(as.character(d$locus), levels = locus_order)
+  n_nuc <- sum(locus_order %in% .bc_nuclear_loci())
+  n_pl <- length(locus_order) - n_nuc
   # What the figure says is counted here, never asserted: a locus-model pair has a gap when its
   # P95 intraspecific falls below its P5 interspecific (column has_gap of the summary, when present)
   con_gap <- if (!is.null(d$has_gap)) !is.na(d$has_gap) & as.logical(d$has_gap) else d$p95_intra < d$p5_inter
@@ -318,30 +323,48 @@
     data.frame(locus = d$locus, model = d$model, value = d$p5_inter * 100,
                series = "P5 interspecific", stringsAsFactors = FALSE)
   )
-  p1 <- ggplot2::ggplot(long_tab, ggplot2::aes(x = .data$value, y = .data$locus)) +
+  p1 <- ggplot2::ggplot(long_tab, ggplot2::aes(x = .data$value, y = .data$locus))
+  if (n_pl > 0L && n_nuc > 0L) {
+    p1 <- p1 + ggplot2::geom_hline(yintercept = n_nuc + 0.5, colour = col[["line"]],
+                                   linewidth = 0.4, linetype = "dotted")
+  }
+  p1 <- p1 +
     ggplot2::geom_line(ggplot2::aes(group = interaction(.data$locus, .data$model)),
                        colour = col[["line"]], linewidth = 0.4) +
     ggplot2::geom_point(ggplot2::aes(colour = .data$series), size = 1.8) +
     ggplot2::facet_wrap(~ .data$model, nrow = 1) +
     ggplot2::scale_colour_manual(values = stats::setNames(c(col[["intra"]], col[["inter"]]),
                                                           c("P95 intraspecific", "P5 interspecific"))) +
+    ggplot2::scale_y_discrete(labels = .bc_format_locus_expr(locus_order)) +
     ggplot2::labs(title = title_text, subtitle = subtitle_text,
                   x = "Distance (% divergence)", y = NULL, colour = NULL) +
     .bc_gap_theme()
 
   z <- d[d$model == d$model[1], , drop = FALSE]
-  p2 <- ggplot2::ggplot(z, ggplot2::aes(x = .data$prop_inter_zero * 100, y = .data$locus)) +
+  p2 <- ggplot2::ggplot(z, ggplot2::aes(x = .data$prop_inter_zero * 100, y = .data$locus))
+  if (n_pl > 0L && n_nuc > 0L) {
+    p2 <- p2 + ggplot2::geom_hline(yintercept = n_nuc + 0.5, colour = col[["line"]],
+                                   linewidth = 0.4, linetype = "dotted")
+  }
+  p2 <- p2 +
     ggplot2::geom_segment(ggplot2::aes(x = 0, xend = .data$prop_inter_zero * 100,
                                        y = .data$locus, yend = .data$locus),
                           colour = col[["rule"]], linewidth = 0.5) +
     ggplot2::geom_point(colour = col[["inter"]], size = 1.8) +
     ggplot2::scale_x_continuous(limits = c(0, 100)) +
+    ggplot2::scale_y_discrete(labels = .bc_format_locus_expr(locus_order)) +
     ggplot2::labs(title = "Identical to another species",
                   subtitle = "Queries with a neighbour at distance 0",
                   x = "% of queries", y = NULL) +
-    .bc_gap_theme()
+    .bc_gap_theme() +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(face = "bold", size = 8.6, hjust = 0,
+                                         margin = ggplot2::margin(t = 0, r = 4, b = 2, l = 10)),
+      plot.subtitle = ggplot2::element_text(size = 7.3, colour = col[["text"]],
+                                            margin = ggplot2::margin(t = 0, r = 4, b = 4, l = 10))
+    )
 
-  patchwork::wrap_plots(p1, p2, widths = c(2, 1)) +
+  patchwork::wrap_plots(p1, p2, widths = c(1.85, 1.15)) +
     phylocactus_panel_tags(
       theme = ggplot2::theme(plot.caption = ggplot2::element_text(size = 7, colour = col[["text"]], hjust = 0)))
 }

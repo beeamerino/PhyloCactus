@@ -20,7 +20,7 @@ validate_phylogenies(
 \arguments{
 \item{trees_mapping_list}{Named list of file paths pointing to Newick/Nexus reference trees and focal tree.}
 
-\item{checklist_csv}{Character. Path to accepted botanical checklist CSV or Excel file (Korotkova \emph{et al}., 2021),
+\item{checklist_csv}{Character. Path to the taxonomic checklist CSV or Excel file,
 used to identify accepted genera and species of \code{family} and to audit non-checklist names without pruning them.}
 
 \item{constraints_map}{Character. Path to the taxonomy mapping CSV file (\code{cactus_constraints.csv}).}
@@ -48,7 +48,7 @@ A named list containing file paths for generated tables (\code{tables}), figures
 }
 \description{
 Compares the focal tree produced by \code{PhyloCactus} with published phylogenies (Amaral \emph{et al}. 2022,
-Thompson \emph{et al}. 2024, Zuntini \emph{et al}. 2024, de Vos \emph{et al}. 2025, Carruthers \emph{et al}. 2026).
+Zuntini \emph{et al}. 2024, de Vos \emph{et al}. 2025, Thompson \emph{et al}. 2026, Carruthers \emph{et al}. 2026).
 Outgroup terminals outside \code{family} are dropped without pre-pruning published trees against the
 species checklist: because the focal tree is already curated against the checklist (Korotkova \emph{et al}., 2021),
 any species shared with the focal tree is accepted in the checklist, while retaining non-checklist

@@ -54,6 +54,9 @@ test_that("the palette gives the colours of E1 by role, in their fixed order", {
   iucn <- pc("iucn")
   expect_identical(names(iucn), c("EX", "EW", "CR", "EN", "VU", "NT", "LC", "DD", "NE"))
   expect_identical(unname(iucn[c("CR", "EN", "VU", "LC")]), c("#D81E05", "#FC7F3F", "#F9E814", "#60C659"))
+  expect_identical(pc("trees"),
+                   c(FocalTree = "#1B7837", Amaral = "#8A9A12", Zuntini = "#C2185B",
+                     deVos = "#48B058", Thompson = "#0E7C86", Carruthers = "#6A1B9A"))
   expect_error(pc("rainbow"))
 })
 
@@ -65,7 +68,8 @@ test_that("the state colours of the report and of the plotting functions are the
   p <- PhyloCactus::plot_barcoding_identification_summary(list(x = a))
   sc <- Filter(function(s) "fill" %in% s$aesthetics, p$scales$scales)
   expect_length(sc, 1L)
-  expect_identical(unname(sc[[1]]$palette(3)), unname(PhyloCactus::phylocactus_colours("state")))
+  expect_identical(unname(sc[[1]]$palette(4))[1:3], unname(PhyloCactus::phylocactus_colours("state")))
+  expect_identical(unname(sc[[1]]$palette(4))[4], "#FFFFFF")
 })
 
 test_that("presence and absence: grey25 against grey95 as in Tutorial 3, in every panel (E1, amendment of 15-10)", {

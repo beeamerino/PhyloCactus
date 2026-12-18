@@ -1,8 +1,8 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 2 - Stage 2, Modules 7 to 10: Inference and Dating
+# PhyloCactus 0.5.10: Tutorial 2 - Stage 2, Modules 7 to 10: Inference and Dating
 # -------------------------------------------------------------
-# This script covers Modules 7 to 10: substitution models, maximum-likelihood search,
-# bootstrap support and treePL dating.
+# This script covers Modules 7 to 10: substitution models, maximum-likelihood (ML) search,
+# bootstrap proportions and treePL dating.
 #
 # RESUMING AT A LATER MODULE. The modules are long, and a full run spans several sessions. Every
 # module below therefore begins by calling resolve_run_paths(), which reconstructs the absolute
@@ -230,7 +230,7 @@ rf_dist <- calculate_rf_distances(
 )
 
 # -------------------------------------------------------------
-# Module 9: bootstrap support
+# Module 9: bootstrap proportions and temporal replicates
 # -------------------------------------------------------------
 # Resuming here after a restart: run the SETUP block above, then continue from this line.
 paths <- resolve_run_paths(output_dir, run_prefix, supermatrix_file,
@@ -360,6 +360,57 @@ support_tree_tbe <- map_branch_supports(
   prefix = paste0(run_prefix, "_support_tbe")
 )
 cat("   Secondary TBE support tree generated at:", support_tree_tbe, "\n")
+
+# -------------------------------------------------------------------------
+# Audit Free-Node Support by Clade Size and Genus-Level Monophyly
+# -------------------------------------------------------------------------
+# Export the free-node FBP and TBE summary stratified by clade size (excluding the 34 nodes
+# imposed by cactus_constraints.tree) and the genus-level monophyly audit on the rooted ML tree.
+cat("\n5. Auditing free-node bootstrap support and genus-level monophyly...\n")
+paths <- resolve_run_paths(output_dir, run_prefix, supermatrix_file)
+
+fbp_audit_tree <- paths$support_tree
+if (!file.exists(fbp_audit_tree)) {
+  fbp_alt <- file.path(output_dir, paste0(run_prefix, "_support_fbp.raxml.support"))
+  fbp_audit_tree <- if (file.exists(fbp_alt)) {
+    fbp_alt
+  } else {
+    system.file("extdata", "phylocactus_ml_tree.tree", package = "PhyloCactus")
+  }
+}
+constraint_audit_tree <- if (file.exists(paths$constraint_tree)) {
+  paths$constraint_tree
+} else {
+  system.file("extdata", "phylocactus_constraint_tree.tree", package = "PhyloCactus")
+}
+tbe_audit_tree <- if (file.exists(paths$support_tree_tbe)) paths$support_tree_tbe else NULL
+
+free_node_support <- summarise_free_node_support(
+  tree            = fbp_audit_tree,
+  constraint_tree = constraint_audit_tree,
+  tbe_tree        = tbe_audit_tree
+)
+free_support_csv <- file.path(output_dir, "TABLE_free_node_support_by_clade_size.csv")
+utils::write.csv(free_node_support, free_support_csv, row.names = FALSE)
+cat("   Free-node support summary written to:", free_support_csv, "\n")
+print(free_node_support, row.names = FALSE)
+
+species_summary_csv <- file.path("6_Concatenated", "final_tables", "TABLE_final_species_alignment_summary.csv")
+single_locus_sp <- if (file.exists(species_summary_csv)) {
+  sp_sum <- utils::read.csv(species_summary_csv, stringsAsFactors = FALSE)
+  sp_sum$species[sp_sum$retained_markers == 1L]
+} else {
+  character(0)
+}
+
+nonmono_genera <- audit_nonmonophyletic_genera(
+  tree                 = fbp_audit_tree,
+  constraint_tree      = constraint_audit_tree,
+  single_locus_species = single_locus_sp
+)
+nonmono_csv <- file.path(output_dir, "TABLE_nonmonophyletic_genera.csv")
+utils::write.csv(nonmono_genera, nonmono_csv, row.names = FALSE)
+cat("   Non-monophyletic genera audit written to:", nonmono_csv, "(", nrow(nonmono_genera), "genera )\n")
 
 # Note: for Dating, run sequential temporal bootstraps constrained over the best tree.
 run_local_temporal_bs <- FALSE  # Set to TRUE to execute locally on your machine
@@ -577,7 +628,7 @@ if (file.exists(file.path(dating_dir, "BestTree_treePL.tree"))) {
   cat("   Best ML Chronogram:\n")
   cat("     - File path:", file.path(dating_dir, "BestTree_treePL.tree"), "\n")
   cat("     - Root age:", max(ape::node.depth.edgelength(ml_chronogram)), "Mya\n")
-  cat("     - Number of tips:", length(ml_chronogram$tip.label), "\n")
+  cat("     - Number of terminals:", length(ml_chronogram$tip.label), "\n")
 
   # A node whose age equals one of its own bounds was not estimated: penalized likelihood returned
   # the constraint, and the chronogram gives no sign of it. ACP_root is fixed (min = max), so it
@@ -630,3 +681,21 @@ if (file.exists(sensitivity_cfg)) {
   print(sensitivity)
   cat("--------------------------------------------\n")
 }
+
+# 6. Comparing the three secondary calibration schemes on ACP_root
+# Dates any scheme folder under 8_Dating/ that does not yet hold BestTree_treePL.tree (when
+# overwrite = FALSE) and compiles the 15-row node-age comparison across Zuntini2024_young
+# (53.22 Ma), RamirezBarahona2020 (41.82 Ma) and Arakaki2011 (37.0 Ma) into
+# 8_Dating/TABLE_ages_calibration_schemes.csv.
+cat("\nSummarizing divergence times across all three secondary calibration schemes...\n")
+scheme_ages <- evaluate_calibration_schemes(
+  output_dir = output_dir,
+  run_prefix = run_prefix,
+  supermatrix_file = supermatrix_file,
+  dating_dir = "8_Dating",
+  scheme_dirs = scheme_dirs,
+  treepl_bin = treepl_path,
+  num_bs = 100L,
+  seed = 79992967L
+)
+print(scheme_ages)

@@ -218,10 +218,50 @@ compute_full_tree_dpi <- function(tree_list, min_tips = 4L) {
   unique(sort(standardize_taxon(vals[!is.na(vals)])))
 }
 
+#' Resolve Default or Fallback Comparative Reference Tree Paths
+#' @noRd
+.resolve_reference_tree_paths <- function(trees_mapping_list) {
+  if (is.null(trees_mapping_list) || (is.character(trees_mapping_list) && length(trees_mapping_list) == 1L && dir.exists(trees_mapping_list))) {
+    ref_dir <- if (is.null(trees_mapping_list)) Sys.getenv("PHYLOCACTUS_REFERENCE_TREES") else trees_mapping_list
+    if (!nzchar(ref_dir) || !dir.exists(ref_dir)) {
+      stop("Set `PHYLOCACTUS_REFERENCE_TREES` or pass `trees_mapping_list` with paths to the comparative trees.", call. = FALSE)
+    }
+    focal_default <- file.path("8_Dating", "Zuntini2024_young", "dated_summary_hpd.tree")
+    if (!file.exists(focal_default)) {
+      focal_default <- system.file("extdata", "phylocactus_chronogram_hpd.tree", package = "PhyloCactus")
+    }
+    th_2026 <- file.path(ref_dir, "reference_thompson_2026.tree")
+    th_2024 <- file.path(ref_dir, "reference_thompson_2024.tree")
+    th_pick <- if (file.exists(th_2026) || !file.exists(th_2024)) th_2026 else th_2024
+    cand <- list(
+      FocalTree  = focal_default,
+      Amaral     = file.path(ref_dir, "reference_amaral_2022.tree"),
+      Zuntini    = file.path(ref_dir, "reference_zuntini_2024.tree"),
+      deVos      = file.path(ref_dir, "reference_devos_2025_astral.tree"),
+      Thompson   = th_pick,
+      Carruthers = file.path(ref_dir, "reference_carruthers_2026.tree")
+    )
+    return(cand[vapply(cand, function(p) nzchar(p) && file.exists(p), logical(1))])
+  }
+  if ("Thompson" %in% names(trees_mapping_list)) {
+    tp <- trees_mapping_list[["Thompson"]]
+    if (is.character(tp) && length(tp) == 1L && nzchar(tp) && !file.exists(tp)) {
+      alt_2026 <- file.path(dirname(tp), "reference_thompson_2026.tree")
+      alt_2024 <- file.path(dirname(tp), "reference_thompson_2024.tree")
+      if (basename(tp) == "reference_thompson_2024.tree" && file.exists(alt_2026)) {
+        trees_mapping_list[["Thompson"]] <- alt_2026
+      } else if (basename(tp) == "reference_thompson_2026.tree" && file.exists(alt_2024)) {
+        trees_mapping_list[["Thompson"]] <- alt_2024
+      }
+    }
+  }
+  trees_mapping_list
+}
+
 #' Comparative Tree-Space Projection and Topological Validation Pipeline
 #'
 #' Compares the focal tree produced by `PhyloCactus` with published phylogenies (Amaral *et al*. 2022,
-#' Thompson *et al*. 2024, Zuntini *et al*. 2024, de Vos *et al*. 2025, Carruthers *et al*. 2026).
+#' Zuntini *et al*. 2024, de Vos *et al*. 2025, Thompson *et al*. 2026, Carruthers *et al*. 2026).
 #' Outgroup terminals outside `family` are dropped without pre-pruning published trees against the
 #' species checklist: because the focal tree is already curated against the checklist (Korotkova *et al*., 2021),
 #' any species shared with the focal tree is accepted in the checklist, while retaining non-checklist
@@ -237,7 +277,7 @@ compute_full_tree_dpi <- function(tree_list, min_tips = 4L) {
 #' extended full-tree total-split Robinson-Foulds distance and normalized Different Phylogenetic Information).
 #'
 #' @param trees_mapping_list Named list of file paths pointing to Newick/Nexus reference trees and focal tree.
-#' @param checklist_csv Character. Path to accepted botanical checklist CSV or Excel file (Korotkova *et al*., 2021),
+#' @param checklist_csv Character. Path to the taxonomic checklist CSV or Excel file,
 #'   used to identify accepted genera and species of `family` and to audit non-checklist names without pruning them.
 #' @param constraints_map Character. Path to the taxonomy mapping CSV file (`cactus_constraints.csv`).
 #' @param out_dir Character. Destination directory path to save validation output tables, tree-space plots, and logs.
@@ -284,6 +324,7 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
                                  family = "Cactaceae",
                                  mined_trees = c("FocalTree", "Thompson", "Amaral", "Carruthers")) {
   pruning_strategy <- match.arg(pruning_strategy)
+  trees_mapping_list <- .resolve_reference_tree_paths(trees_mapping_list)
 
   OUT_TABLES  <- file.path(out_dir, "tables")
   OUT_FIGURES <- file.path(out_dir, "figures")
@@ -363,24 +404,32 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
         analysis_id = character(),
         tree = character(),
         Dimension_1 = numeric(),
-        Dimension_2 = numeric()
+        Dimension_2 = numeric(),
+        var_axis1_pct = numeric(),
+        var_axis2_pct = numeric()
       ))
     }
     if (any(is.na(off_diag))) {
       stop(paste("NA distances detected in tree-space input for:", analysis_id))
     }
-    coords <- stats::cmdscale(stats::as.dist(dist_mat), k = min(2, nrow(dist_mat) - 1))
-    coords <- as.matrix(coords)
+    mds <- stats::cmdscale(stats::as.dist(dist_mat), k = min(2, nrow(dist_mat) - 1), eig = TRUE)
+    coords <- as.matrix(mds$points)
     if (ncol(coords) == 0) {
       coords <- matrix(0, nrow = nrow(dist_mat), ncol = 2, dimnames = list(rownames(dist_mat), NULL))
     } else if (ncol(coords) == 1) {
       coords <- cbind(coords[, 1], 0)
     }
+    eig <- as.numeric(mds$eig)
+    pos_sum <- sum(eig[eig > 0], na.rm = TRUE)
+    v1_pct <- if (pos_sum > 0 && length(eig) >= 1L) 100 * max(0, eig[1]) / pos_sum else NA_real_
+    v2_pct <- if (pos_sum > 0 && length(eig) >= 2L) 100 * max(0, eig[2]) / pos_sum else NA_real_
     tibble::tibble(
       analysis_id = rep(as.character(analysis_id), nrow(coords)),
       tree = rownames(coords),
       Dimension_1 = as.numeric(coords[, 1]),
-      Dimension_2 = as.numeric(coords[, 2])
+      Dimension_2 = as.numeric(coords[, 2]),
+      var_axis1_pct = rep(v1_pct, nrow(coords)),
+      var_axis2_pct = rep(v2_pct, nrow(coords))
     )
   }
 
@@ -642,11 +691,17 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
     A4_all_present_species  = trees_root
   )
 
+  fmt_n <- function(k) format(as.integer(k), big.mark = ",", trim = TRUE)
+  n_tr_a1 <- length(analysis_trees$A1_shared_species_all)
+  n_tr_a2 <- length(analysis_trees$A2_shared_species_mined)
+  n_tr_a3 <- length(analysis_trees$A3_shared_genera)
+  n_tr_a4 <- length(analysis_trees$A4_all_present_species)
+
   analysis_labels <- c(
-    A1_shared_species_all   = "A1. Shared species across all comparative trees",
-    A2_shared_species_mined = "A2. Shared species across GenBank-mined trees",
-    A3_shared_genera        = "A3. Shared genera across all comparative trees",
-    A4_all_present_species  = "A4. All present species across full trees"
+    A1_shared_species_all   = sprintf("%s shared species (%d %s)", fmt_n(length(common_species_all)), n_tr_a1, if (n_tr_a1 == 1L) "tree" else "trees"),
+    A2_shared_species_mined = sprintf("%s shared species (%d mined %s)", fmt_n(length(common_species_mined)), n_tr_a2, if (n_tr_a2 == 1L) "tree" else "trees"),
+    A3_shared_genera        = sprintf("%s shared genera (%d %s)", fmt_n(length(shared_genera_all)), n_tr_a3, if (n_tr_a3 == 1L) "tree" else "trees"),
+    A4_all_present_species  = sprintf("%s present species (%d full %s)", fmt_n(length(all_present_union)), n_tr_a4, if (n_tr_a4 == 1L) "tree" else "trees")
   )
 
   analysis_units <- c(
@@ -716,11 +771,23 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
     dplyr::mutate(analysis_label = unname(analysis_labels[analysis_id])) |>
     dplyr::select(analysis_id, analysis_label, metric, tree_1, tree_2, n_common_tips, distance)
 
+  tree_n_species <- vapply(trees_root, function(x) length(x$tip.label), integer(1))
+
   SUPP_tree_space_coordinates_rf <- dplyr::bind_rows(tree_space_coords_rf) |>
-    dplyr::mutate(metric = "RF", analysis_label = unname(analysis_labels[analysis_id]))
+    dplyr::mutate(
+      metric = "RF",
+      analysis_label = unname(analysis_labels[analysis_id]),
+      n_species = as.integer(unname(tree_n_species[tree]))
+    ) |>
+    dplyr::select(analysis_id, tree, Dimension_1, Dimension_2, metric, analysis_label, n_species, var_axis1_pct, var_axis2_pct)
 
   SUPP_tree_space_coordinates_dpi <- dplyr::bind_rows(tree_space_coords_dpi) |>
-    dplyr::mutate(metric = "DPI", analysis_label = unname(analysis_labels[analysis_id]))
+    dplyr::mutate(
+      metric = "DPI",
+      analysis_label = unname(analysis_labels[analysis_id]),
+      n_species = as.integer(unname(tree_n_species[tree]))
+    ) |>
+    dplyr::select(analysis_id, tree, Dimension_1, Dimension_2, metric, analysis_label, n_species, var_axis1_pct, var_axis2_pct)
 
   SUPP_tree_space_coordinates <- dplyr::bind_rows(
     SUPP_tree_space_coordinates_rf,
@@ -795,8 +862,8 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
 
 #' Typeset source labels for a figure legend
 #'
-#' Turns labels of the form `"Author et al. (year)"` into plotmath expressions with *et al.* in
-#' italics, and leaves any other label as plain text.
+#' Turns labels containing `"Author et al. (year)"` or `"Author et al., year (n)"` into plotmath
+#' expressions with *et al*. in italics, and leaves any other label as plain text.
 #'
 #' @param x Character vector of labels.
 #' @return An expression vector of the same length, for the `labels` argument of a ggplot2 scale.
@@ -805,12 +872,19 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
 .format_reference_labels <- function(x) {
   quote_text <- function(s) paste0('"', gsub('"', '\\"', s, fixed = TRUE), '"')
   out <- vapply(unname(x), function(s) {
-    m <- regmatches(s, regexec("^(.*) et al\\. \\(([0-9]{4}[a-z]?)\\)$", s))[[1]]
-    if (length(m) == 3L) {
-      paste0(quote_text(m[2]), '~italic("et al.")~', quote_text(paste0("(", m[3], ")")))
-    } else {
-      quote_text(s)
+    m_paren <- regmatches(s, regexec("^(.*) et al\\. \\(([0-9]{4}[a-z]?)\\)$", s))[[1]]
+    if (length(m_paren) == 3L) {
+      return(paste0(quote_text(m_paren[2]), '~italic("et al.")~', quote_text(paste0("(", m_paren[3], ")"))))
     }
+    m_comma <- regmatches(s, regexec("^(.*) et al\\.(, .*)$", s))[[1]]
+    if (length(m_comma) == 3L) {
+      return(paste0(quote_text(m_comma[2]), '~italic("et al.")*', quote_text(m_comma[3])))
+    }
+    m_space <- regmatches(s, regexec("^(.*) et al\\. (.*)$", s))[[1]]
+    if (length(m_space) == 3L) {
+      return(paste0(quote_text(m_space[2]), '~italic("et al.")~', quote_text(m_space[3])))
+    }
+    quote_text(s)
   }, character(1))
   parse(text = out)
 }
@@ -818,52 +892,69 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
 #' Colours, shapes, legend labels and theme of the tree-space figure
 #'
 #' @param tree_labels Named character vector or `NULL`, as in `validate_phylogenies()`.
+#' @param n_species Optional named integer or numeric vector of Cactaceae terminal counts per tree.
 #' @return A list with `palette`, `shapes`, `labels` (an expression vector) and `theme`.
 #' @noRd
-.tree_space_style <- function(tree_labels = NULL) {
-  tree_palette <- stats::setNames(unname(phylocactus_colours("categorical")[1:6]),
-                                  c("FocalTree", "Zuntini", "Thompson", "Amaral", "deVos", "Carruthers"))
-  tree_shapes <- c(FocalTree = 16, Zuntini = 17, Thompson = 15, Amaral = 18, deVos = 4, Carruthers = 8)
+.tree_space_style <- function(tree_labels = NULL, n_species = NULL) {
+  tree_order <- c("FocalTree", "Amaral", "Zuntini", "deVos", "Thompson", "Carruthers")
+  tree_palette <- phylocactus_colours("trees")[tree_order]
+  tree_shapes <- c(FocalTree = 16, Amaral = 18, Zuntini = 17, deVos = 4, Thompson = 15, Carruthers = 8)
 
   reference_labels <- c(
     FocalTree  = "This study",
-    Zuntini    = "Zuntini et al. (2024)",
-    Thompson   = "Thompson et al. (2024)",
-    Amaral     = "Amaral et al. (2022)",
-    deVos      = "de Vos et al. (2025)",
-    Carruthers = "Carruthers et al. (2026)"
+    Amaral     = "Amaral et al., 2022",
+    Zuntini    = "Zuntini et al., 2024",
+    deVos      = "de Vos et al., 2025",
+    Thompson   = "Thompson et al., 2026",
+    Carruthers = "Carruthers et al., 2026"
   )
+  custom_names <- character(0)
   if (!is.null(tree_labels)) {
     if (!is.character(tree_labels) || is.null(names(tree_labels)) || any(!nzchar(names(tree_labels)))) {
       stop("`tree_labels` must be a named character vector.", call. = FALSE)
     }
-    reference_labels[names(tree_labels)] <- tree_labels
+    custom_names <- names(tree_labels)
+    reference_labels[custom_names] <- tree_labels
+  }
+  if (!is.null(n_species) && length(n_species) > 0L && !is.null(names(n_species))) {
+    for (nm in intersect(names(reference_labels), names(n_species))) {
+      nv <- suppressWarnings(as.integer(round(n_species[[nm]][1])))
+      if (!is.na(nv) && !(nm %in% custom_names)) {
+        reference_labels[[nm]] <- paste0(reference_labels[[nm]], " (", format(nv, big.mark = ",", trim = TRUE), ")")
+      }
+    }
   }
   legend_labels <- .format_reference_labels(reference_labels[names(tree_palette)])
 
-  base_theme <- theme_phylocactus(base_size = 12) +
+  base_theme <- theme_phylocactus(base_size = 10.5) +
     ggplot2::theme(
       plot.title = ggplot2::element_text(face = "bold", hjust = 0.5),
-      axis.title = ggplot2::element_text(face = "bold"),
       legend.position = "bottom",
       legend.title = ggplot2::element_text(face = "bold"),
       panel.grid.minor = ggplot2::element_blank()
     )
-  list(palette = tree_palette, shapes = tree_shapes, labels = legend_labels, theme = base_theme)
+  list(
+    palette = tree_palette,
+    shapes = tree_shapes,
+    raw_labels = reference_labels[names(tree_palette)],
+    labels = legend_labels,
+    theme = base_theme
+  )
 }
 
 #' Tree Space of a Comparison of Phylogenies
 #'
 #' Draws the tree-space figure of `validate_phylogenies()`: one panel per comparison set (`A1` to `A4`)
 #' with the classical multidimensional scaling (MDS) of the pairwise distances among the trees, and one
-#' legend below. `validate_phylogenies()` calls it on the coordinates it computes; Tutorial 4 calls
-#' it on the coordinates of the reference run distributed in `inst/extdata`
+#' chronological legend below. `validate_phylogenies()` calls it on the coordinates it computes; Tutorial 4
+#' calls it on the coordinates of the reference run distributed in `inst/extdata`
 #' (`phylocactus_table_tree_space.csv`), so the figure is drawn without the reference trees or the
 #' checklist.
 #'
 #' @param coordinates Data frame, or path to a CSV file, of tree-space coordinates as
 #'   `validate_phylogenies()` writes them to `SUPP_tree_space_coordinates.csv`: columns
-#'   `analysis_id`, `analysis_label`, `tree`, `Dimension_1`, `Dimension_2` and `metric`.
+#'   `analysis_id`, `analysis_label`, `tree`, `Dimension_1`, `Dimension_2` and `metric`
+#'   (plus optional `n_species`, `var_axis1_pct` and `var_axis2_pct`).
 #' @param metric Character. Distance whose projection is drawn: `"RF"` (Robinson-Foulds,
 #'   the default) or `"DPI"` (Different Phylogenetic Information).
 #' @param tree_labels Named character vector or `NULL`. Legend labels, as in `validate_phylogenies()`.
@@ -876,7 +967,6 @@ validate_phylogenies <- function(trees_mapping_list, checklist_csv, constraints_
 #' @export
 plot_tree_space <- function(coordinates, metric = c("RF", "DPI"), tree_labels = NULL) {
   metric <- match.arg(metric)
-  style <- .tree_space_style(tree_labels)
   coords_tbl <- if (is.character(coordinates)) {
     utils::read.csv(coordinates, stringsAsFactors = FALSE)
   } else {
@@ -888,46 +978,135 @@ plot_tree_space <- function(coordinates, metric = c("RF", "DPI"), tree_labels = 
   coords_tbl <- coords_tbl[coords_tbl$metric == metric, , drop = FALSE]
   if (nrow(coords_tbl) == 0) stop("No tree-space coordinates for the metric ", metric, ".", call. = FALSE)
 
-  plot_tree_space_panel <- function(analysis_id_target, title_label, show_legend = FALSE) {
+  n_sp_map <- NULL
+  if ("n_species" %in% names(coords_tbl)) {
+    sub_sp <- unique(coords_tbl[!is.na(coords_tbl$n_species), c("tree", "n_species"), drop = FALSE])
+    if (nrow(sub_sp) > 0L) {
+      sub_sp <- sub_sp[!duplicated(sub_sp$tree), , drop = FALSE]
+      n_sp_map <- stats::setNames(sub_sp$n_species, as.character(sub_sp$tree))
+    }
+  }
+  style <- .tree_space_style(tree_labels, n_species = n_sp_map)
+
+  present_trees <- unique(as.character(coords_tbl$tree))
+  extra_trees <- setdiff(present_trees, names(style$palette))
+  if (length(extra_trees) > 0L) {
+    cat_cols <- unname(phylocactus_colours("categorical"))
+    extra_pal <- stats::setNames(rep_len(cat_cols, length(extra_trees)), extra_trees)
+    extra_shp <- stats::setNames(rep_len(c(16, 17, 15, 18, 3, 7), length(extra_trees)), extra_trees)
+    extra_raw <- stats::setNames(extra_trees, extra_trees)
+    if (!is.null(tree_labels)) {
+      hit <- intersect(extra_trees, names(tree_labels))
+      extra_raw[hit] <- tree_labels[hit]
+    }
+    if (!is.null(n_sp_map)) {
+      for (nm in intersect(extra_trees, names(n_sp_map))) {
+        nv <- suppressWarnings(as.integer(round(n_sp_map[[nm]][1])))
+        if (!is.na(nv) && (is.null(tree_labels) || !(nm %in% names(tree_labels)))) {
+          extra_raw[[nm]] <- paste0(extra_raw[[nm]], " (", format(nv, big.mark = ",", trim = TRUE), ")")
+        }
+      }
+    }
+    style$palette <- c(style$palette, extra_pal)
+    style$shapes <- c(style$shapes, extra_shp)
+    style$raw_labels <- c(style$raw_labels, extra_raw)
+    style$labels <- .format_reference_labels(style$raw_labels)
+  }
+
+  tree_levels <- names(style$palette)
+  stroke_trees <- tree_levels[style$shapes %in% c(3, 4, 8)]
+  cross_col <- phylocactus_colours("theme")[["ticks"]]
+  point_size <- 3.4
+  pad <- 0.16
+  draw_order <- c("Carruthers", "Amaral", "Thompson", "FocalTree", "Zuntini", "deVos", extra_trees)
+
+  plot_tree_space_panel <- function(analysis_id_target, title_label) {
     df <- coords_tbl[coords_tbl$analysis_id == analysis_id_target, , drop = FALSE]
-    ggplot2::ggplot(df, ggplot2::aes(x = Dimension_1, y = Dimension_2, color = tree, shape = tree)) +
-      ggplot2::geom_point(size = 3.8) +
-      ggplot2::scale_color_manual(
-        values = style$palette,
-        breaks = names(style$palette),
-        limits = names(style$palette),
-        labels = style$labels,
-        drop = FALSE,
-        guide = ggplot2::guide_legend(nrow = 1, byrow = TRUE)
-      ) +
-      ggplot2::scale_shape_manual(
-        values = style$shapes,
-        breaks = names(style$palette),
-        limits = names(style$palette),
-        labels = style$labels,
-        drop = FALSE,
-        guide = ggplot2::guide_legend(nrow = 1, byrow = TRUE)
-      ) +
-      ggplot2::labs(
-        title = title_label,
-        x = "Dimension 1",
-        y = "Dimension 2",
-        color = NULL,
-        shape = NULL
-      ) +
+    df$tree <- factor(as.character(df$tree), levels = tree_levels)
+    df <- df[order(match(as.character(df$tree), draw_order), na.last = TRUE), , drop = FALSE]
+
+    rng_x <- range(df$Dimension_1, na.rm = TRUE)
+    rng_y <- range(df$Dimension_2, na.rm = TRUE)
+    span <- max(diff(rng_x), diff(rng_y))
+    if (!is.finite(span) || span <= 0) span <- 1
+    half <- span * (0.5 + pad)
+    cx <- mean(rng_x)
+    cy <- mean(rng_y)
+
+    v1 <- if ("var_axis1_pct" %in% names(df)) stats::na.omit(df$var_axis1_pct) else numeric(0)
+    v2 <- if ("var_axis2_pct" %in% names(df)) stats::na.omit(df$var_axis2_pct) else numeric(0)
+    xlab_txt <- if (length(v1) > 0L) sprintf("MDS axis 1 (%.1f%%)", v1[1]) else "MDS axis 1"
+    ylab_txt <- if (length(v2) > 0L) sprintf("MDS axis 2 (%.1f%%)", v2[1]) else "MDS axis 2"
+
+    df_filled <- df[!(as.character(df$tree) %in% stroke_trees), , drop = FALSE]
+    df_stroke <- df[as.character(df$tree) %in% stroke_trees, , drop = FALSE]
+
+    p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$Dimension_1, y = .data$Dimension_2)) +
+      ggplot2::geom_hline(yintercept = 0, colour = cross_col, linewidth = 0.35, linetype = "dotted") +
+      ggplot2::geom_vline(xintercept = 0, colour = cross_col, linewidth = 0.35, linetype = "dotted")
+
+    if (nrow(df_filled) > 0L) {
+      p <- p +
+        ggplot2::geom_point(data = df_filled, colour = "white", size = point_size + 1.3, shape = 16, show.legend = FALSE) +
+        ggplot2::geom_point(data = df_filled, ggplot2::aes(colour = .data$tree, shape = .data$tree),
+                            size = point_size, stroke = 0.9, show.legend = FALSE)
+    }
+    if (nrow(df_stroke) > 0L) {
+      p <- p +
+        ggplot2::geom_point(data = df_stroke, ggplot2::aes(shape = .data$tree),
+                            colour = "white", size = point_size + 0.3, stroke = 2.0, show.legend = FALSE) +
+        ggplot2::geom_point(data = df_stroke, ggplot2::aes(colour = .data$tree, shape = .data$tree),
+                            size = point_size, stroke = 1.15, show.legend = FALSE)
+    }
+
+    p +
+      ggplot2::scale_colour_manual(values = style$palette, breaks = tree_levels, limits = tree_levels,
+                                   labels = style$labels, drop = FALSE, name = NULL) +
+      ggplot2::scale_shape_manual(values = style$shapes, breaks = tree_levels, limits = tree_levels,
+                                  labels = style$labels, drop = FALSE, name = NULL) +
+      ggplot2::coord_fixed(xlim = c(cx - half, cx + half), ylim = c(cy - half, cy + half), expand = FALSE) +
+      ggplot2::labs(title = title_label, x = xlab_txt, y = ylab_txt) +
       style$theme +
       ggplot2::theme(
-        plot.title = ggplot2::element_text(size = 11.5, face = "bold", hjust = 0),
-        axis.text = ggplot2::element_text(color = "black"),
-        legend.position = if (show_legend) "bottom" else "none",
-        legend.title = ggplot2::element_text(size = 10.5),
-        legend.text = ggplot2::element_text(size = 9.5)
+        plot.title = ggplot2::element_text(size = 10.5, face = "bold", hjust = 0.5, margin = ggplot2::margin(b = 5)),
+        legend.position = "none",
+        plot.margin = ggplot2::margin(4, 6, 4, 6)
       )
   }
 
-  available_analyses <- unique(coords_tbl$analysis_id)
-  p_legend <- plot_tree_space_panel(available_analyses[1], "Legend", show_legend = TRUE)
+  leg_keys <- if (all(present_trees %in% names(phylocactus_colours("trees")))) tree_levels else intersect(tree_levels, present_trees)
+  leg_df <- data.frame(
+    tree = factor(leg_keys, levels = leg_keys),
+    Dimension_1 = seq_along(leg_keys),
+    Dimension_2 = seq_along(leg_keys)
+  )
+  leg_nrow <- if (length(leg_keys) > 3L) 2L else 1L
+  p_legend <- ggplot2::ggplot(leg_df, ggplot2::aes(x = .data$Dimension_1, y = .data$Dimension_2,
+                                                   colour = .data$tree, shape = .data$tree)) +
+    ggplot2::geom_point(size = point_size, stroke = 1.05) +
+    ggplot2::scale_colour_manual(
+      values = style$palette[leg_keys],
+      breaks = leg_keys,
+      limits = leg_keys,
+      labels = .format_reference_labels(style$raw_labels[leg_keys]),
+      name = NULL,
+      guide = ggplot2::guide_legend(nrow = leg_nrow, byrow = TRUE)
+    ) +
+    ggplot2::scale_shape_manual(
+      values = style$shapes[leg_keys],
+      breaks = leg_keys,
+      limits = leg_keys,
+      labels = .format_reference_labels(style$raw_labels[leg_keys]),
+      name = NULL,
+      guide = ggplot2::guide_legend(nrow = leg_nrow, byrow = TRUE)
+    ) +
+    style$theme +
+    ggplot2::theme(
+      legend.position = "bottom",
+      legend.text = ggplot2::element_text(size = 9.5)
+    )
 
+  available_analyses <- unique(coords_tbl$analysis_id)
   plot_list <- list()
   for (aid in available_analyses) {
     label <- if ("analysis_label" %in% names(coords_tbl)) {
@@ -936,7 +1115,7 @@ plot_tree_space <- function(coordinates, metric = c("RF", "DPI"), tree_labels = 
       NA_character_
     }
     if (is.na(label)) label <- aid
-    plot_list[[aid]] <- plot_tree_space_panel(aid, label, show_legend = FALSE)
+    plot_list[[aid]] <- plot_tree_space_panel(aid, label)
   }
 
   legend_grob <- cowplot::get_legend(p_legend)
@@ -946,7 +1125,7 @@ plot_tree_space <- function(coordinates, metric = c("RF", "DPI"), tree_labels = 
     panels,
     legend_grob,
     ncol = 1,
-    rel_heights = c(1, 0.10)
+    rel_heights = c(1, if (leg_nrow > 1L) 0.14 else 0.09)
   )
 }
 

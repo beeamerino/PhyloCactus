@@ -767,7 +767,8 @@ run_alignment_pipeline <- function(
 #'
 #' Alongside `<marker>_clean_names.fasta`, every run writes two audit files in `output_clean_dir`:
 #' `<marker>_clean_names_provenance.json` (checklist file name, export date, `checklist_md5`, number
-#' of checklist names read, `PhyloCactus` version and ISO-8601 run timestamp) and
+#' of checklist names read, `PhyloCactus` version, ISO-8601 run timestamp, `input_fasta_md5` and
+#' `on_missing`, checked on repeat calls when `force_process = FALSE`) and
 #' `<marker>_clean_names_dropped_or_flagged.csv` (`accession`, `original_name`, `reason`, `locus`,
 #' `action` and `selection_criterion`), classifying each unmatched or deduplicated record as
 #' `"provisional_name"` (open nomenclature such as `sp.`, `spp.`, `aff.`, `cf.`, `hybr.`, hybrid
@@ -805,6 +806,18 @@ clean_taxonomic_names <- function(raw_input_fasta,
                                   force_process = FALSE,
                                   on_missing = c("drop", "flag")) {
   on_missing <- match.arg(on_missing)
+  if (missing(checklist_path) || is.null(checklist_path) || !nzchar(checklist_path)) {
+    checklist_path <- phylocactus_checklist(if (missing(checklist_path)) NULL else checklist_path)
+  }
+  if (!file.exists(raw_input_fasta)) {
+    stop("Input FASTA file not found: ", raw_input_fasta, call. = FALSE)
+  }
+  if (!file.exists(checklist_path)) {
+    stop("Checklist file not found: ", checklist_path, call. = FALSE)
+  }
+  input_fasta_md5 <- unname(tools::md5sum(raw_input_fasta))
+  checklist_md5 <- unname(tools::md5sum(checklist_path))
+
   dir.create(output_clean_dir, recursive = TRUE, showWarnings = FALSE)
   marker_id <- tools::file_path_sans_ext(basename(raw_input_fasta))
   target_out <- file.path(output_clean_dir, paste0(marker_id, "_clean_names.fasta"))
@@ -812,8 +825,15 @@ clean_taxonomic_names <- function(raw_input_fasta,
   drop_out <- file.path(output_clean_dir, paste0(marker_id, "_clean_names_dropped_or_flagged.csv"))
 
   if (!force_process && file.exists(target_out) && file.exists(prov_out) && file.exists(drop_out)) {
-    message("CACHE: Target clean names FASTA already calculated: ", target_out)
-    return(target_out)
+    cached_prov <- .read_checklist_provenance_json(prov_out)
+    if (!is.null(cached_prov) &&
+        identical(cached_prov$input_fasta_md5, input_fasta_md5) &&
+        identical(cached_prov$checklist_md5, checklist_md5) &&
+        identical(cached_prov$on_missing, on_missing)) {
+      message("CACHE: Target clean names FASTA already calculated with identical inputs and parameters: ", target_out)
+      return(target_out)
+    }
+    message("CACHE INVALIDATED (input FASTA, checklist, or on_missing changed), reprocessing: ", marker_id)
   }
 
   dna_in <- Biostrings::readDNAStringSet(raw_input_fasta)
@@ -854,7 +874,11 @@ clean_taxonomic_names <- function(raw_input_fasta,
   .write_checklist_provenance_json(
     json_path = prov_out,
     checklist_path = checklist_path,
-    n_checklist_names = length(checklist_names)
+    n_checklist_names = length(checklist_names),
+    extra_fields = list(
+      input_fasta_md5 = input_fasta_md5,
+      on_missing = on_missing
+    )
   )
 
   accepted_lookup <- stats::setNames(checklist_names, norm_key(checklist_names))

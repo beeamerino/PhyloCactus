@@ -184,12 +184,35 @@ test_that("the readers of the checklist read the synthetic workbook", {
 
 # ---- Reference trees (plan 5.4) ----------------------------------------------------------------
 
-test_that("the tree-space coordinates of the reference run are distributed and redraw Figure 1", {
+test_that("the tree-space coordinates and pairwise distances reflect Thompson et al. (2026) V2 in 0.5.10", {
   co <- utils::read.csv(.dd_extdata("phylocactus_table_tree_space.csv"), stringsAsFactors = FALSE)
-  expect_true(all(c("analysis_id", "analysis_label", "tree", "Dimension_1", "Dimension_2", "metric") %in% names(co)))
+  expect_true(all(c("analysis_id", "analysis_label", "tree", "Dimension_1", "Dimension_2",
+                    "metric", "n_species", "var_axis1_pct", "var_axis2_pct") %in% names(co)))
   expect_setequal(unique(co$analysis_id), c("A1_shared_species_all", "A2_shared_species_mined",
                                             "A3_shared_genera", "A4_all_present_species"))
   expect_setequal(unique(co$metric), c("RF", "DPI"))
+
+  sp_map <- unique(co[, c("tree", "n_species")])
+  sp_vec <- stats::setNames(sp_map$n_species, sp_map$tree)
+  expect_identical(sp_vec[c("FocalTree", "Amaral", "Zuntini", "deVos", "Thompson", "Carruthers")],
+                   c(FocalTree = 1180L, Amaral = 903L, Zuntini = 217L,
+                     deVos = 172L, Thompson = 1052L, Carruthers = 1142L))
+
+  co_rf <- co[co$metric == "RF", ]
+  v1 <- tapply(co_rf$var_axis1_pct, co_rf$analysis_id, function(z) round(unique(z), 1))
+  v2 <- tapply(co_rf$var_axis2_pct, co_rf$analysis_id, function(z) round(unique(z), 1))
+  expect_equal(as.numeric(v1[c("A1_shared_species_all", "A2_shared_species_mined",
+                               "A3_shared_genera", "A4_all_present_species")]),
+               c(46.3, 41.0, 32.4, 60.7))
+  expect_equal(as.numeric(v2[c("A1_shared_species_all", "A2_shared_species_mined",
+                               "A3_shared_genera", "A4_all_present_species")]),
+               c(31.0, 34.9, 27.6, 11.6))
+
+  dt <- utils::read.csv(.dd_extdata("phylocactus_table_tree_distances.csv"), stringsAsFactors = FALSE)
+  expect_identical(unique(dt$n_common_tips[dt$analysis_id == "A1_shared_species_all"]), 60L)
+  expect_identical(unique(dt$n_common_tips[dt$analysis_id == "A2_shared_species_mined"]), 524L)
+  expect_identical(unique(dt$n_common_tips[dt$analysis_id == "A3_shared_genera"]), 86L)
+
   p <- plot_tree_space(co, metric = "RF")
   expect_s3_class(p, "ggplot")
 })

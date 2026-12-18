@@ -91,3 +91,24 @@ test_that(".read_tree_any() still reads a Newick tree", {
   expect_s3_class(tr, "phylo")
   expect_gt(length(tr$tip.label), 100L)
 })
+
+test_that("integrate_publication_tree() renders publication ML and chronogram PDFs with Figure 5 visual language", {
+  skip_if_not_installed("ape")
+  skip_if_not_installed("ggtree")
+
+  ml_f <- system.file("extdata", "phylocactus_ml_tree.tree", package = "PhyloCactus")
+  ch_f <- system.file("extdata", "phylocactus_chronogram_hpd.tree", package = "PhyloCactus")
+  skip_if(!nzchar(ml_f) || !nzchar(ch_f), "requires distributed ML tree and chronogram")
+
+  tmp_out <- withr::local_tempdir()
+  res <- suppressWarnings(integrate_publication_tree(
+    ml_support_tree_path = ml_f,
+    summary_chronogram_path = ch_f,
+    out_dir = tmp_out,
+    collapse_cutoff = 0.70
+  ))
+  expect_s3_class(res, "data.frame")
+  expect_identical(res$figure, c("Figure_1_ML", "Figure_2_Chrono"))
+  expect_true(all(file.exists(res$path)))
+  expect_true(all(file.info(res$path)$size > 1000))
+})

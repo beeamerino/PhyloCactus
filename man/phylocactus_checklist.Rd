@@ -14,7 +14,7 @@ phylocactus_checklist(path = NULL)
 The path to the checklist, as given.
 }
 \description{
-Returns the path of the local copy of the checklist of Caryophyllales.org (Korotkova \emph{et al}. 2021)
+Returns the path of the local copy of the taxonomic checklist of Caryophyllales.org
 that the modules read to reconcile species names. The checklist is not distributed with the package:
 its use for this work is permitted, its redistribution is not. A user requests it from the team of
 Caryophyllales.org (\url{https://caryophyllales.org}), who send it as an Excel workbook with one sheet

@@ -183,3 +183,225 @@ audit_calibration_support <- function(calibrations, constraints, tree, constrain
 
   do.call(rbind, out)
 }
+
+#' Summarise Free-Node Bootstrap Support by Clade Size
+#'
+#' Partitions the internal nodes of an annotated maximum-likelihood topology into constrained and
+#' unconstrained splits via [classify_constrained_nodes()], optionally pairs each node with its
+#' transfer bootstrap expectation (`TBE`) score matched by unrooted bipartition, excludes imposed
+#' nodes and trivial zero-tip root splits, and tabulates median support and `FBP` frequency classes
+#' across clade-size intervals.
+#'
+#' @param tree An `ape` `phylo` object, or a path to a Newick file carrying `FBP` support values
+#'   (in percent, `0` to `100`) as internal node labels.
+#' @param constraint_tree An `ape` `phylo` object, or a path to a Newick file holding the topology
+#'   passed to `RAxML-NG --tree-constraint`.
+#' @param tbe_tree Optional `ape` `phylo` object, or path to a Newick file carrying `TBE` node
+#'   labels (as proportions, `0` to `1`) on the same topology. Matched to `tree` by canonical
+#'   unrooted bipartition key. Defaults to `NULL`.
+#' @param size_breaks Numeric vector of break points passed to [base::cut()] (`right = TRUE`,
+#'   `include.lowest = TRUE`) on `n_tips` (the smaller side of each unrooted bipartition). Defaults
+#'   to `c(2, 10, 50, 200, Inf)`.
+#' @param size_labels Character vector of interval labels of length `length(size_breaks) - 1L`.
+#'   Defaults to `c("2\u201310", "11\u201350", "51\u2013200", "> 200")`.
+#' @return A `data.frame` with one row per size class followed by `"All free nodes"`, containing
+#'   columns `size_class`, `nodes`, `median_fbp`, `n_fbp_ge90`, `n_fbp_70_89`, `n_fbp_lt70`,
+#'   `median_tbe_raw`, and `median_tbe` (`median_tbe_raw` rounded half-up to three decimal places).
+#' @examples
+#' ml_file <- system.file("extdata", "phylocactus_ml_tree.tree", package = "PhyloCactus")
+#' con_file <- system.file("extdata", "phylocactus_constraint_tree.tree", package = "PhyloCactus")
+#' if (nzchar(ml_file) && nzchar(con_file)) {
+#'   summarise_free_node_support(ml_file, con_file)
+#' }
+#' @export
+summarise_free_node_support <- function(tree,
+                                        constraint_tree,
+                                        tbe_tree = NULL,
+                                        size_breaks = c(2, 10, 50, 200, Inf),
+                                        size_labels = c("2\u201310", "11\u201350", "51\u2013200", "> 200")) {
+  if (is.character(tree)) tree <- ape::read.tree(tree)
+  if (is.character(constraint_tree)) constraint_tree <- ape::read.tree(constraint_tree)
+
+  cls <- classify_constrained_nodes(tree, constraint_tree)
+
+  if (!is.null(tbe_tree)) {
+    if (is.character(tbe_tree)) tbe_tree <- ape::read.tree(tbe_tree)
+    tip_universe <- tree$tip.label
+    ref_tip <- sort(tip_universe)[[1L]]
+    ml_keys <- .bipartition_keys(tree, tip_universe, ref_tip)
+    tbe_keys <- .bipartition_keys(tbe_tree, tip_universe, ref_tip)
+    tbe_vals <- suppressWarnings(as.numeric(tbe_tree$node.label))
+    idx <- match(ml_keys, tbe_keys)
+    idx[is.na(ml_keys)] <- NA_integer_
+    cls$tbe <- tbe_vals[idx]
+  } else {
+    cls$tbe <- rep(NA_real_, nrow(cls))
+  }
+
+  free <- cls[!cls$constrained & cls$n_tips > 0, , drop = FALSE]
+  free$size_class <- cut(free$n_tips, breaks = size_breaks, labels = size_labels,
+                         right = TRUE, include.lowest = TRUE)
+
+  round_half_up3 <- function(x) {
+    ifelse(is.na(x), NA_real_, floor(x * 1000 + 0.5 + 1e-9) / 1000)
+  }
+
+  summ_one <- function(d, label) {
+    med_fbp <- if (nrow(d) == 0L || all(is.na(d$support))) NA_real_ else stats::median(d$support, na.rm = TRUE)
+    med_tbe <- if (nrow(d) == 0L || all(is.na(d$tbe))) NA_real_ else stats::median(d$tbe, na.rm = TRUE)
+    data.frame(
+      size_class     = label,
+      nodes          = nrow(d),
+      median_fbp     = med_fbp,
+      n_fbp_ge90     = sum(!is.na(d$support) & d$support >= 90),
+      n_fbp_70_89    = sum(!is.na(d$support) & d$support >= 70 & d$support < 90),
+      n_fbp_lt70     = sum(!is.na(d$support) & d$support < 70),
+      median_tbe_raw = med_tbe,
+      median_tbe     = round_half_up3(med_tbe),
+      stringsAsFactors = FALSE
+    )
+  }
+
+  rows <- c(
+    lapply(size_labels, function(s) summ_one(free[!is.na(free$size_class) & free$size_class == s, , drop = FALSE], s)),
+    list(summ_one(free, "All free nodes"))
+  )
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+#' Audit Non-Monophyletic Ingroup Genera on a Rooted Support Tree
+#'
+#' Roots a maximum-likelihood support topology on the designated outgroup clade via
+#' [root_on_clade()], classifies internal splits against the topological constraint via
+#' [classify_constrained_nodes()], identifies every ingroup genus sampled by two or more terminals
+#' that does not form a clade, and distinguishes supported topological conflict (`FBP >= 70` on an
+#' unconstrained contradicting node) from weakly supported bifurcations (`FBP < 70`) that collapse
+#' into soft polytomies.
+#'
+#' @param tree An `ape` `phylo` object, or a path to a Newick file carrying `FBP` support values
+#'   as internal node labels.
+#' @param constraint_tree An `ape` `phylo` object, or a path to a Newick file holding the topology
+#'   passed to `RAxML-NG --tree-constraint`.
+#' @param single_locus_species Character vector of terminal names sampled by a single locus, used to
+#'   re-evaluate monophyly after dropping single-locus terminals. Defaults to `character(0)`.
+#' @param rooting_pattern Regular expression identifying the rooting outgroup terminals passed to
+#'   [root_on_clade()]. Defaults to `"^(Talinum|Talinella)_"`.
+#' @param outgroup_pattern Regular expression matching all non-ingroup terminals excluded from the
+#'   genus audit. Defaults to `"^(Talinum|Talinella|Anacampseros|Grahamia|Talinopsis|Portulaca)_"`.
+#' @param support_threshold Numeric `FBP` cutoff separating supported contradicting clades from
+#'   weakly supported splits. Defaults to `70`.
+#' @return A `data.frame` with one row per non-monophyletic ingroup genus and 12 columns: `genus`,
+#'   `species_in_tree`, `fragments`, `single_locus`, `contradicting_clades`,
+#'   `contradicting_FBP70_unconstrained`, `contradicting_constrained`, `max_FBP_contradicting`,
+#'   `best_clade_size`, `best_clade_other_genera`, `without_single_locus`, and `reading`.
+#' @examples
+#' ml_file <- system.file("extdata", "phylocactus_ml_tree.tree", package = "PhyloCactus")
+#' con_file <- system.file("extdata", "phylocactus_constraint_tree.tree", package = "PhyloCactus")
+#' if (nzchar(ml_file) && nzchar(con_file)) {
+#'   head(audit_nonmonophyletic_genera(ml_file, con_file))
+#' }
+#' @export
+audit_nonmonophyletic_genera <- function(tree,
+                                         constraint_tree,
+                                         single_locus_species = character(0),
+                                         rooting_pattern = "^(Talinum|Talinella)_",
+                                         outgroup_pattern = "^(Talinum|Talinella|Anacampseros|Grahamia|Talinopsis|Portulaca)_",
+                                         support_threshold = 70) {
+  if (is.character(tree)) tree <- ape::read.tree(tree)
+  if (is.character(constraint_tree)) constraint_tree <- ape::read.tree(constraint_tree)
+
+  root_tips <- grep(rooting_pattern, tree$tip.label, value = TRUE)
+  if (length(root_tips) == 0L) {
+    stop("No terminals in `tree` matched `rooting_pattern` ('", rooting_pattern, "').", call. = FALSE)
+  }
+  rt <- root_on_clade(tree, root_tips)
+  cls <- classify_constrained_nodes(rt, constraint_tree)
+  sup <- suppressWarnings(as.numeric(rt$node.label))
+  constrained <- cls$constrained
+
+  n <- ape::Ntip(rt)
+  outgroup <- union(root_tips, grep(outgroup_pattern, rt$tip.label, value = TRUE))
+  ing <- setdiff(rt$tip.label, outgroup)
+  genus_of <- function(x) sub("_.*$", "", x)
+  gen <- genus_of(ing)
+  tg <- table(gen)
+  g2 <- names(tg[tg >= 2L])
+  nonmono <- g2[!vapply(g2, function(g) ape::is.monophyletic(rt, ing[gen == g]), logical(1))]
+
+  if (length(nonmono) == 0L) {
+    return(data.frame(
+      genus = character(0), species_in_tree = integer(0), fragments = integer(0),
+      single_locus = integer(0), contradicting_clades = integer(0),
+      contradicting_FBP70_unconstrained = integer(0), contradicting_constrained = integer(0),
+      max_FBP_contradicting = numeric(0), best_clade_size = integer(0),
+      best_clade_other_genera = character(0), without_single_locus = character(0),
+      reading = character(0), stringsAsFactors = FALSE
+    ))
+  }
+
+  single <- intersect(as.character(single_locus_species), rt$tip.label)
+  rt_no_single <- if (length(single) > 0L) ape::drop.tip(rt, single) else rt
+
+  clades <- lapply(seq_len(rt$Nnode) + n, function(nd) ape::extract.clade(rt, nd)$tip.label)
+  size <- lengths(clades)
+  contradicts <- function(G, C) any(G %in% C) && !all(G %in% C) && !all(C %in% G)
+  fragments <- function(G) {
+    pure <- which(vapply(clades, function(C) all(C %in% G), logical(1)))
+    covered <- unique(unlist(clades[pure]))
+    top <- pure[!vapply(pure, function(i) {
+      any(vapply(pure, function(j) j != i && all(clades[[i]] %in% clades[[j]]), logical(1)))
+    }, logical(1))]
+    length(top) + length(setdiff(G, covered))
+  }
+
+  res <- do.call(rbind, lapply(nonmono, function(g) {
+    G <- ing[gen == g]
+    k <- which(vapply(clades, function(C) contradicts(G, C), logical(1)))
+    ks <- k[!constrained[k] & !is.na(sup[k]) & sup[k] >= support_threshold]
+    ku <- k[!constrained[k] & !is.na(sup[k])]
+    b <- if (length(ku) > 0L) ku[order(-sup[ku], size[ku])][1L] else NA_integer_
+    Gs <- setdiff(G, single)
+    other_gen <- if (is.na(b)) {
+      ""
+    } else {
+      paste(names(sort(table(genus_of(setdiff(clades[[b]], G))), decreasing = TRUE)), collapse = ";")
+    }
+    no_single_status <- if (length(Gs) < 2L) {
+      "fewer than 2 species"
+    } else if (ape::is.monophyletic(rt_no_single, Gs)) {
+      "monophyletic"
+    } else {
+      "not monophyletic"
+    }
+    data.frame(
+      genus                             = g,
+      species_in_tree                   = length(G),
+      fragments                         = fragments(G),
+      single_locus                      = sum(G %in% single),
+      contradicting_clades              = length(k),
+      contradicting_FBP70_unconstrained = length(ks),
+      contradicting_constrained         = sum(constrained[k]),
+      max_FBP_contradicting             = if (is.na(b)) NA_real_ else sup[b],
+      best_clade_size                   = if (is.na(b)) NA_integer_ else size[b],
+      best_clade_other_genera           = other_gen,
+      without_single_locus              = no_single_status,
+      stringsAsFactors                  = FALSE
+    )
+  }))
+
+  thr_lbl <- format(support_threshold, trim = TRUE)
+  res$reading <- ifelse(
+    res$contradicting_constrained > 0L,
+    "contradicted by a constrained clade",
+    ifelse(
+      res$contradicting_FBP70_unconstrained > 0L,
+      paste0("contradicted by a supported clade (FBP >= ", thr_lbl, ")"),
+      paste0("only by nodes under FBP ", thr_lbl, " (compatible once they are collapsed)")
+    )
+  )
+  res <- res[order(res$reading, -res$species_in_tree, res$genus), ]
+  rownames(res) <- NULL
+  res
+}

@@ -88,6 +88,8 @@ reference:
   - calculate_temporal_bootstraps
   - map_branch_supports
   - classify_constrained_nodes
+  - summarise_free_node_support
+  - audit_nonmonophyletic_genera
 - title: Divergence Time Estimation & treePL Automation
   desc: Automate `treePL` penalized-likelihood cross-validation and estimate divergence
     time chronograms over temporal bootstrap cohorts.
@@ -96,6 +98,7 @@ reference:
   - run_treePL_direct
   - run_treePL_cv
   - automate_treePL
+  - evaluate_calibration_schemes
   - send_run_notification
   - report_smoothing_sensitivity
   - check_calibration_consistency
@@ -123,7 +126,7 @@ reference:
   - phylocactus_panel_tags
   - theme_phylocactus
 - title: Barcoding Library
-  desc: Build the reference library of Module 14 from the phylotaR mining of the
+  desc: Build the reference library of Module 14 from the `phylotaR` mining of the
     phylogeny and, optionally, own sequences (Tutorial 5, steps 1 to 4).
   contents:
   - assemble_barcoding_dataset
@@ -134,7 +137,7 @@ reference:
   - barcoding_outgroup_taxids
 - title: Barcoding Validation
   desc: Validation folds, barcode gap, classification of the folds by nearest neighbour and
-    IdTaxa (on one machine or a computing cluster), negative controls, thresholds and metrics
+    `IdTaxa` (on one machine or a computing cluster), negative controls, thresholds and metrics
     (Tutorial 5, steps 5 to 10).
   contents:
   - build_barcoding_folds
@@ -157,8 +160,9 @@ reference:
   - report_barcoding_identification
   - plot_barcoding_identification
   - plot_barcoding_identification_summary
-- title: Internal Tools and Visualization Helpers
-  desc: Internal functions for phylogenetic visualization and data preparation.
+  - evaluate_identification_rates
+- title: Run Path, Rooting, and Visualization Helpers
+  desc: Helper functions for run-directory resolution, tree rooting, taxon formatting, and plot annotation.
   contents:
   - resolve_run_paths
   - resolve_rooting_outgroup

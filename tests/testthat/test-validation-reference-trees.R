@@ -1,26 +1,40 @@
 # Validation sets A1 to A4 without pre-pruning published trees by the species checklist:
 # A1_shared_species_all, A2_shared_species_mined, A3_shared_genera, A4_all_present_species.
 
-test_that("the tree-space style has a sixth tree, Carruthers, with its own colour and shape", {
+test_that("the tree-space style uses the chronological 6-tree palette, shapes and dynamic (n) labels", {
   st <- PhyloCactus:::.tree_space_style()
-  trees <- c("FocalTree", "Zuntini", "Thompson", "Amaral", "deVos", "Carruthers")
+  trees <- c("FocalTree", "Amaral", "Zuntini", "deVos", "Thompson", "Carruthers")
   expect_identical(names(st$palette), trees)
-  expect_identical(unname(st$palette), unname(phylocactus_colours("categorical")[1:6]))
-  expect_setequal(names(st$shapes), trees)
+  expect_identical(st$palette, phylocactus_colours("trees")[trees])
+  expect_identical(st$shapes, c(FocalTree = 16, Amaral = 18, Zuntini = 17, deVos = 4, Thompson = 15, Carruthers = 8))
   expect_false(anyDuplicated(unname(st$shapes)) > 0)
   expect_length(st$labels, 6L)
+  expect_match(st$raw_labels[["Thompson"]], "2026", fixed = TRUE)
+
+  st_n <- PhyloCactus:::.tree_space_style(n_species = c(
+    FocalTree = 1180L, Amaral = 903L, Zuntini = 217L,
+    deVos = 172L, Thompson = 1052L, Carruthers = 1142L
+  ))
+  expect_identical(st_n$raw_labels[["FocalTree"]], "This study (1,180)")
+  expect_identical(st_n$raw_labels[["Thompson"]], "Thompson et al., 2026 (1,052)")
+  expect_identical(st_n$raw_labels[["Carruthers"]], "Carruthers et al., 2026 (1,142)")
+
   st2 <- PhyloCactus:::.tree_space_style(c(Carruthers = "Carruthers 2026"))
-  expect_identical(as.character(st2$labels[[6]]), "Carruthers 2026")
+  expect_identical(eval(st2$labels[[6]]), "Carruthers 2026")
 })
 
-test_that("plot_tree_space() draws a Carruthers tree without dropping its points", {
+test_that("plot_tree_space() draws Carruthers and handles both dynamic n_species/var_axis*_pct and fallback CSVs", {
   co <- data.frame(
-    analysis_id = "A1_shared_species_all", analysis_label = "A1",
+    analysis_id = "A1_shared_species_all", analysis_label = "60 shared species (3 trees)",
     tree = c("FocalTree", "Zuntini", "Carruthers"),
     Dimension_1 = c(-0.1, 0.05, 0.05), Dimension_2 = c(0, 0.1, -0.1), metric = "RF"
   )
   expect_no_warning(p <- plot_tree_space(co, metric = "RF"))
   expect_s3_class(p, "ggplot")
+
+  co_full <- cbind(co, n_species = c(1180L, 217L, 1142L), var_axis1_pct = 46.3, var_axis2_pct = 31.0)
+  expect_no_warning(p2 <- plot_tree_space(co_full, metric = "RF"))
+  expect_s3_class(p2, "ggplot")
 })
 
 .rt_inputs_4sets <- function() {
@@ -72,6 +86,9 @@ test_that("validate_phylogenies() produces four distinct comparison sets A1 to A
   expect_setequal(sh_gen$genus, c("Leuenbergeria", "Opuntia", "Cereus", "Parodia"))
   # Check A4_all_present_species retains all tips of Thompson (11, including Parodia_unaccepted)
   expect_identical(ds$n_tips_retained[ds$analysis_id == "A4_all_present_species" & ds$tree == "Thompson"], 11L)
+  expect_true(all(c("n_species", "var_axis1_pct", "var_axis2_pct") %in% names(co)))
+  expect_identical(unique(co$n_species[co$tree == "Thompson"]), 11L)
+  expect_true(all(co$var_axis1_pct > 0 & co$var_axis1_pct <= 100, na.rm = TRUE))
   d4_rf <- dt[dt$analysis_id == "A4_all_present_species" & dt$metric == "RF", ]
   expect_true(all(d4_rf$distance > 0 & d4_rf$distance < 1, na.rm = TRUE))
 })

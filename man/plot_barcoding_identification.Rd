@@ -14,29 +14,31 @@ plot_barcoding_identification(
 \arguments{
 \item{answer}{Data frame or path. \verb{REPORT_<run_name>_answer.csv}, or a table with its columns
 \code{query}, \code{locus}, \code{compartment}, \code{state}, \code{predicted_species}, \code{predicted_genus},
-\code{genus_confidence} and \code{species_confidence} (\code{reason}, if present, leaves out the loci not
-found).}
+\code{genus_confidence} and \code{species_confidence} (plus optional \code{species_threshold} and \code{reason}).}
 
 \item{sampling}{Data frame, path or \code{NULL}. \verb{REPORT_<run_name>_sampling.csv}, or a table with its
 columns \code{genus}, \code{species}, \code{locus} and \code{sequences}; restricted to the genera named in \code{answer}.}
 
-\item{threshold}{Numeric. The IdTaxa threshold drawn as a dashed line. Defaults to 60.}
+\item{threshold}{Numeric. The \code{IdTaxa} genus confidence threshold drawn as a dashed vertical line.
+Defaults to \code{60}.}
 
 \item{max_species}{Integer. Above this number of species in the sampling, the species not named
 are gathered into one row per genus, whose cells count the species with sequences at each locus.
-Defaults to 40.}
+Defaults to \code{40L}.}
 }
 \value{
 A \code{ggplot} object, or a \code{patchwork} object with the sampling below when \code{sampling} is
 given. Nothing is written.
 }
 \description{
-Draws, from the tables the identification report writes, the answer per locus of an
-identification: for each locus found, the IdTaxa confidence at genus rank (striped bar) and at
-species rank (solid bar), coloured by state (1 species, 2 genus, 3 no answer), with the threshold
-as a dashed line. When the sampling table is given, the sampling of the named genera in the library
-(sequences per species and locus) is drawn below. The figure is the one of section 2 and section 6
-of the report (\code{\link[=report_barcoding_identification]{report_barcoding_identification()}}), drawn without the library.
+Draws, from the tables the identification report writes, the locus-by-locus identification profile:
+canonical plastid-then-nuclear locus order (\code{12} plastid loci alphabetical followed by \code{3} nuclear
+loci alphabetical, separated by a dotted compartment rule), \code{IdTaxa} confidence at genus rank
+(open circle) and species rank (filled circle) coloured by state (\code{1} Species, \code{2} Genus,
+\code{3} No answer), the genus threshold as a dashed vertical line, per-locus species threshold ticks
+(omitted on genus-only \emph{rbcL} with an italic \emph{genus rank only} annotation), and italic status
+annotations (\emph{short overlap}, \emph{no overlap}, \emph{low confidence}). When the sampling table is given,
+the sampling of the named genera in the library (sequences per species and locus) is drawn below.
 }
 \examples{
 \dontrun{

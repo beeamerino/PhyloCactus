@@ -1,5 +1,5 @@
 # -------------------------------------------------------------
-# PhyloCactus: Tutorial 3 - Stage 3, Modules 11 and 12: Visualization and metadata integration
+# PhyloCactus 0.5.10: Tutorial 3 - Stage 3, Modules 11 and 12: Visualization and metadata integration
 # -------------------------------------------------------------
 # Modules 11 and 12: taxonomic reconciliation, IUCN metadata, and figures.
 # Requires the outputs of Tutorials 1 and 2 (Modules 1 to 10). The working
@@ -64,13 +64,13 @@ dated_tree_file <- "8_Dating/Zuntini2024_young/BestTree_treePL.tree"  # calibrat
 chrono_file <- "8_Dating/Zuntini2024_young/dated_summary_hpd.tree"
 
 # ============================================================
-# LOAD SPECIES TABLE & ACCEPTED CHECKLIST (Korotkova et al. 2021)
+# LOAD SPECIES TABLE & ACCEPTED CHECKLIST
 # ============================================================
 message("Reading species genetics table from supermatrix outputs...")
 species_summary <- read_csv(species_file, show_col_types = FALSE) %>%
   mutate(species_clean = str_replace_all(species, "_", " "))
 
-message("Reading accepted checklist (Korotkova et al. 2021, Caryophyllales.org)...")
+message("Reading accepted checklist (Caryophyllales.org)...")
 if (grepl("\\.xlsx?$", accepted_list_file, ignore.case = TRUE)) {
   sheets <- readxl::excel_sheets(accepted_list_file)
   checklist_sheets <- sheets[!grepl("^facts", sheets, ignore.case = TRUE)]
@@ -218,9 +218,20 @@ iucn_classes <- iucn_tables$classes
 # ============================================================
 # LOAD DATA FOR FIGURES
 # ============================================================
+plastid_loci_11 <- c("atpB_rbcL", "matK", "ndhF_rpl32", "psbA_trnH", "psbE_petL",
+                     "rbcL", "rpL16", "rpl32_trnL", "trnL_trnF", "trnQ_rps16", "trnS_trnG")
+nuclear_loci_2 <- c("ITS", "pepC_like")
+canonical_loci_13 <- c(plastid_loci_11, nuclear_loci_2)
+
+locus_parse_str <- function(x) {
+  disp <- gsub("_", "-", as.character(x))
+  ifelse(disp == "ITS", "\"ITS\"", paste0("italic(\"", disp, "\")"))
+}
+locus_expr <- function(x) parse(text = locus_parse_str(x))
+
 marker_stats <- read_csv(marker_stats_file, show_col_types = FALSE)
 marker_ranges <- read_tsv(marker_ranges_file, show_col_types = FALSE)
-marker_cols <- intersect(marker_stats$marker, names(species_summary_iucn))
+marker_cols <- intersect(canonical_loci_13, names(species_summary_iucn))
 
 # ============================================================
 # DATASET SUMMARY TABLE
@@ -270,18 +281,18 @@ write_csv(TABLE_dataset_summary, "9_Visualization/tables/TABLE_dataset_summary.c
 # -------------------------------------------------------------
 # Part 1: Molecular dataset (Figures 1 to 3)
 # -------------------------------------------------------------
-# FIGURE 1: Marker Coverage Across Species
-message("Rendering Figure 1 (Marker Coverage)...")
+# FIGURE 1: Locus Coverage Across Species
+message("Rendering Figure 1 (Locus Coverage)...")
 p1 <- ggplot(marker_stats, aes(x = reorder(marker, n_taxa), y = n_taxa)) +
   geom_col(fill = phylocactus_colours("neutral")[["mark"]], width = 0.7) +
   coord_flip() +
+  scale_x_discrete(labels = locus_expr) +
   theme_phylocactus(base_size = 12) +
-  theme(axis.text.y = element_text(face = "italic")) +
   labs(x = "Locus", y = "Number of species")
 ggsave("9_Visualization/figures/Figure_1_marker_coverage.pdf", p1, width = 7, height = 5)
 
-# FIGURE 2: Distribution of Marker Completeness
-message("Rendering Figure 2 (Marker Completeness)...")
+# FIGURE 2: Distribution of Locus Completeness
+message("Rendering Figure 2 (Locus Completeness)...")
 if ("retained_markers" %in% names(species_summary_iucn)) {
   p2 <- ggplot(species_summary_iucn %>% filter(in_ml_tree == TRUE), aes(x = retained_markers)) +
     geom_histogram(binwidth = 1, fill = phylocactus_colours("neutral")[["mark"]], color = "white") +
@@ -291,23 +302,28 @@ if ("retained_markers" %in% names(species_summary_iucn)) {
   ggsave("9_Visualization/figures/Figure_2_marker_completeness.pdf", p2, width = 7, height = 5)
 }
 
-# FIGURE 3: Marker Presence Heatmap
-message("Rendering Figure 3 (Marker Presence Heatmap)...")
+# FIGURE 3: Locus Presence Heatmap
+message("Rendering Figure 3 (Locus Presence Heatmap)...")
 heatmap_data <- species_summary_iucn %>%
   filter(in_ml_tree == TRUE) %>%
   select(species, all_of(marker_cols)) %>%
   pivot_longer(cols = all_of(marker_cols), names_to = "marker", values_to = "accession") %>%
-  mutate(present = accession != "-")
+  mutate(
+    marker = factor(marker, levels = canonical_loci_13),
+    present = accession != "-"
+  )
 p3 <- ggplot(heatmap_data, aes(x = marker, y = fct_rev(species), fill = present)) +
   scale_fill_manual(values = c(phylocactus_colours("neutral")[["fill"]], phylocactus_colours("sequential")[["700"]]),
                     name = "Present", labels = c("No", "Yes")) +
   geom_tile() +
+  geom_vline(xintercept = 11.5, linetype = "dashed", colour = phylocactus_colours("neutral")[["line"]], linewidth = 0.35) +
+  scale_x_discrete(labels = locus_expr) +
   theme_phylocactus(base_size = 10) +
   labs(x = "Locus", y = "Species") +
   theme(
     axis.text.y = element_blank(),
     axis.ticks.y = element_blank(),
-    axis.text.x = element_text(angle = 45, hjust = 1, face = "italic"),
+    axis.text.x = element_text(angle = 45, hjust = 1),
     panel.grid.major = element_blank(),
     panel.grid.minor = element_blank()
   )
@@ -319,21 +335,27 @@ ggsave("9_Visualization/figures/Figure_3_marker_heatmap.pdf", p3, width = 8, hei
 # FIGURE 4: Supermatrix Structure
 message("Rendering Figure 4 (Supermatrix Structure)...")
 if (exists("marker_ranges") && nrow(marker_ranges) > 0) {
-  marker_ranges <- marker_ranges %>% mutate(length = end - start + 1)
+  marker_ranges <- marker_ranges %>%
+    mutate(
+      length = end - start + 1,
+      marker_f = factor(marker, levels = rev(canonical_loci_13))
+    )
   p4 <- ggplot(marker_ranges) +
-    geom_segment(aes(x = start, xend = end, y = marker, yend = marker), linewidth = 6, color = phylocactus_colours("neutral")[["mark"]]) +
+    geom_segment(aes(x = start, xend = end, y = marker_f, yend = marker_f),
+                 linewidth = 6, color = phylocactus_colours("neutral")[["mark"]]) +
+    scale_y_discrete(labels = locus_expr) +
     theme_phylocactus(base_size = 12) +
-    theme(axis.text.y = element_text(face = "italic")) +
     labs(x = "Alignment position (bp)", y = "Locus")
   ggsave("9_Visualization/figures/Figure_4_supermatrix_structure.pdf", p4, width = 10, height = 5)
 }
 
-# FIGURE 5: Marker Informativeness
-message("Rendering Figure 5 (Marker Informativeness)...")
+# FIGURE 5: Locus Informativeness
+message("Rendering Figure 5 (Locus Informativeness)...")
 if ("parsimony_informative" %in% names(marker_stats)) {
-  p5 <- ggplot(marker_stats, aes(x = alignment_length, y = parsimony_informative, label = marker)) +
+  p5 <- ggplot(marker_stats, aes(x = alignment_length, y = parsimony_informative)) +
     geom_point(size = 3.5, color = phylocactus_colours("neutral")[["mark"]]) +
-    ggrepel::geom_text_repel(size = 3.2, fontface = "italic", color = phylocactus_colours("neutral")[["text"]],
+    ggrepel::geom_text_repel(aes(label = locus_parse_str(marker)), parse = TRUE, size = 3.2,
+                             color = phylocactus_colours("neutral")[["text"]],
                              min.segment.length = 0, seed = 1) +
     theme_phylocactus(base_size = 12) +
     labs(x = "Aligned length (bp)", y = "Parsimony-informative sites")
@@ -343,8 +365,16 @@ if ("parsimony_informative" %in% names(marker_stats)) {
 # -------------------------------------------------------------
 # Part 3: Tree and chronogram (Figures 6 to 9)
 # -------------------------------------------------------------
-# FIGURE 6: Maximum-Likelihood Tree with Bootstrap Support (FBP)
-message("Rendering Figure 6 (maximum-likelihood tree with FBP bootstrap support)...")
+sup_pal <- phylocactus_colours("support")
+support_cols <- c(
+  "FBP >= 90" = sup_pal[[">= 90"]],
+  "FBP 70 to 89" = sup_pal[["70-89"]],
+  "FBP < 70" = sup_pal[["< 70"]],
+  "Fixed by constraint tree" = sup_pal[["Constrained"]]
+)
+
+# FIGURE 6: ML Tree with FBP Bootstrap Proportions
+message("Rendering Figure 6 (ML tree with FBP bootstrap proportions)...")
 if (file.exists(supp_tree_file)) {
   ml_tree <- ape::read.tree(supp_tree_file)
   ml_tree <- ape::ladderize(ml_tree)
@@ -368,6 +398,7 @@ if (file.exists(supp_tree_file)) {
       constraints_tbl = constraints_tbl,
       supp_level4_min_tips = 3L
     )
+    registry$level_3$label <- sub("^Core Cactoideae", "core Cactoideae", registry$level_3$label)
     # Figures 6 and 8 label the level-4 groups of 10 or more terminals; Figures 7 and 9, those of 3 or more.
     # A group is labelled only when it is monophyletic in the tree.
     registry_compact <- registry
@@ -379,9 +410,13 @@ if (file.exists(supp_tree_file)) {
     is_proportion <- !is.na(max_raw) && max_raw <= 1.0
 
     # Nodes fixed by the constraint tree (cactus_constraints.tree) carry no
-    # FBP value and are labeled as constrained
+    # empirical FBP value and are labeled as Fixed by constraint tree
     constraint_tree_file <- file.path(tutorial_dir, "7_Phylogenetics/cactus_constraints.tree")
+    if (!file.exists(constraint_tree_file)) {
+      constraint_tree_file <- system.file("extdata", "phylocactus_constraint_tree.tree", package = "PhyloCactus")
+    }
     constrained_nodes_vec <- integer(0)
+    constrained_df <- NULL
     if (file.exists(constraint_tree_file) && nzchar(constraint_tree_file)) {
       constrained_df <- tryCatch(
         PhyloCactus::classify_constrained_nodes(ml_tree, constraint_tree_file),
@@ -399,22 +434,24 @@ if (file.exists(supp_tree_file)) {
         is_constrained = node %in% constrained_nodes_vec,
         support_label = ifelse(is_constrained | is.na(pct_val), NA_character_, sprintf("%.0f", pct_val)),
         support_class = case_when(
-          is_constrained ~ "Constrained",
+          is_constrained ~ "Fixed by constraint tree",
           is.na(pct_val) ~ NA_character_,  # the basal node of the unrooted tree has no FBP
-          pct_val >= 90  ~ ">= 90",
-          pct_val >= 70  ~ "70-89",
-          TRUE           ~ "< 70"
+          pct_val >= 90  ~ "FBP >= 90",
+          pct_val >= 70  ~ "FBP 70 to 89",
+          TRUE           ~ "FBP < 70"
         ),
-        support_class = factor(support_class, levels = c(">= 90", "70-89", "< 70", "Constrained"))
+        support_class = factor(support_class, levels = names(support_cols))
       )
     ml_tree_plot <- tidytree::as.treedata(ml_tree_data)
 
     p6 <- ggtree(ml_tree_plot, linewidth = 0.3) +
       theme_tree() +
-      geom_nodepoint(aes(fill = support_class, subset = !is.na(support_class)), shape = 21, size = 2, stroke = 0.2) +
+      geom_nodepoint(aes(fill = support_class, subset = !is.na(support_class)),
+                     shape = 21, colour = phylocactus_colours("neutral")[["text"]], size = 2, stroke = 0.2) +
       scale_fill_manual(
-        values = phylocactus_colours("support"),
-        name = "Support (FBP)",
+        values = support_cols,
+        name = "Node support and constraint",
+        drop = FALSE,
         na.translate = FALSE
       ) +
       geom_treescale(x = 0, y = -25, fontsize = 3, linesize = 0.4) +
@@ -429,7 +466,7 @@ if (file.exists(supp_tree_file)) {
 
     ggsave("9_Visualization/figures/Figure_6_ML_Tree.pdf", p6, width = 8.5, height = 11)
 
-    # FIGURE 7: Full-size maximum-likelihood tree (36 x 48 in)
+    # FIGURE 7: Full-size ML tree (36 x 48 in)
     ML_SUPP_LAYER_SPECS <- tibble::tribble(
       ~reg_name, ~fontsize, ~barsize, ~offset, ~offset_text, ~fontface, ~sort_desc, ~angle, ~align,
       "level_4_supp", 4, 0.60, 0.030, 0.0038, "plain", TRUE, 0, TRUE,
@@ -478,24 +515,70 @@ if (file.exists(chrono_file)) {
       constraints_tbl = constraints_tbl,
       supp_level4_min_tips = 3L
     )
+    registry_chrono$level_3$label <- sub("^Core Cactoideae", "core Cactoideae", registry_chrono$level_3$label)
     registry_chrono_compact <- registry_chrono
     registry_chrono_compact$level_4_supp <- dplyr::filter(registry_chrono$level_4_supp, n_tips_target >= 10)
-    # A label of two names goes on two lines, so that it clears the bar of level 3
     registry_chrono_compact$level_4_supp$label <- sub(", ", ",\n", registry_chrono_compact$level_4_supp$label, fixed = TRUE)
 
-    p8 <- ggtree(chrono_beast, linewidth = 0.3) +
-      theme_tree2() + 
-      geom_range(range = 'height_0.95_HPD', color = phylocactus_colours("neutral")[["line"]], alpha = 0.4, linewidth = 1.5) +
-      theme_tree()
+    ch_df <- data.frame(node = integer(0), n_desc = integer(0), support_class = factor(character(0), levels = names(support_cols)))
+    if (exists("ml_tree") && exists("constrained_df") && !is.null(constrained_df)) {
+      ref_tip <- sort(tree_phy$tip.label)[1]
+      canon_key <- function(s, all_tips) { if (ref_tip %in% s) s <- setdiff(all_tips, s); paste(sort(s), collapse = "|") }
+      ml_sets <- ape::prop.part(ml_tree)
+      ml_lab <- attr(ml_sets, "labels")
+      cls_map <- constrained_df
+      cls_map$key <- vapply(ml_sets, function(ix) canon_key(ml_lab[ix], ml_lab), "")[cls_map$node - ape::Ntip(ml_tree)]
+      ch_nodes <- (ape::Ntip(tree_phy) + 1L):(ape::Ntip(tree_phy) + ape::Nnode(tree_phy))
+      ch_desc <- lapply(ch_nodes, function(n) ape::extract.clade(tree_phy, n)$tip.label)
+      ch_df <- data.frame(
+        node = ch_nodes,
+        n_desc = lengths(ch_desc),
+        key = vapply(ch_desc, function(s) canon_key(s, tree_phy$tip.label), ""),
+        stringsAsFactors = FALSE
+      )
+      m_idx <- match(ch_df$key, cls_map$key)
+      ch_df$support_class <- ifelse(is.na(m_idx), NA_character_,
+                             ifelse(cls_map$constrained[m_idx], "Fixed by constraint tree",
+                             ifelse(cls_map$support[m_idx] >= 90, "FBP >= 90",
+                             ifelse(cls_map$support[m_idx] >= 70, "FBP 70 to 89", "FBP < 70"))))
+      ch_df$support_class <- factor(ch_df$support_class, levels = names(support_cols))
+    }
+
+    p8 <- ggtree(chrono_beast, linewidth = 0.25) %<+% ch_df +
+      geom_range(range = "height_0.95_HPD", color = phylocactus_colours("neutral")[["line"]], alpha = 0.4, linewidth = 1.3) +
+      geom_point(data = function(d) d[!d$isTip & !is.na(d$support_class) & d$n_desc >= 10, ],
+                 aes(x = x, y = y, fill = support_class), shape = 21, colour = phylocactus_colours("neutral")[["text"]], size = 1.6, stroke = 0.25) +
+      scale_fill_manual(values = support_cols, name = "Node support and constraint", drop = FALSE, na.translate = FALSE)
     
     p8 <- PhyloCactus::apply_clade_label_layers(p8, registry_chrono_compact, CHRONO_MAIN_LAYER_SPECS)
-    # The outgroup is not a clade of the tree: a bar over its terminals, aligned with the level-4 bars
     cactaceae_tips <- ape::extract.clade(tree_phy, registry_chrono$level_1$node[registry_chrono$level_1$label == "Cactaceae"])$tip.label
     p8 <- PhyloCactus::add_outgroup_bar(p8, cactaceae_tips, fontsize = 2.5, barsize = 0.34, offset = 0.010, offset_text = 0.0038)
-    p8 <- PhyloCactus::add_chronogram_axis(p8, tree_phy, by = 5, digits = 0L, segment_size = 3, title_margin_top = 30)
-    
+
     xmax <- max(p8$data$x, na.rm = TRUE)
-    p8 <- p8 + coord_cartesian(xlim = c(0, xmax + xmax * 0.35), clip = "off") + theme(plot.margin = margin(12, 12, 12, 12))
+    epochs <- data.frame(
+      name = c("Paleoc.", "Eocene", "Oligocene", "Miocene", "Plio.-Pleis."),
+      a_hi = c(60.0, 56.0, 33.9, 23.03, 5.33),
+      a_lo = c(56.0, 33.9, 23.03, 5.33, 0.0),
+      stringsAsFactors = FALSE
+    )
+    epochs$xmin <- xmax - epochs$a_hi
+    epochs$xmax <- xmax - epochs$a_lo
+    epochs$xmid <- (epochs$xmin + epochs$xmax) / 2
+    brk_age <- seq(0, 60, by = 5)
+
+    p8 <- p8 +
+      geom_rect(data = epochs, aes(xmin = xmin, xmax = xmax, ymin = -52, ymax = -14),
+                fill = "white", colour = phylocactus_colours("neutral")[["text"]], linewidth = 0.28, inherit.aes = FALSE) +
+      geom_text(data = epochs, aes(x = xmid, y = -33, label = name),
+                size = 2.4, colour = phylocactus_colours("neutral")[["text"]], inherit.aes = FALSE) +
+      scale_x_continuous(name = "Age (Ma)", breaks = xmax - brk_age, labels = brk_age, expand = expansion(mult = c(0, 0))) +
+      coord_cartesian(xlim = c(xmax - 60, xmax + xmax * 0.35), ylim = c(-58, ape::Ntip(tree_phy) + 14), clip = "off") +
+      theme_tree2() +
+      theme(
+        axis.title.x = element_text(face = "italic", margin = margin(t = 4)),
+        legend.position = "bottom",
+        plot.margin = margin(12, 12, 12, 12)
+      )
       
     ggsave("9_Visualization/figures/Figure_8_Chronogram.pdf", p8, width = 8.5, height = 11)
 
@@ -576,7 +659,7 @@ if (any(species_summary_iucn$iucn_found, na.rm = TRUE)) {
     PhyloCactus::scale_fill_iucn(name = "IUCN category") +
     theme_phylocactus(base_size = 12) +
     theme(legend.position = "none") +
-    labs(x = "IUCN category", y = "Marker completeness (%)")
+    labs(x = "IUCN category", y = "Locus completeness (%)")
   suppressWarnings(ggsave("9_Visualization/figures/Figure_12_completeness_vs_iucn.pdf", p12, width = 7, height = 5))
 
   # FIGURE 13: Threatened species without sequence data by genus

@@ -9,8 +9,8 @@
   f
 }
 
-test_that("the package is version 0.5.9", {
-  expect_identical(as.character(utils::packageVersion("PhyloCactus")), "0.5.9")
+test_that("the package is version 0.5.10", {
+  expect_identical(as.character(utils::packageVersion("PhyloCactus")), "0.5.10")
 })
 
 test_that("PROVENANCE.csv records the seeds of the reference run read from its logs (M10)", {
@@ -27,7 +27,7 @@ test_that("PROVENANCE.csv records the versions of the programs and of the packag
   p <- utils::read.csv(.r53_extdata("PROVENANCE.csv"), stringsAsFactors = FALSE, colClasses = "character")
   versions <- c(mafft = "^7\\.526( \\(|$)", modeltest_ng = "^0\\.1\\.7( \\(|$)", phylotar = "^1\\.3\\.0( \\(|$)",
                 blast = "^2\\.17\\.0( \\(|$)", decipher = "3\\.6\\.0.*3\\.8\\.1|3\\.8\\.1.*3\\.6\\.0",
-                treeannotator = "^2\\.7\\.7$", run_package_version = "^0\\.5\\.0$")
+                treeannotator = "^2\\.7\\.7$")
   for (v in names(versions)) {
     expect_true(v %in% names(p), info = v)
     if (v %in% names(p)) {
@@ -35,6 +35,10 @@ test_that("PROVENANCE.csv records the versions of the programs and of the packag
       expect_match(unique(p[[v]])[1], versions[[v]], info = v)
     }
   }
+  mod13_files <- c("phylocactus_table_tree_distances.csv", "phylocactus_table_tree_space.csv")
+  expect_identical(unique(p$run_package_version[!(p$canonical %in% mod13_files)]), "0.5.0")
+  expect_identical(unique(p$run_package_version[p$canonical %in% mod13_files]), "0.5.10")
+  expect_identical(unique(p$package_version[p$canonical %in% mod13_files]), "0.5.10")
   # The versions already recorded before 0.5.3 stay.
   expect_true(all(c("raxml_ng", "treepl", "R_version", "package_version") %in% names(p)))
 })

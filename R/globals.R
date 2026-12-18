@@ -146,5 +146,7 @@ utils::globalVariables(c(
   "sid_fallback",
   "sid_header",
   "sid_source",
-  "species_metadata"
+  "species_metadata",
+  "var_axis1_pct",
+  "var_axis2_pct"
 ))
